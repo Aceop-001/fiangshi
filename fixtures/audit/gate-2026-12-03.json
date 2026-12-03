@@ -1,0 +1,77 @@
+{
+ "at": "2026-12-03T15:06:09.037Z",
+ "mode": "sync",
+ "ok": true,
+ "reasons": [],
+ "values": {
+  "0x4aabe17c239ef71c3a26ba7c2b3e0aebbfc1df26": 0.24970137548905985,
+  "0x52e29e0d2aa49bfbfc548c0a9f2196f4aa51f3ea": 0.008836711151622408,
+  "0x3291e96b3bff7ed56e3ca8364273c5b4654b2b37": 0.4301418295158598,
+  "0x589a2314a2e05f45e40c4823da3ba58d421db3d8": 0.032928898489979465,
+  "0x17cd53c04d707ef0dd615ef56c633f02915a7905": 0.018984677013409952
+ },
+ "calls": [
+  {
+   "label": "onchain-sql payee-inbound payees=5",
+   "ms": 4141,
+   "credits": 5
+  }
+ ],
+ "rows": [
+  {
+   "payee": "0x4aabe17c239ef71c3a26ba7c2b3e0aebbfc1df26",
+   "distinct_inbound_senders": 157,
+   "first_inbound_at": 1788492343,
+   "first_inbound_from": "0xb5273f0f04ab2e42b039f826eba1d8e8ab25a0a6",
+   "inbound_count": 1048,
+   "inbound_usd": 1241.1486491304058,
+   "last_inbound_at": 1796292956,
+   "top_payer_share": 0.24970137548905985,
+   "top_token_share": 0.9959949357861064
+  },
+  {
+   "payee": "0x52e29e0d2aa49bfbfc548c0a9f2196f4aa51f3ea",
+   "distinct_inbound_senders": 4273,
+   "first_inbound_at": 1788483453,
+   "first_inbound_from": "0x98ac5722b764855e3f863280191fb2a301920922",
+   "inbound_count": 35749,
+   "inbound_usd": 181.34083512465872,
+   "last_inbound_at": 1796292980,
+   "top_payer_share": 0.008836711151622408,
+   "top_token_share": 1
+  },
+  {
+   "payee": "0x3291e96b3bff7ed56e3ca8364273c5b4654b2b37",
+   "distinct_inbound_senders": 390,
+   "first_inbound_at": 1788482563,
+   "first_inbound_from": "0x201ed77e1e38fc49a726800f680f96b858258e81",
+   "inbound_count": 3333,
+   "inbound_usd": 60823.49409019845,
+   "last_inbound_at": 1796296898,
+   "top_payer_share": 0.4301418295158598,
+   "top_token_share": 0.9989813018440741
+  },
+  {
+   "payee": "0x589a2314a2e05f45e40c4823da3ba58d421db3d8",
+   "distinct_inbound_senders": 1117,
+   "first_inbound_at": 1789130185,
+   "first_inbound_from": "0x6fa5b6d93e2539caea358518d3fe8f75418e5a1d",
+   "inbound_count": 1182371,
+   "inbound_usd": 22621.245250101532,
+   "last_inbound_at": 1796296734,
+   "top_payer_share": 0.032928898489979465,
+   "top_token_share": 0.9968065005374694
+  },
+  {
+   "payee": "0x17cd53c04d707ef0dd615ef56c633f02915a7905",
+   "distinct_inbound_senders": 19593,
+   "first_inbound_at": 1788511689,
+   "first_inbound_from": "0x9e172941dc11b268afe585c95384cd912377090c",
+   "inbound_count": 72258,
+   "inbound_usd": 2528.10489579285,
+   "last_inbound_at": 1796260506,
+   "top_payer_share": 0.018984677013409952,
+   "top_token_share": 0.9686263886001808
+  }
+ ]
+}

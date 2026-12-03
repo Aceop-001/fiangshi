@@ -2,7 +2,9 @@
 # Runs scripts/refresh-allow.ts with a 60-credit budget and a 100-credit floor; it commits only when the test suite is
 # green and pushes main, which redeploys the API and the site. Every run appends to data\refresh-allow-scheduled.log.
 # Refuses to run (and changes nothing) unless the repository is on a clean main branch.
-$ErrorActionPreference = "Stop"
+# "Continue", not "Stop": git writes progress ("From https://...") to stderr, which Windows PowerShell turns into a
+# terminating error under "Stop" whenever the pull fetches anything (2026-12-03). Each step checks $LASTEXITCODE instead.
+$ErrorActionPreference = "Continue"
 $repo = Split-Path -Parent $PSScriptRoot
 Set-Location $repo
 $log = Join-Path $repo "data\refresh-allow-scheduled.log"

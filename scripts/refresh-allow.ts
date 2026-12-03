@@ -88,8 +88,14 @@ writeFileSync(RUNS, JSON.stringify([...runs, record], null, 1) + "\n");
 console.log(JSON.stringify(record, null, 1));
 
 if (has("--commit")) {
-  if (!record.complete) throw new Error("run incomplete: not committing (re-run to resume from the checkpoint)");
   const git = (...a: string[]) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8" }).trim();
+  if (!record.complete) {
+    // 2026-12-03: a failed run (Surf's SYNC_PREFLIGHT_UNAVAILABLE on 26 Nov) left these tracked files edited, and the
+    // scheduled wrapper then skipped every later run on a dirty tree for a week. Put them back: the record stays in
+    // the run log (data/), the checkpoint stays for the next run, and the next 36 h run starts clean.
+    git("checkout", "--", RUNS, join(ROOT, "artifacts", "costs.md"));
+    throw new Error("run incomplete: not committing; tracked files restored so the next scheduled run can start");
+  }
   const test = spawnSync(process.platform === "win32" ? "npm.cmd" : "npm", ["test"], { cwd: ROOT, stdio: "inherit", shell: process.platform === "win32" });
   if (test.status !== 0) throw new Error("tests are red: not committing");
   git("add", samplePath, cpPath, RUNS, join(ROOT, "artifacts", "costs.md"));

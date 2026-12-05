@@ -28,5 +28,20 @@
   "budget": 60,
   "complete": true,
   "stopped": null
+ },
+ {
+  "at": "2026-12-05T01:25:17.308Z",
+  "finished_at": "2026-12-05T01:26:15.352Z",
+  "kind": "allow-only",
+  "overlay": "sample-allow-20261205T0125.json",
+  "overlay_of": "sample-census-r4.json",
+  "payees_targeted": 91,
+  "payees_refreshed": 91,
+  "payees_failed": 0,
+  "credits_spent": 24,
+  "balance_after": 228,
+  "budget": 60,
+  "complete": true,
+  "stopped": null
  }
 ]

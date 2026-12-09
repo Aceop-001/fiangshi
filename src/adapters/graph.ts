@@ -86,3 +86,19 @@ export async function runGraph(id: string, input: unknown, opts: { fetchImpl?: F
     return { ok: false, graph_id: id, run_id: null, error: timedOut ? `graph timeout after ${timeoutMs}ms` : err.message, status: null, ms: Date.now() - t0 };
   }
 }
+
+/**
+ * What /health says about the graphs: ids and whether the paid check path uses one. Never a key value; the API key is
+ * reported only as set or not, so a graph id without a key (the check then falls back) is visible, not silent.
+ */
+export function graphStatus() {
+  const check = graphId("CHECK");
+  const local = env("FIANGSHI_GRAPH_CHECK") === "local";
+  const key = env("SERV_REASONING_API_KEY") !== "";
+  return {
+    check: { id: check, mode: check ? (key ? "live" : "configured, no SERV key: falls back to the single call") : local ? "local" : "off" },
+    funder: { id: graphId("FUNDER"), mode: "proposals only, run by scripts/funder-triage.ts --live" },
+    authority: "advisory: a graph can only lower a verdict; the vows run after it",
+  };
+}
+

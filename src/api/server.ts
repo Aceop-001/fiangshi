@@ -55,6 +55,7 @@ import { openapi } from "../openapi.js";
 import { countPreview, usageStats } from "../stats.js";
 import { appendReceipt, currentEpoch, ledgerBaseHash, ledgerDurability, ledgerPath, readLedger, restoreFromGithub, restoreFromMirror, storedHead, storedReceipts } from "../ledger/store.js";
 import { fetchStoredReceipt, githubStoreOn, receiptsRepo } from "../ledger/github.js";
+import { graphStatus } from "../adapters/graph.js";
 
 /** Static brand images the pages use (img-src 'self'). */
 const ASSETS: Record<string, { file: string; type: string }> = {
@@ -466,6 +467,8 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
         // each settlement piece present or not (never a value), so a misconfigured live switch is visible, not silent
         settlement_check: settleCheck(),
         ledger_durability: ledgerDurability(),
+        // SERV Graph Sharding: which graph the paid check runs through (ids only, never a key)
+        graphs: graphStatus(),
         // counted, never claimed: census receipts are rebuilt from committed data; live ones are this process's ledger, plus
         // the durable store's total when one is set (null when none is)
         receipts_stored: { census: c.receipts.size, live_this_process: live, store_total: githubStoreOn() ? (storedHead()?.count ?? 0) + live : null },

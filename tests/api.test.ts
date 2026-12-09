@@ -67,6 +67,20 @@ describe("HTTP API", () => {
     expect(j.bands.ALLOW + j.bands.REVIEW + j.bands.BLOCK).toBe(1923);
     expect(j.payees[0]).toHaveProperty("receipt_id");
   });
+  it("/health names the graph the paid check runs through, and never a key", async () => {
+    const saved = { id: process.env.FIANGSHI_GRAPH_CHECK_ID, key: process.env.SERV_REASONING_API_KEY };
+    try {
+      process.env.FIANGSHI_GRAPH_CHECK_ID = "gr_9f3dd3b4b18ce121";
+      process.env.SERV_REASONING_API_KEY = "test-secret-value";
+      const h = (await get("/health")).body;
+      expect(JSON.parse(h).graphs.check).toEqual({ id: "gr_9f3dd3b4b18ce121", mode: "live" });
+      expect(h).not.toContain("test-secret-value");
+      delete process.env.SERV_REASONING_API_KEY;
+      expect(JSON.parse((await get("/health")).body).graphs.check.mode).toMatch(/no SERV key/);
+    } finally {
+      for (const [k, v] of [["FIANGSHI_GRAPH_CHECK_ID", saved.id], ["SERV_REASONING_API_KEY", saved.key]] as const) v === undefined ? delete process.env[k] : (process.env[k] = v);
+    }
+  });
   it("/ is static HTML with no script, headline and both cards", async () => {
     const r = await get("/");
     expect(r.status).toBe(200);

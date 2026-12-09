@@ -1,0 +1,76 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "funder",
+    "fanout",
+    "payees"
+  ],
+  "properties": {
+    "funder": {
+      "type": "string"
+    },
+    "fanout": {
+      "type": "number"
+    },
+    "payees": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "payee",
+          "host",
+          "price_usd",
+          "wallet_age_hours",
+          "distinct_payers",
+          "total_received_usd",
+          "band"
+        ],
+        "properties": {
+          "payee": {
+            "type": "string"
+          },
+          "host": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "price_usd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "wallet_age_hours": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "distinct_payers": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "total_received_usd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "band": {
+            "type": "string",
+            "enum": [
+              "ALLOW",
+              "REVIEW",
+              "BLOCK"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

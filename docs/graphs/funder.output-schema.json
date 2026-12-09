@@ -1,0 +1,79 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "funder",
+    "label",
+    "citations",
+    "citations_dropped",
+    "rationale",
+    "route",
+    "reviewer",
+    "downgraded",
+    "authority"
+  ],
+  "properties": {
+    "funder": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string",
+      "enum": [
+        "exchange",
+        "relayer",
+        "single_operator",
+        "farm",
+        "unknown"
+      ]
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "signal",
+          "quote"
+        ],
+        "properties": {
+          "signal": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "citations_dropped": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rationale": {
+      "type": "string",
+      "maxLength": 240
+    },
+    "route": {
+      "type": "string",
+      "enum": [
+        "thin",
+        "one_host",
+        "spread"
+      ]
+    },
+    "reviewer": {
+      "type": "string",
+      "enum": [
+        "explain_settled",
+        "classify"
+      ]
+    },
+    "downgraded": {
+      "type": "boolean"
+    },
+    "authority": {
+      "type": "string",
+      "const": "PROPOSAL_ONLY"
+    }
+  }
+}

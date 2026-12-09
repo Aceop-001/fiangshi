@@ -1,0 +1,32 @@
+{
+ "graph": "gr_9f3dd3b4b18ce121",
+ "run": "a48b664b-07c0-491a-b8bb-2b45fcc9dc43",
+ "ran_at": "2026-12-09",
+ "where": "console.openserv.ai Run graph",
+ "input": "docs/graphs/samples/check.challenge-allow.json",
+ "steps": 5,
+ "step_ms": { "inventory": 34, "route": 227, "challenge_allow": 8600, "verify": 15, "assemble": 17 },
+ "total_s": 9.2,
+ "cost_usd_shown": 0.01,
+ "output": {
+  "band": "ALLOW",
+  "citations": [
+   { "signal": "distinct_payers", "quote": "282 distinct inbound senders, 39809 inbound transfers" },
+   { "signal": "wallet_age_hours", "quote": "first transfer 2026-09-06T00:00:05.000Z (window start: age is a lower bound) (surf agent.base_transfers)" }
+  ],
+  "citations_dropped": 0,
+  "rationale": "No review trigger: the wallet has 282 distinct inbound senders and there is no unusual request in the listing.",
+  "route": "challenge",
+  "reviewer": "challenge_allow",
+  "claims": { "claims_org": null, "claims_product": null },
+  "checks": {
+   "evidence_keys": ["wallet_age_hours", "tx_count", "first_funder", "distinct_payers", "total_received_usd"],
+   "missing": [],
+   "injection_lines": [],
+   "ceiling": "ALLOW",
+   "needs_claims": false
+  },
+  "downgraded": false,
+  "authority": "NONE"
+ }
+}

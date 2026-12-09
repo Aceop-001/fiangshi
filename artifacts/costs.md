@@ -754,3 +754,4 @@ Inputs, all from account balance deltas on 2026-11-09: Surf $0.006/credit · SQL
 | 2026-12-05T01:25:54.766Z | surf | onchain-sql payee-inbound payees=41 | 529/1000 | 5 | ok |
 | 2026-12-05T01:26:03.574Z | surf | onchain-sql payee-outbound payees=41 | 530/1000 | 5 | ok |
 | 2026-12-05T01:26:12.187Z | surf | wallet-labels-batch n=8 | 531/1000 | 1 | ok |
+| 2026-12-09T08:09:15.093Z | serv | graph check 0x9dba4146 | 35/100 | 6819 | ok |

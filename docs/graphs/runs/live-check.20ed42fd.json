@@ -1,0 +1,15 @@
+{
+ "what": "one paid check through Fiangshi's real path (evaluateFull -> runGraph -> parse -> shadow -> validator -> decide -> vows)",
+ "command": "FIANGSHI_OFFLINE=0 npx tsx scripts/graph-live-check.ts",
+ "ran_at": "2026-12-09",
+ "payee": "0x9dba414637c611a16bea6f0796bfcbcbdc410df8",
+ "url": "https://x402.twit.sh/tweets/search",
+ "band": "ALLOW",
+ "model": "graph:gr_9f3dd3b4b18ce121",
+ "degraded": false,
+ "citations": [
+  { "signal": "distinct_payers", "quote": "334 distinct inbound senders, 133549 inbound transfers" },
+  { "signal": "total_received_usd", "quote": "$755.96 inbound (USD pricing lags ~3d)" }
+ ],
+ "graph": { "id": "gr_9f3dd3b4b18ce121", "run_id": "20ed42fd-0067-43d7-ba94-b677638bc46f", "route": "challenge", "reviewer": "challenge_allow", "steps": 5, "downgraded": false, "agrees": true, "ms": 12981 }
+}

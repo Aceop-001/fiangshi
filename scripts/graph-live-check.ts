@@ -11,6 +11,9 @@ import { loadCensus } from "../src/census.js";
 import { evaluateFull } from "../src/check.js";
 import { graphId } from "../src/adapters/graph.js";
 import { hashOf } from "../src/core/canonical.js";
+import { loadDotEnv } from "../src/config.js";
+
+loadDotEnv();
 
 const id = graphId("CHECK");
 if (!id) throw new Error("set FIANGSHI_GRAPH_CHECK_ID (a gr_ id) in .env");

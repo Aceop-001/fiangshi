@@ -11,7 +11,9 @@ import { join } from "node:path";
 import { loadCensus } from "../src/census.js";
 import { funderRoute, parseFunderOutput, profile, runLocalFunderGraph, shadowFunder, type FunderGraphInput, type FunderGraphOutput } from "../src/core/graph-funder.js";
 import { graphId, runGraph } from "../src/adapters/graph.js";
-import { artifactsDir } from "../src/config.js";
+import { artifactsDir, loadDotEnv } from "../src/config.js";
+
+loadDotEnv();
 
 const live = process.argv.includes("--live");
 const c = loadCensus();

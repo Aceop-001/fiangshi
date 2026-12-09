@@ -53,6 +53,7 @@ const ROWS: [string, string, string, string][] = [
   // documentation hub
   ["Docs", "文档", "ドキュメント", "문서"],
   ["For judges", "评审专页", "審査員向け", "심사위원용"],
+  ["Graphs", "图", "グラフ", "그래프"],
   // home page story (2026-11-14)
   ["GitHub", "GitHub", "GitHub", "GitHub"],
   ["X", "X", "X", "X"],

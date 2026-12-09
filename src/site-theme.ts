@@ -424,9 +424,17 @@ a.polaroid:hover,a.polaroid:focus-visible{transform:rotate(var(--r))}
 /** Where the project lives. `x` stays null until the owner gives the account: no link is shown for it until then. */
 export const SOCIAL: { github: string; x: string | null } = { github: "https://github.com/Aceop-001/fiangshi", x: "https://x.com/aceop_xyz" };
 /** Pages link out only to these addresses, as plain links (never an asset, a form target or a script). Tests strip them before checking. */
-export const OUTBOUND_LINKS: string[] = [SOCIAL.github, `${SOCIAL.github}/blob/main/SUBMISSION.md`, ...(SOCIAL.x ? [SOCIAL.x] : [])];
+/** /graphs: where the graph prompts, schemas and the scripts behind every number live (plain links to the repo). */
+export const GRAPH_LINKS: [href: string, label: string, sub: string][] = [
+  [`${SOCIAL.github}/blob/main/docs/graphs/README.md`, "The two graphs", "prompts, input and output schemas, sample inputs"],
+  [`${SOCIAL.github}/blob/main/artifacts/graph-bench.md`, "Benchmark", "scripts/graph-bench.ts: live, graph vs single call, attacks"],
+  [`${SOCIAL.github}/blob/main/artifacts/graph-redteam.md`, "Red team", "scripts/graph-redteam.ts: every census seller, $0"],
+  [`${SOCIAL.github}/blob/main/artifacts/funder-triage.md`, "Funder triage", "scripts/funder-triage.ts --live: the review queue"],
+  [`${SOCIAL.github}/blob/main/src/core/graph-check.ts`, "The shadow", "src/core/graph-check.ts: the graph's scripts, in code"],
+];
+export const OUTBOUND_LINKS: string[] = [SOCIAL.github, `${SOCIAL.github}/blob/main/SUBMISSION.md`, ...(SOCIAL.x ? [SOCIAL.x] : []), ...GRAPH_LINKS.map((l) => l[0])];
 const SOCIAL_LINKS: [href: string, label: string][] = [[SOCIAL.github, "GitHub"], ...(SOCIAL.x ? ([[SOCIAL.x, "X"]] as [string, string][]) : [])];
-export const SITE_LINKS: [href: string, label: string][] = [["/docs", "Docs"], ["/judges", "For judges"], ...SOCIAL_LINKS];
+export const SITE_LINKS: [href: string, label: string][] = [["/docs", "Docs"], ["/graphs", "Graphs"], ["/judges", "For judges"], ...SOCIAL_LINKS];
 /** footer: every documentation page */
 export const FOOT_LINKS: [href: string, label: string][] = DOC_PAGES.map((d) => [d.path, d.label]);
 

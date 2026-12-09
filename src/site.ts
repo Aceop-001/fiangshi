@@ -39,7 +39,7 @@ const vowNo = (v: string) => ROMAN[VOW_NAMES.indexOf(v as VowName)] ?? "";
 const chip = (band: string) => `<span class="chip"><i class="st ${esc(band)}"></i>${esc(band)}</span>`;
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
-const censusStatus = (c: Census) => T("census {date} UTC · {days}-day window", { date: c.at.slice(0, 16).replace("T", " "), days: c.window_days });
+export const censusStatus = (c: Census) => T("census {date} UTC · {days}-day window", { date: c.at.slice(0, 16).replace("T", " "), days: c.window_days });
 
 interface LabResult { id: string; archetype: string; payee: string; url: string | null; actual: Record<string, any> }
 
@@ -72,7 +72,7 @@ export function cautionary(c: Census) {
   return p ? { payee: p, livePrice: livePrice ? Number(livePrice) : null, catalogPrice: p.price_usd } : null;
 }
 
-function footer(c: Census, stats: DemoStats | null): string {
+export function footer(c: Census, stats: DemoStats | null): string {
   const cached = num("FIANGSHI_PRICE_CHECK", 0.05);
   const cold = num("FIANGSHI_PRICE_CHECK_COLD", 0.15);
   // test and gate counts come from data/numbers.json ("quality"); latency keeps its own measurement date
@@ -764,7 +764,7 @@ Rules
 
 Note: x402 payments are gasless, but a plain USDC transfer needs a little ETH on Base for gas. If the burner has none, send it about 0.000005 ETH first.`;
 
-const JUDGES_CSS = `
+export const JUDGES_CSS = `
 .j-lede{color:#d6d6d6;max-width:80ch;margin-bottom:12px}
 .j-run{list-style:none;padding:0;border:1px solid var(--line2)}
 .j-run li{display:grid;grid-template-columns:auto minmax(0,13em) 4em minmax(0,1fr);gap:6px 14px;align-items:baseline;padding:10px 14px;border-top:1px solid var(--line2);border-left:3px solid var(--c)}

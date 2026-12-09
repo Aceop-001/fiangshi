@@ -56,6 +56,7 @@ import { countPreview, usageStats } from "../stats.js";
 import { appendReceipt, currentEpoch, ledgerBaseHash, ledgerDurability, ledgerPath, readLedger, restoreFromGithub, restoreFromMirror, storedHead, storedReceipts } from "../ledger/store.js";
 import { fetchStoredReceipt, githubStoreOn, receiptsRepo } from "../ledger/github.js";
 import { graphStatus } from "../adapters/graph.js";
+import { renderGraphs } from "../site-graphs.js";
 
 /** Static brand images the pages use (img-src 'self'). */
 const ASSETS: Record<string, { file: string; type: string }> = {
@@ -412,6 +413,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
     }
     if (u.pathname === "/docs" || u.pathname === "/docs/") return html(res, 200, renderDocsHome(c, loadDemoStats()));
     if (u.pathname === "/judges" || u.pathname === "/judges/") return html(res, 200, renderJudges(c, loadDemoStats()), true);
+    if (u.pathname === "/graphs" || u.pathname === "/graphs/") return html(res, 200, renderGraphs(c, loadDemoStats()), true);
     const doc = docByPath(u.pathname);
     if (doc) return html(res, 200, renderDoc(doc.kind, c, loadDemoStats()));
     if (u.pathname === "/check") {

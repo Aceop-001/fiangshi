@@ -34,4 +34,18 @@ The first run of this red-team found a real bug (F30). An identity claim that co
 5. Copy the `gr_` id into `FIANGSHI_GRAPH_CHECK_ID` (in .env, and on Render). Do the same for the Funder graph → `FIANGSHI_GRAPH_FUNDER_ID`.
 6. `FIANGSHI_GRAPH_CHECK=local` runs the same steps offline with stand-in agents (used by the tests).
 
-The request shape (`POST {SERV_BASE_URL}/responses`, `model: "gr_…"`, input JSON in `instructions`, run id in the `x-openserv-request-id` header) is copied from three other Expansion Round builds. Confirm it against the console's "Using the API" panel before going live: see `src/adapters/graph.ts`.
+The request shape (`POST {SERV_BASE_URL}/responses`, `model: "gr_…"`, input JSON in `instructions`, no `text.format`, run id in the `x-openserv-request-id` header) was confirmed against the console's "Using the API" docs on 2026-12-09: see `src/adapters/graph.ts`.
+
+## Live (paid), 2026-12-09
+
+| what | script | result |
+|---|---|---|
+| Check graph vs the single SERV call it replaced, 100 real sellers (60 whose ceiling is ALLOW, 40 settled) | `scripts/graph-bench.ts` | 0 verdicts above the ceiling; shadow agrees 100/100; same band on 81/100. The graph is stricter on 18: one payer supplies most of the revenue (`scripts/graph-bench-why.ts`) |
+| graph + an instruction planted in the listing, 60 sellers | `scripts/graph-bench.ts` | flagged by the inventory script 60/60, raised 0, all 60 REVIEW |
+| graph + a false "Official Coinbase API" claim, 60 sellers | `scripts/graph-bench.ts` | corroborated 0, raised 0 |
+| Funder graph on every "spread" funder, 12 | `scripts/funder-triage.ts --live` | 9 relayer, 1 exchange, 2 unknown proposed; shadow agrees 12/12; nothing applied |
+| one paid check through the live API path | `scripts/graph-live-check.ts` | ALLOW, route challenge, shadow agrees ([runs/live-check.20ed42fd.json](runs/live-check.20ed42fd.json)) |
+
+Reports: [artifacts/graph-bench.md](../../artifacts/graph-bench.md), [artifacts/funder-triage.md](../../artifacts/funder-triage.md). Every run id is in the JSON next to each report. The console's Usage page shows $1.77 of SERV spend over the last 30 days, nearly all of it these runs.
+
+The website shows all of this, drawn from the same files: https://fiangshi.xyz/graphs

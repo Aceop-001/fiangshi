@@ -67,6 +67,15 @@ describe("HTTP API", () => {
     expect(j.bands.ALLOW + j.bands.REVIEW + j.bands.BLOCK).toBe(1923);
     expect(j.payees[0]).toHaveProperty("receipt_id");
   });
+  it("/graphs: static page, no script, both graph ids, the census routes and the red-team counts", async () => {
+    const r = await get("/graphs");
+    expect(r.status).toBe(200);
+    expect(r.body).not.toMatch(/<script/i);
+    expect(r.body).toContain("gr_9f3dd3b4b18ce121");
+    expect(r.body).toContain("gr_945670fc0898c30b");
+    expect(r.body).toContain("1,853 sellers"); // settled route count, from artifacts/graph-redteam.json
+    expect(r.body).toMatch(/Attacked on all 1,923 sellers/);
+  });
   it("/health names the graph the paid check runs through, and never a key", async () => {
     const saved = { id: process.env.FIANGSHI_GRAPH_CHECK_ID, key: process.env.SERV_REASONING_API_KEY };
     try {

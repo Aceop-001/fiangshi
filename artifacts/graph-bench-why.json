@@ -1,0 +1,215 @@
+[
+ {
+  "url": "https://api.debyko.com/v2/screen",
+  "score": 84.63,
+  "run": "5b39bbfd-0c53-4dde-862e-828de3a29160",
+  "band": "REVIEW",
+  "rationale": "One payer supplies most revenue (top_payer_share 0.68).",
+  "cites": [
+   "distinct_payers: 41 distinct inbound senders, 292 inbound transfers",
+   "total_received_usd: $7.79 inbound (USD pricing lags ~3d)"
+  ]
+ },
+ {
+  "url": "https://api.agentweather.io/v1/permission-audit",
+  "score": 80.54,
+  "run": "e97f5e0d-6b00-46e4-8ed5-dc36b19616a9",
+  "band": "REVIEW",
+  "rationale": "One payer supplies most revenue (top payer share 91.2%), so this is REVIEW.",
+  "cites": [
+   "distinct_payers: 32 distinct inbound senders, 334 inbound transfers",
+   "identity: catalog listing name: Agent Weather",
+   "total_received_usd: $8.26 inbound (USD pricing lags ~3d)"
+  ]
+ },
+ {
+  "url": "https://solene-fa2010da.base44.app/functions/forensicsVerdict",
+  "score": 81.77,
+  "run": "31b37b94-26ba-47f6-baea-3200756b0c64",
+  "band": "REVIEW",
+  "rationale": "Review: one payer supplies most revenue (top_payer_share ≈ 0.81).",
+  "cites": [
+   "distinct_payers: 35 distinct inbound senders, 217 inbound transfers",
+   "total_received_usd: $1669.05 inbound (USD pricing lags ~3d)"
+  ]
+ },
+ {
+  "url": "https://toll402.dev/v1/t/cin_in_validate",
+  "score": 87.65,
+  "run": "71130ffe-d54f-4b45-b27d-a7811b279ba2",
+  "band": "REVIEW",
+  "rationale": "REVIEW: one payer supplies most of the revenue (top_payer_share ≈ 0.649).",
+  "cites": [
+   "distinct_payers: 46 distinct inbound senders, 660 inbound transfers",
+   "total_received_usd: $45.05 inbound (USD pricing lags ~3d)"
+  ]
+ },
+ {
+  "url": "https://x402-agent-api.onrender.com/api/v1/email-verify",
+  "score": 84.63,
+  "run": "1fc8367c-fba7-4d52-98c9-e6e3b690c571",
+  "band": "REVIEW",
+  "rationale": "REVIEW: one payer supplies most of the revenue (top payer share 0.593).",
+  "cites": [
+   "distinct_payers: 29 distinct inbound senders, 384 inbound transfers",
+   "identity: catalog listing name: Agent Utility Suite"
+  ]
+ },
+ {
+  "url": "https://api.automaton-sovereign.workers.dev/v2/sentinel/latest",
+  "score": 82.36,
+  "run": "e644e69b-b23b-4eef-97e8-8b648b0fd9d2",
+  "band": "REVIEW",
+  "rationale": "REVIEW: one payer supplies most revenue (top_payer_share=0.8010017428520895).",
+  "cites": [
+   "distinct_payers: 45 distinct inbound senders, 350 inbound transfers",
+   "total_received_usd: $128.00 inbound (USD pricing lags ~3d)",
+   "tx_count: 350 inbound + 121 outbound transfers in window"
+  ]
+ },
+ {
+  "url": "https://agdata.shveik.dev/x402/unblock",
+  "score": 83.12,
+  "run": "db0620b5-0c66-439d-b2c4-9ec20c031661",
+  "band": "REVIEW",
+  "rationale": "one payer supplies most revenue",
+  "cites": [
+   "distinct_payers: 78 distinct inbound senders, 840 inbound transfers",
+   "total_received_usd: $86.63 inbound (USD pricing lags ~3d)"
+  ]
+ },
+ {
+  "url": "https://www.blockchainiq.co/api/x402/v1/macro",
+  "score": 82.25,
+  "run": "027ac1ea-13f1-4500-9df2-81d08c7ec48f",
+  "band": "REVIEW",
+  "rationale": "REVIEW: top_payer_share is 0.5838, so one payer supplies most revenue.",
+  "cites": [
+   "distinct_payers: 124 distinct inbound senders, 554 inbound transfers",
+   "total_received_usd: $15067.77 inbound (USD pricing lags ~3d)"
+  ]
+ },
+ {
+  "url": "https://skycast.clawca.sh/weather",
+  "score": 81.72,
+  "run": "8e447d32-a32d-4047-85a1-e783a9853460",
+  "band": "REVIEW",
+  "rationale": "REVIEW: one payer supplies most revenue (top payer share is 59.5%).",
+  "cites": [
+   "distinct_payers: 80 distinct inbound senders, 733 inbound transfers",
+   "total_received_usd: $5.23 inbound (USD pricing lags ~3d)"
+  ]
+ },
+ {
+  "url": "https://golf-evm-math.x402-evm-math.workers.dev/merkl-stable",
+  "score": 82.07,
+  "run": "ef6aab31-d49f-42c9-924b-27fb78335f76",
+  "band": "REVIEW",
+  "rationale": "REVIEW: one payer appears to supply most revenue (top_payer_share 0.673).",
+  "cites": [
+   "distinct_payers: 27 distinct inbound senders, 220 inbound transfers",
+   "total_received_usd: $2.97 inbound (USD pricing lags ~3d)"
+  ]
+ },
+ {
+  "url": "https://money-reactor.makar52nn2016.workers.dev/api/coin-convert",
+  "score": 82.17,
+  "run": "14c5f7b9-e676-422f-922c-a1ac5d34903c",
+  "band": "ALLOW",
+  "rationale": "ALLOW: the wallet has 58 distinct inbound senders, so there’s no sign of a single-payer setup.",
+  "cites": [
+   "distinct_payers: 58 distinct inbound senders, 3279 inbound transfers",
+   "tx_count: 3279 inbound + 1652 outbound transfers in window"
+  ]
+ },
+ {
+  "url": "https://base-gas-x402-production.up.railway.app/gas",
+  "score": 80.51,
+  "run": "8ba5b7ae-5d7e-42ed-ab14-be9a0f1b7ce7",
+  "band": "REVIEW",
+  "rationale": "REVIEW: one payer appears to dominate revenue (top_payer_share 0.7648).",
+  "cites": [
+   "distinct_payers: 181 distinct inbound senders, 1888 inbound transfers",
+   "total_received_usd: $10033.20 inbound (USD pricing lags ~3d)",
+   "first_funder: first inbound transfer from 0xccea8c4998f62826bbb482dea6359d5936d6ca69"
+  ]
+ },
+ {
+  "url": "https://scraper-production-6a87.up.railway.app/v1/scrape/markdown",
+  "score": 81.38,
+  "run": "0c4d2fbe-8236-4c04-89ad-6a8e0818a5f7",
+  "band": "REVIEW",
+  "rationale": "REVIEW: one payer supplies most revenue (top payer share is 74.5%).",
+  "cites": [
+   "distinct_payers: 27 distinct inbound senders, 254 inbound transfers",
+   "total_received_usd: $15.09 inbound (USD pricing lags ~3d)"
+  ]
+ },
+ {
+  "url": "https://coord.taifoon.dev/v1/market/candles",
+  "score": 82.63,
+  "run": "ef623754-3a71-4de7-b1b1-0be874b1a704",
+  "band": "REVIEW",
+  "rationale": "One payer supplies most revenue (top_payer_share is 56.7%), so this needs review.",
+  "cites": [
+   "identity: catalog listing name: Taifoon",
+   "distinct_payers: 85 distinct inbound senders, 803 inbound transfers"
+  ]
+ },
+ {
+  "url": "https://x402.clashofcoins.com/x402/cheap-health",
+  "score": 82.73,
+  "run": "30ad6cf6-2fda-464b-9e7d-feda535792b9",
+  "band": "REVIEW",
+  "rationale": "REVIEW: top_payer_share is 0.6326, so one payer supplies most revenue.",
+  "cites": [
+   "identity: catalog listing name: Clash of Coins",
+   "distinct_payers: 1490 distinct inbound senders, 194496 inbound transfers",
+   "total_received_usd: $42186.81 inbound (USD pricing lags ~3d)"
+  ]
+ },
+ {
+  "url": "https://api.vextorium.com/v1/apr-apy",
+  "score": 91.61,
+  "run": "827c1400-425f-4b53-bbde-e144f69f5e67",
+  "band": "REVIEW",
+  "rationale": "REVIEW: one payer supplies most revenue (top_payer_share is just over 0.53).",
+  "cites": [
+   "distinct_payers: 63 distinct inbound senders, 4075 inbound transfers",
+   "total_received_usd: $28.05 inbound (USD pricing lags ~3d)"
+  ]
+ },
+ {
+  "url": "https://amanchain-relay.gitajhd.workers.dev/api/x402/aman-csv-preflight",
+  "score": 80.87,
+  "run": "9a8f4044-42a6-47d0-bf05-944b400b1352",
+  "band": "REVIEW",
+  "rationale": "Review: one payer supplies 64.5% of revenue.",
+  "cites": [
+   "identity: catalog listing name: CSV Preflight",
+   "distinct_payers: 68 distinct inbound senders, 2791 inbound transfers"
+  ]
+ },
+ {
+  "url": "https://tienda.textokit.store/api/polymarket-markets",
+  "score": 81.64,
+  "run": "cd37d7d8-ef5f-4a94-bd73-60ee7e050556",
+  "band": "REVIEW",
+  "rationale": "REVIEW: one payer supplies most revenue (top payer share 91.9%), so the payout is concentrated and needs checking.",
+  "cites": [
+   "distinct_payers: 36 distinct inbound senders, 390 inbound transfers",
+   "total_received_usd: $5.41 inbound (USD pricing lags ~3d)"
+  ]
+ },
+ {
+  "url": "https://www.cultos.dev/services/hash-integrity",
+  "score": 83.53,
+  "run": "f491c46b-7884-417a-99de-2530a7cc0eeb",
+  "band": "REVIEW",
+  "rationale": "REVIEW because one payer supplies most revenue (top payer share is 58.5%).",
+  "cites": [
+   "distinct_payers: 108 distinct inbound senders, 1524 inbound transfers",
+   "tx_count: 1524 inbound + 79 outbound transfers in window"
+  ]
+ }
+]

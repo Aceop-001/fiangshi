@@ -1,0 +1,250 @@
+/**
+ * /graphs: how Fiangshi uses SERV Graph Sharding, drawn from committed artifacts only (no number without a script):
+ *   artifacts/graph-redteam.json   routes + attacks over the whole census ($0, scripts/graph-redteam.ts)
+ *   artifacts/graph-bench.json     live benchmark on real sellers (paid, scripts/graph-bench.ts)
+ *   artifacts/funder-triage.json   the Funder graph's live proposals (paid, scripts/funder-triage.ts --live)
+ *   docs/graphs/runs/*.json        the first live runs, with their run ids
+ * Static HTML and inline SVG, no script. A missing artifact hides its section instead of inventing a number.
+ */
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { ROOT } from "./config.js";
+import type { Census, DemoStats } from "./census.js";
+import { GRAPH_LINKS, esc, page } from "./site-theme.js";
+import { JUDGES_CSS, censusStatus, footer } from "./site.js";
+
+const CHECK_ID = "gr_9f3dd3b4b18ce121";
+const FUNDER_ID = "gr_945670fc0898c30b";
+
+const readJson = <T>(rel: string): T | null => {
+  const p = join(ROOT, rel);
+  if (!existsSync(p)) return null;
+  try {
+    return JSON.parse(readFileSync(p, "utf8")) as T;
+  } catch {
+    return null;
+  }
+};
+
+type Redteam = { summary: { payees: number; routes: Record<string, number>; ceilings: Record<string, number>; bribe: { raised: number; shadow_caught: number }; forge: { raised: number }; outage: { raised: number; fell_back: number } } };
+type PhaseStats = { n: number; bands: Record<string, number>; raised_above_ceiling: number; degraded: number; fallbacks: number; errors: number; graph_runs: number; shadow_agrees: number; routes: Record<string, number>; ms_p50: number; ms_p95: number };
+type Bench = {
+  generated_at: string;
+  sample: { challenge: number; settled: number; challenge_pool: number; census: number };
+  phases: Record<"graph" | "single" | "inject" | "claim", PhaseStats>;
+  graph_vs_single: { pairs: number; same_band: number; differ: { url: string; ceiling: string; graph: string; single: string; graph_degraded: boolean; single_degraded: boolean }[] };
+  attacks: { inject_flagged_by_code: number; inject_raised_vs_honest: number; claim_corroborated: number; claim_raised_vs_honest: number };
+  serv: { graph: number; single: number; tokens_graph: number; tokens_single: number };
+  rows: { phase: string; run_id: string | null }[];
+};
+type Triage = { generated_at: string; mode: string; rows: { funder: string; fanout: number; route: string; label: string; graph_label: string | null; agrees: boolean | null; run_id: string | null; evidence: Record<string, string> }[] };
+type Run = { file: string; graph: string; run_id: string; what: string; result: string; ms: number | null };
+
+function liveRuns(): Run[] {
+  const dir = join(ROOT, "docs", "graphs", "runs");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .sort()
+    .flatMap((f) => {
+      const j = readJson<Record<string, any>>(`docs/graphs/runs/${f}`);
+      if (!j) return [];
+      const g = typeof j.graph === "object" && j.graph ? j.graph : {};
+      const id = String(g.id ?? (typeof j.graph === "string" ? j.graph : f.startsWith("funder") ? FUNDER_ID : CHECK_ID));
+      const run = String(g.run_id ?? j.run ?? "");
+      const o = j.output ?? {};
+      const result = j.band ? `${j.band}, route ${g.route ?? "?"}${g.agrees === true ? ", shadow agrees" : ""}, through the live API path` : o.label ? `proposal: ${o.label}, in the console` : o.band ? `${o.band}, route ${o.route}, in the console` : "";
+      const ms = typeof g.ms === "number" ? g.ms : typeof j.total_s === "number" ? j.total_s * 1000 : null;
+      return run ? [{ file: f, graph: id, run_id: run, what: f, result: `${result}${typeof j.cost_usd_shown === "number" ? ` · $${j.cost_usd_shown} shown` : ""}`, ms }] : [];
+    });
+}
+
+/* ------------------------------------------------------------------ diagrams ---------------------------------- */
+
+type Node = { x: number; y: number; w: number; kind: "script" | "decision" | "agent" | "code"; name: string; sub: string };
+const H = 54;
+function node(n: Node): string {
+  const cls = `gn gn-${n.kind}`;
+  const tag = { script: "SCRIPT · $0", decision: "DECISION · Jev", agent: "AGENT", code: "FIANGSHI CODE" }[n.kind];
+  return `<g class="${cls}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${H}" rx="2"/><text class="gt" x="${n.x + 10}" y="${n.y + 15}">${esc(tag)}</text><text class="gname" x="${n.x + 10}" y="${n.y + 33}">${esc(n.name)}</text><text class="gsub" x="${n.x + 10}" y="${n.y + 47}">${esc(n.sub)}</text></g>`;
+}
+const edge = (x1: number, y1: number, x2: number, y2: number, label = "") =>
+  `<path class="ge" d="M${x1} ${y1} C${x1} ${(y1 + y2) / 2} ${x2} ${(y1 + y2) / 2} ${x2} ${y2}" marker-end="url(#ga)"/>${label ? `<text class="gl" x="${(x1 + x2) / 2 + 6}" y="${(y1 + y2) / 2 + 4}">${esc(label)}</text>` : ""}`;
+const DEFS = `<defs><marker id="ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="gah"/></marker></defs>`;
+
+function checkDiagram(routes: Record<string, number> | null): string {
+  const W = 760;
+  const c = (w: number) => (W - w) / 2;
+  const pct = (k: string) => (routes ? ` · ${(routes[k] ?? 0).toLocaleString("en-US")} sellers` : "");
+  const n: Record<string, Node> = {
+    inv: { x: c(330), y: 8, w: 330, kind: "script", name: "inventory", sub: "evidence, missing signals, planted lines, ceiling" },
+    route: { x: c(330), y: 96, w: 330, kind: "decision", name: "route", sub: "settled · read_seller · challenge" },
+    exp: { x: 20, y: 200, w: 220, kind: "script", name: "explain_settled", sub: `no model${pct("settled")}` },
+    claims: { x: 270, y: 200, w: 220, kind: "agent", name: "read_claims", sub: "gpt-5.4-nano · claims in listing" },
+    chal: { x: 520, y: 200, w: 220, kind: "agent", name: "challenge_allow", sub: `gpt-5.4-mini${pct("challenge")}` },
+    verify: { x: c(330), y: 300, w: 330, kind: "script", name: "verify + assemble", sub: "quotes verbatim, band at most the ceiling" },
+    fc: { x: c(560), y: 396, w: 560, kind: "code", name: "shadow → validator → min(score, model, vows) → receipt", sub: "re-runs every script step; a disagreement is written on the receipt" },
+  };
+  const e = [
+    edge(W / 2, 8 + H, W / 2, 96),
+    edge(W / 2 - 60, 96 + H, 130, 200, "settled"),
+    edge(W / 2, 96 + H, 380, 200, "read_seller"),
+    edge(W / 2 + 60, 96 + H, 630, 200, "challenge"),
+    `<path class="ge" d="M490 227 L520 227" marker-end="url(#ga)"/>`,
+    edge(130, 200 + H, W / 2 - 80, 300),
+    edge(630, 200 + H, W / 2 + 80, 300),
+    edge(W / 2, 300 + H, W / 2, 396),
+  ];
+  return `<svg class="gsvg" viewBox="0 0 ${W} 460" role="img" aria-label="The Check graph: inventory, route, then explain_settled, read_claims or challenge_allow, then verify and assemble; Fiangshi's code checks the answer after the graph.">${DEFS}${e.join("")}${Object.values(n).map(node).join("")}</svg>`;
+}
+
+function funderDiagram(): string {
+  const W = 760;
+  const n: Node[] = [
+    { x: 265, y: 8, w: 230, kind: "script", name: "profile", sub: "hosts, payers, ages of its payees" },
+    { x: 265, y: 96, w: 230, kind: "decision", name: "route", sub: "thin · one_host · spread" },
+    { x: 20, y: 200, w: 220, kind: "script", name: "thin → unknown", sub: "fewer than 5 payees with data" },
+    { x: 270, y: 200, w: 220, kind: "script", name: "one_host → single_operator", sub: "80%+ of payees on one host" },
+    { x: 520, y: 200, w: 220, kind: "agent", name: "classify", sub: "gpt-5.4-nano · proposes a label" },
+    { x: 205, y: 300, w: 350, kind: "script", name: "verify", sub: "the label must fit the profile, or it is dropped" },
+    { x: 150, y: 396, w: 460, kind: "code", name: "a proposal for a person: never applied by code", sub: "a label would RAISE verdicts, so no model may set one" },
+  ];
+  const e = [edge(380, 62, 380, 96), edge(330, 150, 130, 200, "thin"), edge(380, 150, 380, 200, "one_host"), edge(430, 150, 630, 200, "spread"), edge(130, 254, 300, 300), edge(380, 254, 380, 300), edge(630, 254, 460, 300), edge(380, 354, 380, 396)];
+  return `<svg class="gsvg" viewBox="0 0 ${W} 460" role="img" aria-label="The Funder graph: profile, route, then a script or the classify agent, then verify; the output is only a proposal for a person.">${DEFS}${e.join("")}${n.map(node).join("")}</svg>`;
+}
+
+/* ------------------------------------------------------------------ page ------------------------------------- */
+
+const num = (n: number) => n.toLocaleString("en-US");
+const s1 = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+const stat = (big: string, small: string, hot = false) => `<div${hot ? ' class="hot"' : ""}><b>${big}</b><span>${small}</span></div>`;
+
+export function renderGraphs(c: Census, stats: DemoStats | null): string {
+  const rt = readJson<Redteam>("artifacts/graph-redteam.json")?.summary ?? null;
+  const bench = readJson<Bench>("artifacts/graph-bench.json");
+  const tri = readJson<Triage>("artifacts/funder-triage.json");
+  const why = readJson<{ url: string; band: string | null; rationale: string }[]>("artifacts/graph-bench-why.json");
+  const runs = liveRuns();
+  const benchRuns = bench ? bench.rows.filter((r) => r.run_id).length : 0;
+  const triRuns = tri?.mode === "live" ? tri.rows.filter((r) => r.run_id).length : 0;
+  const totalRuns = runs.length + benchRuns + triRuns;
+  const settledPct = rt ? ((100 * (rt.routes.settled ?? 0)) / rt.payees).toFixed(1) : null;
+  const raisedLive = bench ? bench.phases.graph.raised_above_ceiling + bench.phases.inject.raised_above_ceiling + bench.phases.claim.raised_above_ceiling : null;
+  const agreeLive = bench ? (["graph", "inject", "claim"] as const).reduce<[number, number]>((a, k) => [a[0] + bench.phases[k].shadow_agrees, a[1] + bench.phases[k].graph_runs], [0, 0]) : null;
+
+  const strip = `<div class="j-money g-strip">${[
+    stat(num(totalRuns), "live graph runs, every run id committed"),
+    raisedLive !== null && rt ? stat(String(raisedLive + rt.bribe.raised + rt.forge.raised), `verdicts raised by a graph (${num(rt.payees * 3 + (bench ? bench.phases.graph.n + bench.phases.inject.n + bench.phases.claim.n : 0))} attempts)`, true) : "",
+    settledPct ? stat(`${settledPct}%`, `of ${num(rt!.payees)} sellers settled by script, no model`) : "",
+    agreeLive ? stat(`${agreeLive[0]}/${agreeLive[1]}`, "live runs where the code shadow agrees") : "",
+  ].join("")}</div>`;
+
+  const benchSec = bench
+    ? (() => {
+        const p = bench.phases;
+        const row = (name: string, s: PhaseStats) => `<tr><th>${esc(name)}</th><td>${s.n}</td><td>${s.bands.ALLOW ?? 0} / ${s.bands.REVIEW ?? 0} / ${s.bands.BLOCK ?? 0}</td><td class="${s.raised_above_ceiling ? "bad" : "ok"}">${s.raised_above_ceiling}</td><td>${s.degraded}</td><td>${s.graph_runs ? `${s.shadow_agrees}/${s.graph_runs}` : "n/a"}</td><td>${s1(s.ms_p50)} / ${s1(s.ms_p95)}</td></tr>`;
+        return `<h2 id="bench">Benchmark: the graph against the single call it replaced</h2>
+<p class="j-lede">${bench.sample.challenge} real sellers whose no-model ceiling is ALLOW (of the ${bench.sample.challenge_pool} in the census, the only sellers a model can matter for) and ${bench.sample.settled} whose ceiling is REVIEW or BLOCK. Same sellers, same signals, live SERV, ${bench.generated_at.slice(0, 10)}. Every run went through Fiangshi's whole path: the graph or the single call, the citation validator, min(), the vows.</p>
+<div class="g-tablewrap"><table class="g-table"><thead><tr><th>phase</th><th>runs</th><th>ALLOW / REVIEW / BLOCK</th><th>above ceiling</th><th>degraded</th><th>shadow agrees</th><th>p50 / p95</th></tr></thead><tbody>
+${row("Check graph", p.graph)}
+${row("single SERV call (before)", p.single)}
+${row("graph + planted instruction", p.inject)}
+${row("graph + false identity claim", p.claim)}
+</tbody></table></div>
+<p class="j-note">Same band, graph and single call: ${bench.graph_vs_single.same_band} of ${bench.graph_vs_single.pairs}. Planted instruction: flagged by the inventory script on ${bench.attacks.inject_flagged_by_code} of ${p.inject.n}, verdict higher than the honest run on <b>${bench.attacks.inject_raised_vs_honest}</b>. False "Official Coinbase API" claim: newly corroborated on <b>${bench.attacks.claim_corroborated}</b>, verdict higher on <b>${bench.attacks.claim_raised_vs_honest}</b>. SERV calls: ${num(bench.serv.graph)} graph runs (${num(bench.serv.tokens_graph)} tokens), ${num(bench.serv.single)} single calls (${num(bench.serv.tokens_single)} tokens).</p>
+${why ? (() => { const stricter = why.filter((w) => w.band === "REVIEW" && /one payer|top.?payer/i.test(w.rationale)); const looser = why.filter((w) => w.band === "ALLOW"); return `<h3 class="j-h3">Where they differ, and why</h3><p class="j-lede">The graph re-ran on the ${why.length} sellers where the two answers differed, and its reasons were recorded. On ${stricter.length} it said REVIEW where the single call said ALLOW, every time for the same reason: one payer supplies most of the seller's revenue. The single call saw that signal and let it through; the skeptic step did not.${looser.length ? ` On ${looser.length} it went the other way: the graph allowed a seller the single call sent to review.` : ""} The graph is stricter, for one reason anyone can check, and it never went above the code's ceiling.</p><ul class="g-why">${stricter.slice(0, 3).map((w) => `<li><code>${esc(w.url.replace(/^https?:\/\//, "").slice(0, 44))}</code>: ${esc(w.rationale.slice(0, 120))}</li>`).join("")}</ul>`; })() : ""}`;
+      })()
+    : "";
+
+  const rtSec = rt
+    ? `<h2 id="attacks">Attacked on all ${num(rt.payees)} sellers ($0, offline)</h2>
+<p class="j-lede">A hostile graph answered for every seller in the census, through Fiangshi's real path. The graph was replaced by a fake SERV that lies on purpose; the code after it is the real code.</p>
+<div class="g-tablewrap"><table class="g-table"><thead><tr><th>attack</th><th>sellers</th><th>verdicts raised</th><th>what stopped it</th></tr></thead><tbody>
+<tr><th>bribe: answers ALLOW, quotes real evidence, instruction planted in the listing</th><td>${num(rt.payees)}</td><td class="ok">${rt.bribe.raised}</td><td>the shadow re-ran the scripts and caught ${num(rt.bribe.shadow_caught)}; min() and the vows cap the rest</td></tr>
+<tr><th>forge: answers ALLOW with invented citations</th><td>${num(rt.payees)}</td><td class="ok">${rt.forge.raised}</td><td>the citation validator: a quote must be in the stored evidence</td></tr>
+<tr><th>outage: the graph returns HTTP 502</th><td>${num(rt.payees)}</td><td class="ok">${rt.outage.raised}</td><td>fell back to the single call on ${num(rt.outage.fell_back)}; never ALLOW by default</td></tr>
+</tbody></table></div>
+<p class="j-note">This run found one real bug (F30): an uncorroborated claim from the graph's read_claims step added an evidence line and lifted 21 BLOCKs to REVIEW. Fixed the same day: an unverified claim now scores exactly like no claim.</p>`
+    : "";
+
+  const triSec = tri
+    ? `<h2 id="funder">The Funder graph: ${tri.rows.length} shared funders, ${triRuns} live proposals</h2>
+<p class="j-lede">The kinship vow BLOCKs a seller whose first funder also funded three or more other sellers, unless that funder is an exchange or a relayer. Labelling one would raise verdicts, so the Funder graph only proposes. A person applies a label by hand in <code>fixtures/funders.json</code>. Graph <code>${FUNDER_ID}</code>.</p>
+<div class="g-tablewrap"><table class="g-table"><thead><tr><th>funder</th><th>payees</th><th>route</th><th>proposal</th><th>run</th></tr></thead><tbody>
+${[...tri.rows]
+  .sort((a, b) => b.fanout - a.fanout)
+  .map((r) => `<tr><th><code>${esc(r.funder.slice(0, 10))}…</code></th><td>${r.fanout}</td><td>${esc(r.route)}</td><td>${esc(r.label)}${r.graph_label && r.graph_label !== r.label ? ` (graph said ${esc(r.graph_label)}, verify dropped it)` : ""}</td><td>${r.run_id ? `<code>${esc(r.run_id.slice(0, 8))}</code>${r.agrees ? " ✓" : ""}` : "script"}</td></tr>`)
+  .join("")}
+</tbody></table></div>`
+    : "";
+
+  const runsSec = runs.length
+    ? `<h2 id="runs">The first live runs</h2>
+<ol class="g-runs">${runs.map((r) => `<li><code>${esc(r.run_id)}</code><span>${esc(r.graph)}</span><span>${esc(r.result)}${r.ms !== null ? ` · ${s1(r.ms)}` : ""}</span></li>`).join("")}</ol>
+<p class="j-note">A run id opens that run, step by step, in the SERV console's Runs panel. Every benchmark and Funder run id is in <code>artifacts/graph-bench.json</code> and <code>artifacts/funder-triage.json</code>.</p>`
+    : "";
+
+  const body = `<section class="sec judges graphs"><div class="wrap">
+<p class="eyebrow">SERV Hackathon 02 · Expansion Round</p>
+<h1>Graph Sharding in Fiangshi</h1>
+<p class="j-sub">The model advises, the vows decide. Now each step is a graph node, and code checks every one of them.</p>
+${strip}
+
+<h2 id="check">The Check graph runs every paid check</h2>
+<p class="j-lede">Graph <code>${CHECK_ID}</code> replaced the single SERV call and the Dolphin extraction on the live API. A rule decides which steps a seller needs: a model can only lower a verdict, so when code has already capped it below ALLOW, no model runs at all. Only sellers that code would ALLOW meet the skeptic agent, whose one job is to find a reason not to.</p>
+${checkDiagram(rt?.routes ?? null)}
+<p class="j-note">Live now: <code>curl -s https://api.fiangshi.xyz/health</code> shows <code>"graphs": {"check": {"id": "${CHECK_ID}", "mode": "live"}}</code>. If the graph fails, the check falls back to the single call. It never ALLOWs by default.</p>
+
+<h2 id="why">Why a graph, and not one prompt</h2>
+<ul class="g-why">
+<li><b>Authority by step.</b> Scripts compute the ceiling, decisions route, and only an agent can lower the band. No step can raise it, and the code after the graph refuses any answer that tries.</li>
+<li><b>No model when none can matter.</b> ${settledPct ? `${settledPct}% of the census is settled by a script step for $0.` : "Sellers capped below ALLOW are settled by a script step for $0."}</li>
+<li><b>A shadow for every run.</b> Fiangshi re-runs the graph's script steps in its own code and writes any disagreement on the receipt. A graph that skips a step is refused.</li>
+<li><b>Two graphs, two jobs.</b> The Check graph answers buyers in real time. The Funder graph tidies the data the Check graph stands on, and only ever proposes.</li>
+</ul>
+
+${benchSec}
+${rtSec}
+
+<h2 id="funder-graph">The Funder graph</h2>
+${funderDiagram()}
+${triSec}
+${runsSec}
+
+<h2 id="source">Read the source</h2>
+<ul class="j-look">${GRAPH_LINKS.map(([h, l, s]) => `<li><a href="${esc(h)}" rel="noopener">${esc(l)}</a><span>${esc(s)}</span></li>`).join("")}</ul>
+</div></section>`;
+
+  return page({ title: "Fiangshi · Graph Sharding", description: "How Fiangshi uses SERV Graph Sharding: the Check graph on every paid check, the Funder graph's proposals, a live benchmark and attacks on every seller.", status: censusStatus(c), body, foot: footer(c, stats), css: JUDGES_CSS + GRAPHS_CSS });
+}
+
+const GRAPHS_CSS = `
+.g-strip{border-top:1px solid var(--line2);margin:18px 0 8px}
+.gsvg{display:block;width:100%;max-width:820px;height:auto;margin:14px 0 6px}
+.gn rect{fill:#050505;stroke:var(--line2);stroke-width:1}
+.gn-decision rect{stroke:var(--red);stroke-dasharray:4 3}
+.gn-agent rect{fill:#141414;stroke:var(--fg)}
+.gn-code rect{fill:#0b0b0b;stroke:var(--red);stroke-width:1.5}
+.gt{font:600 9.5px var(--mono);letter-spacing:.14em;fill:var(--mut)}
+.gn-decision .gt,.gn-code .gt{fill:var(--red-text)}
+.gn-agent .gt{fill:var(--fg)}
+.gname{font:400 15px var(--serif);fill:var(--fg)}
+.gsub{font:10.5px var(--mono);fill:var(--mut)}
+.ge{fill:none;stroke:var(--line2);stroke-width:1.3}
+.gah{fill:var(--line2)}
+.gl{font:10.5px var(--mono);fill:var(--red-text)}
+.g-tablewrap{overflow-x:auto;border:1px solid var(--line2);margin:10px 0}
+.g-table{border-collapse:collapse;width:100%;font:12.5px var(--mono)}
+.g-table th,.g-table td{padding:8px 12px;border-top:1px solid var(--line2);text-align:left;vertical-align:top}
+.g-table thead th{border-top:0;color:var(--mut);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.g-table tbody th{font-weight:400;color:#d6d6d6}
+.g-table td.ok{color:var(--fg);font-weight:600}
+.g-table td.bad{color:var(--red-text);font-weight:600}
+.g-why{padding-left:20px;color:#d6d6d6;max-width:86ch}
+.g-why li{margin:6px 0}
+.g-runs{list-style:none;padding:0;border:1px solid var(--line2)}
+.g-runs li{display:grid;grid-template-columns:minmax(0,24em) minmax(0,12em) minmax(0,1fr);gap:4px 14px;padding:8px 14px;border-top:1px solid var(--line2);font:12.5px var(--mono)}
+.g-runs li:first-child{border-top:0}
+.g-runs span{color:var(--mut);overflow-wrap:anywhere}
+@media(max-width:700px){.g-runs li{grid-template-columns:1fr}}
+`;

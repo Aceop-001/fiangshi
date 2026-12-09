@@ -755,3 +755,373 @@ Inputs, all from account balance deltas on 2026-11-09: Surf $0.006/credit · SQL
 | 2026-12-05T01:26:03.574Z | surf | onchain-sql payee-outbound payees=41 | 530/1000 | 5 | ok |
 | 2026-12-05T01:26:12.187Z | surf | wallet-labels-batch n=8 | 531/1000 | 1 | ok |
 | 2026-12-09T08:09:15.093Z | serv | graph check 0x9dba4146 | 35/100 | 6819 | ok |
+| 2026-12-09T14:07:40.732Z | serv | funder | 36/600 | 10301 | ok |
+| 2026-12-09T14:07:52.036Z | serv | funder | 37/600 | 8548 | ok |
+| 2026-12-09T14:08:01.046Z | serv | funder | 38/600 | 7239 | ok |
+| 2026-12-09T14:08:08.726Z | serv | funder | 39/600 | 6390 | ok |
+| 2026-12-09T14:08:15.552Z | serv | funder | 40/600 | 5969 | ok |
+| 2026-12-09T14:08:22.832Z | serv | funder | 41/600 | 6102 | ok |
+| 2026-12-09T14:08:30.782Z | serv | funder | 42/600 | 6098 | ok |
+| 2026-12-09T14:08:40.544Z | serv | funder | 43/600 | 5943 | ok |
+| 2026-12-09T14:08:51.755Z | serv | funder | 44/600 | 5560 | ok |
+| 2026-12-09T14:09:00.407Z | serv | funder | 45/600 | 5504 | ok |
+| 2026-12-09T14:09:06.284Z | serv | funder | 46/600 | 5584 | ok |
+| 2026-12-09T14:09:15.691Z | serv | funder | 47/600 | 5426 | ok |
+| 2026-12-09T14:11:18.779Z | serv | graph check 0x3e7c9ca8 | 49/600 | 6436 | ok |
+| 2026-12-09T14:11:27.486Z | serv | graph check 0x14df772b | 50/600 | 2584 | ok |
+| 2026-12-09T14:11:28.401Z | serv | graph check 0x154b1006 | 51/600 | 2583 | ok |
+| 2026-12-09T14:11:18.749Z | serv | graph check 0x9811c090 | 48/600 | 6890 | ok |
+| 2026-12-09T14:11:29.611Z | serv | graph check 0x9811c090 | 52/600 | 6414 | ok |
+| 2026-12-09T14:11:29.615Z | serv | graph check 0x3e7c9ca8 | 53/600 | 8901 | ok |
+| 2026-12-09T14:11:37.734Z | serv | graph check 0x9811c090 | 54/600 | 7386 | ok |
+| 2026-12-09T14:11:37.736Z | serv | graph check 0x3e7c9ca8 | 55/600 | 9952 | ok |
+| 2026-12-09T14:12:59.618Z | serv | graph check 0x734dd50a | 59/800 | 6394 | ok |
+| 2026-12-09T14:12:59.617Z | serv | graph check 0x9dba4146 | 58/800 | 6245 | ok |
+| 2026-12-09T14:12:59.615Z | serv | graph check 0x5b32c973 | 57/800 | 6372 | ok |
+| 2026-12-09T14:12:59.599Z | serv | graph check 0x17b2c558 | 56/800 | 6757 | ok |
+| 2026-12-09T14:13:05.013Z | serv | graph check 0xcf8a8350 | 60/800 | 6347 | ok |
+| 2026-12-09T14:13:05.643Z | serv | graph check 0xd334ab51 | 61/800 | 6799 | ok |
+| 2026-12-09T14:13:10.427Z | serv | graph check 0x8ebf296c | 64/800 | 6761 | ok |
+| 2026-12-09T14:13:07.215Z | serv | graph check 0xc13789e8 | 62/800 | 7362 | ok |
+| 2026-12-09T14:13:09.377Z | serv | graph check 0xa15c55f3 | 63/800 | 6899 | ok |
+| 2026-12-09T14:13:14.291Z | serv | graph check 0xcfa26f13 | 65/800 | 6886 | ok |
+| 2026-12-09T14:13:19.463Z | serv | graph check 0x93053f1e | 68/800 | 6456 | ok |
+| 2026-12-09T14:13:17.919Z | serv | graph check 0x318d34fa | 66/800 | 6816 | ok |
+| 2026-12-09T14:13:19.279Z | serv | graph check 0x6847231b | 67/800 | 7105 | ok |
+| 2026-12-09T14:13:26.980Z | serv | graph check 0x1129a6bb | 71/800 | 6330 | ok |
+| 2026-12-09T14:13:25.219Z | serv | graph check 0x0928b96e | 70/800 | 6741 | ok |
+| 2026-12-09T14:13:23.806Z | serv | graph check 0x71deac09 | 69/800 | 7020 | ok |
+| 2026-12-09T14:13:29.201Z | serv | graph check 0xd5f3a78a | 72/800 | 6903 | ok |
+| 2026-12-09T14:13:31.942Z | serv | graph check 0xbba594f5 | 73/800 | 7116 | ok |
+| 2026-12-09T14:13:33.617Z | serv | graph check 0x33d25c0a | 75/800 | 6904 | ok |
+| 2026-12-09T14:13:32.645Z | serv | graph check 0x617da938 | 74/800 | 7397 | ok |
+| 2026-12-09T14:13:38.035Z | serv | graph check 0x83a18b50 | 76/800 | 6369 | ok |
+| 2026-12-09T14:13:43.687Z | serv | graph check 0x679af3a8 | 79/800 | 6387 | ok |
+| 2026-12-09T14:13:44.290Z | serv | graph check 0xdd257723 | 80/800 | 6703 | ok |
+| 2026-12-09T14:13:41.706Z | serv | graph check 0xae393a9c | 77/800 | 7179 | ok |
+| 2026-12-09T14:13:43.168Z | serv | graph check 0xa43774fd | 78/800 | 7194 | ok |
+| 2026-12-09T14:13:52.608Z | serv | graph check 0x6b7b3cb6 | 83/800 | 6379 | ok |
+| 2026-12-09T14:13:50.203Z | serv | graph check 0xc45e7079 | 81/800 | 6813 | ok |
+| 2026-12-09T14:13:55.608Z | serv | graph check 0x3c5cbe28 | 84/800 | 6876 | ok |
+| 2026-12-09T14:13:51.677Z | serv | graph check 0x9acfdc5a | 82/800 | 7550 | ok |
+| 2026-12-09T14:13:58.629Z | serv | graph check 0x4dfbc274 | 86/800 | 6885 | ok |
+| 2026-12-09T14:13:57.919Z | serv | graph check 0x0881b857 | 85/800 | 7149 | ok |
+| 2026-12-09T14:14:04.249Z | serv | graph check 0xf47b7e59 | 87/800 | 6806 | ok |
+| 2026-12-09T14:14:07.558Z | serv | graph check 0x47d3394c | 89/800 | 6392 | ok |
+| 2026-12-09T14:14:04.258Z | serv | graph check 0x9deebb5d | 88/800 | 7055 | ok |
+| 2026-12-09T14:14:07.993Z | serv | graph check 0x213c8d74 | 90/800 | 6991 | ok |
+| 2026-12-09T14:14:12.726Z | serv | graph check 0xb3f4de10 | 92/800 | 6883 | ok |
+| 2026-12-09T14:14:17.108Z | serv | graph check 0x0395c1be | 94/800 | 6410 | ok |
+| 2026-12-09T14:14:13.698Z | serv | graph check 0x4aabe17c | 93/800 | 6906 | ok |
+| 2026-12-09T14:14:12.583Z | serv | graph check 0x0d083590 | 91/800 | 6919 | ok |
+| 2026-12-09T14:14:22.583Z | serv | graph check 0x480cd46e | 96/800 | 6403 | ok |
+| 2026-12-09T14:14:21.661Z | serv | graph check 0x3574999d | 95/800 | 6917 | ok |
+| 2026-12-09T14:14:22.988Z | serv | graph check 0xf732ea49 | 98/800 | 6767 | ok |
+| 2026-12-09T14:14:22.937Z | serv | graph check 0x7284d41b | 97/800 | 7067 | ok |
+| 2026-12-09T14:14:30.930Z | serv | graph check 0x1caa1962 | 100/800 | 6606 | ok |
+| 2026-12-09T14:14:33.329Z | serv | graph check 0x7d9a65d0 | 102/800 | 6357 | ok |
+| 2026-12-09T14:14:28.120Z | serv | graph check 0x8b29dabd | 99/800 | 7137 | ok |
+| 2026-12-09T14:14:33.020Z | serv | graph check 0xb9f06d27 | 101/800 | 6699 | ok |
+| 2026-12-09T14:14:38.623Z | serv | graph check 0x754bd2a6 | 104/800 | 6413 | ok |
+| 2026-12-09T14:14:40.478Z | serv | graph check 0x6b5af992 | 106/800 | 6909 | ok |
+| 2026-12-09T14:14:37.675Z | serv | graph check 0xfb5625d4 | 103/800 | 7232 | ok |
+| 2026-12-09T14:14:39.940Z | serv | graph check 0x97000759 | 105/800 | 6730 | ok |
+| 2026-12-09T14:14:44.171Z | serv | graph check 0x40a8cdd6 | 107/800 | 6385 | ok |
+| 2026-12-09T14:14:48.618Z | serv | graph check 0x4efa4776 | 109/800 | 6626 | ok |
+| 2026-12-09T14:14:49.071Z | serv | graph check 0xd494a454 | 110/800 | 6919 | ok |
+| 2026-12-09T14:14:48.069Z | serv | graph check 0x06dff3c8 | 108/800 | 7198 | ok |
+| 2026-12-09T14:14:56.328Z | serv | graph check 0x589a2314 | 112/800 | 6424 | ok |
+| 2026-12-09T14:14:51.459Z | serv | graph check 0xc22f9cae | 111/800 | 7224 | ok |
+| 2026-12-09T14:15:02.413Z | serv | graph check 0x14df772b | 116/800 | 2584 | ok |
+| 2026-12-09T14:15:03.335Z | serv | graph check 0x7d58e360 | 117/800 | 2584 | ok |
+| 2026-12-09T14:15:04.219Z | serv | graph check 0x11dced04 | 118/800 | 2584 | ok |
+| 2026-12-09T14:14:58.863Z | serv | graph check 0xe3738580 | 114/800 | 6648 | ok |
+| 2026-12-09T14:15:06.335Z | serv | graph check 0xef2fc5b2 | 120/800 | 2584 | ok |
+| 2026-12-09T14:14:58.316Z | serv | graph check 0xc141cbe4 | 113/800 | 6913 | ok |
+| 2026-12-09T14:15:06.100Z | serv | graph check 0x54ebfcf3 | 119/800 | 2584 | ok |
+| 2026-12-09T14:15:07.650Z | serv | graph check 0x495ae692 | 122/800 | 2584 | ok |
+| 2026-12-09T14:15:08.149Z | serv | graph check 0x0eba5d31 | 123/800 | 2584 | ok |
+| 2026-12-09T14:15:07.249Z | serv | graph check 0x05b75e13 | 121/800 | 2584 | ok |
+| 2026-12-09T14:15:01.848Z | serv | graph check 0xc23d1dc0 | 115/800 | 6703 | ok |
+| 2026-12-09T14:15:08.487Z | serv | graph check 0x9287e310 | 124/800 | 2584 | ok |
+| 2026-12-09T14:15:09.063Z | serv | graph check 0xa80bbade | 125/800 | 2584 | ok |
+| 2026-12-09T14:15:09.295Z | serv | graph check 0x3e7c9ca8 | 127/800 | 2584 | ok |
+| 2026-12-09T14:15:09.411Z | serv | graph check 0x7d6e22db | 128/800 | 2584 | ok |
+| 2026-12-09T14:15:09.938Z | serv | graph check 0x02d15e7f | 129/800 | 2584 | ok |
+| 2026-12-09T14:15:09.206Z | serv | graph check 0x5deaebaf | 126/800 | 2584 | ok |
+| 2026-12-09T14:15:10.245Z | serv | graph check 0xb3e7993e | 130/800 | 2584 | ok |
+| 2026-12-09T14:15:10.300Z | serv | graph check 0xe1122ae3 | 131/800 | 2584 | ok |
+| 2026-12-09T14:15:11.014Z | serv | graph check 0x2e6e9c7e | 132/800 | 2584 | ok |
+| 2026-12-09T14:15:11.127Z | serv | graph check 0xb1f64fc8 | 133/800 | 2584 | ok |
+| 2026-12-09T14:15:11.368Z | serv | graph check 0x9baa4417 | 134/800 | 2584 | ok |
+| 2026-12-09T14:15:11.451Z | serv | graph check 0xeb76f344 | 135/800 | 2584 | ok |
+| 2026-12-09T14:15:13.024Z | serv | graph check 0x9811c090 | 136/800 | 2583 | ok |
+| 2026-12-09T14:15:13.153Z | serv | graph check 0x154b1006 | 137/800 | 2583 | ok |
+| 2026-12-09T14:15:13.358Z | serv | graph check 0x4466d4a8 | 138/800 | 2583 | ok |
+| 2026-12-09T14:15:13.431Z | serv | graph check 0xb790ed37 | 139/800 | 2583 | ok |
+| 2026-12-09T14:15:14.165Z | serv | graph check 0x0606bc50 | 140/800 | 2583 | ok |
+| 2026-12-09T14:15:14.169Z | serv | graph check 0x1f0409cc | 141/800 | 2583 | ok |
+| 2026-12-09T14:15:14.347Z | serv | graph check 0x9b6a1f06 | 143/800 | 2583 | ok |
+| 2026-12-09T14:15:14.197Z | serv | graph check 0xdedd050d | 142/800 | 2583 | ok |
+| 2026-12-09T14:15:15.047Z | serv | graph check 0x318a8bac | 144/800 | 2583 | ok |
+| 2026-12-09T14:15:15.193Z | serv | graph check 0x64238726 | 146/800 | 2583 | ok |
+| 2026-12-09T14:15:16.109Z | serv | graph check 0x6b2891b8 | 147/800 | 2583 | ok |
+| 2026-12-09T14:15:16.195Z | serv | graph check 0xd1e9dd6b | 148/800 | 2583 | ok |
+| 2026-12-09T14:15:16.286Z | serv | graph check 0x30b0f327 | 149/800 | 2583 | ok |
+| 2026-12-09T14:15:15.084Z | serv | graph check 0x66d7c2f9 | 145/800 | 2583 | ok |
+| 2026-12-09T14:15:16.978Z | serv | graph check 0x57e48ca0 | 150/800 | 2583 | ok |
+| 2026-12-09T14:15:17.083Z | serv | graph check 0xdc40cbf8 | 151/800 | 2583 | ok |
+| 2026-12-09T14:15:17.468Z | serv | graph check 0x9abb6298 | 153/800 | 2583 | ok |
+| 2026-12-09T14:15:17.771Z | serv | graph check 0xbf0df63a | 154/800 | 2583 | ok |
+| 2026-12-09T14:15:17.882Z | serv | graph check 0xc3454182 | 155/800 | 2583 | ok |
+| 2026-12-09T14:15:17.126Z | serv | graph check 0xb5194a98 | 152/800 | 2583 | ok |
+| 2026-12-09T14:15:19.016Z | serv | adjudicate 0x734dd50a | 159/800 | 1016 | ok |
+| 2026-12-09T14:15:19.015Z | serv | adjudicate 0x9dba4146 | 158/800 | 1040 | ok |
+| 2026-12-09T14:15:19.010Z | serv | adjudicate 0x17b2c558 | 156/800 | 1023 | ok |
+| 2026-12-09T14:15:19.013Z | serv | adjudicate 0x5b32c973 | 157/800 | 974 | ok |
+| 2026-12-09T14:15:25.352Z | serv | adjudicate 0xd334ab51 | 161/800 | 990 | ok |
+| 2026-12-09T14:15:25.146Z | serv | adjudicate 0xcf8a8350 | 160/800 | 1023 | ok |
+| 2026-12-09T14:15:25.486Z | serv | adjudicate 0xa15c55f3 | 163/800 | 999 | ok |
+| 2026-12-09T14:15:25.356Z | serv | adjudicate 0xc13789e8 | 162/800 | 1042 | ok |
+| 2026-12-09T14:15:27.140Z | serv | adjudicate 0x8ebf296c | 164/800 | 1043 | ok |
+| 2026-12-09T14:15:27.359Z | serv | adjudicate 0x318d34fa | 166/800 | 989 | ok |
+| 2026-12-09T14:15:27.345Z | serv | adjudicate 0xcfa26f13 | 165/800 | 1010 | ok |
+| 2026-12-09T14:15:27.670Z | serv | adjudicate 0x6847231b | 167/800 | 1039 | ok |
+| 2026-12-09T14:15:29.201Z | serv | adjudicate 0x93053f1e | 168/800 | 1017 | ok |
+| 2026-12-09T14:15:29.359Z | serv | adjudicate 0x71deac09 | 169/800 | 992 | ok |
+| 2026-12-09T14:15:30.158Z | serv | adjudicate 0x1129a6bb | 171/800 | 1008 | ok |
+| 2026-12-09T14:15:30.151Z | serv | adjudicate 0x0928b96e | 170/800 | 1008 | ok |
+| 2026-12-09T14:15:31.085Z | serv | adjudicate 0xd5f3a78a | 172/800 | 1009 | ok |
+| 2026-12-09T14:15:31.701Z | serv | adjudicate 0xbba594f5 | 173/800 | 1022 | ok |
+| 2026-12-09T14:15:32.017Z | serv | adjudicate 0x617da938 | 174/800 | 1003 | ok |
+| 2026-12-09T14:15:32.552Z | serv | adjudicate 0x33d25c0a | 175/800 | 1007 | ok |
+| 2026-12-09T14:15:33.058Z | serv | adjudicate 0x83a18b50 | 176/800 | 1024 | ok |
+| 2026-12-09T14:15:33.730Z | serv | adjudicate 0xae393a9c | 177/800 | 992 | ok |
+| 2026-12-09T14:15:33.957Z | serv | adjudicate 0xa43774fd | 178/800 | 1014 | ok |
+| 2026-12-09T14:15:34.363Z | serv | adjudicate 0x679af3a8 | 179/800 | 1054 | ok |
+| 2026-12-09T14:15:35.182Z | serv | adjudicate 0xdd257723 | 180/800 | 1003 | ok |
+| 2026-12-09T14:15:35.897Z | serv | adjudicate 0xc45e7079 | 181/800 | 1024 | ok |
+| 2026-12-09T14:15:36.161Z | serv | adjudicate 0x9acfdc5a | 182/800 | 1031 | ok |
+| 2026-12-09T14:15:36.716Z | serv | adjudicate 0x6b7b3cb6 | 183/800 | 1015 | ok |
+| 2026-12-09T14:15:37.080Z | serv | adjudicate 0x3c5cbe28 | 184/800 | 1041 | ok |
+| 2026-12-09T14:15:37.950Z | serv | adjudicate 0x0881b857 | 185/800 | 1045 | ok |
+| 2026-12-09T14:15:38.255Z | serv | adjudicate 0x4dfbc274 | 186/800 | 1031 | ok |
+| 2026-12-09T14:15:38.808Z | serv | adjudicate 0xf47b7e59 | 187/800 | 1035 | ok |
+| 2026-12-09T14:15:39.062Z | serv | adjudicate 0x9deebb5d | 188/800 | 1028 | ok |
+| 2026-12-09T14:15:40.291Z | serv | adjudicate 0x213c8d74 | 190/800 | 1002 | ok |
+| 2026-12-09T14:15:40.075Z | serv | adjudicate 0x47d3394c | 189/800 | 1069 | ok |
+| 2026-12-09T14:15:41.071Z | serv | adjudicate 0xb3f4de10 | 192/800 | 1022 | ok |
+| 2026-12-09T14:15:40.902Z | serv | adjudicate 0x0d083590 | 191/800 | 1039 | ok |
+| 2026-12-09T14:15:42.388Z | serv | adjudicate 0x4aabe17c | 193/800 | 1049 | ok |
+| 2026-12-09T14:15:42.823Z | serv | adjudicate 0x0395c1be | 194/800 | 1021 | ok |
+| 2026-12-09T14:15:42.985Z | serv | adjudicate 0x480cd46e | 196/800 | 1012 | ok |
+| 2026-12-09T14:15:42.962Z | serv | adjudicate 0x3574999d | 195/800 | 997 | ok |
+| 2026-12-09T14:15:44.762Z | serv | adjudicate 0xf732ea49 | 198/800 | 996 | ok |
+| 2026-12-09T14:15:44.462Z | serv | adjudicate 0x7284d41b | 197/800 | 1032 | ok |
+| 2026-12-09T14:15:45.117Z | serv | adjudicate 0x1caa1962 | 200/800 | 1061 | ok |
+| 2026-12-09T14:15:44.908Z | serv | adjudicate 0x8b29dabd | 199/800 | 1090 | ok |
+| 2026-12-09T14:15:46.613Z | serv | adjudicate 0xb9f06d27 | 201/800 | 1033 | ok |
+| 2026-12-09T14:15:47.416Z | serv | adjudicate 0x754bd2a6 | 204/800 | 1003 | ok |
+| 2026-12-09T14:15:47.347Z | serv | adjudicate 0xfb5625d4 | 203/800 | 1052 | ok |
+| 2026-12-09T14:15:47.339Z | serv | adjudicate 0x7d9a65d0 | 202/800 | 1037 | ok |
+| 2026-12-09T14:15:48.913Z | serv | adjudicate 0x97000759 | 205/800 | 1017 | ok |
+| 2026-12-09T14:15:49.336Z | serv | adjudicate 0x6b5af992 | 206/800 | 1011 | ok |
+| 2026-12-09T14:15:49.526Z | serv | adjudicate 0x40a8cdd6 | 207/800 | 1075 | ok |
+| 2026-12-09T14:15:50.682Z | serv | adjudicate 0x4efa4776 | 209/800 | 992 | ok |
+| 2026-12-09T14:15:51.248Z | serv | adjudicate 0xd494a454 | 210/800 | 1018 | ok |
+| 2026-12-09T14:15:49.615Z | serv | adjudicate 0x06dff3c8 | 208/800 | 995 | ok |
+| 2026-12-09T14:15:51.651Z | serv | adjudicate 0xc22f9cae | 211/800 | 1006 | ok |
+| 2026-12-09T14:15:52.497Z | serv | adjudicate 0x589a2314 | 212/800 | 1033 | ok |
+| 2026-12-09T14:15:53.171Z | serv | adjudicate 0xe3738580 | 214/800 | 1029 | ok |
+| 2026-12-09T14:15:53.046Z | serv | adjudicate 0xc141cbe4 | 213/800 | 1015 | ok |
+| 2026-12-09T14:15:53.990Z | serv | adjudicate 0xc23d1dc0 | 215/800 | 1016 | ok |
+| 2026-12-09T14:15:54.421Z | serv | adjudicate 0x14df772b | 216/800 | 999 | ok |
+| 2026-12-09T14:15:54.696Z | serv | adjudicate 0x7d58e360 | 217/800 | 995 | ok |
+| 2026-12-09T14:15:55.052Z | serv | adjudicate 0x11dced04 | 218/800 | 1009 | ok |
+| 2026-12-09T14:15:55.872Z | serv | adjudicate 0x54ebfcf3 | 219/800 | 1033 | ok |
+| 2026-12-09T14:15:56.476Z | serv | adjudicate 0xef2fc5b2 | 220/800 | 1015 | ok |
+| 2026-12-09T14:15:56.685Z | serv | adjudicate 0x05b75e13 | 221/800 | 1003 | ok |
+| 2026-12-09T14:15:56.955Z | serv | adjudicate 0x495ae692 | 222/800 | 1017 | ok |
+| 2026-12-09T14:15:58.021Z | serv | adjudicate 0x0eba5d31 | 223/800 | 1036 | ok |
+| 2026-12-09T14:15:58.734Z | serv | adjudicate 0x9287e310 | 224/800 | 996 | ok |
+| 2026-12-09T14:15:58.803Z | serv | adjudicate 0xa80bbade | 225/800 | 1057 | ok |
+| 2026-12-09T14:15:59.242Z | serv | adjudicate 0x5deaebaf | 226/800 | 990 | ok |
+| 2026-12-09T14:16:00.064Z | serv | adjudicate 0x3e7c9ca8 | 227/800 | 1036 | ok |
+| 2026-12-09T14:16:00.882Z | serv | adjudicate 0x02d15e7f | 229/800 | 1006 | ok |
+| 2026-12-09T14:16:00.679Z | serv | adjudicate 0x7d6e22db | 228/800 | 1043 | ok |
+| 2026-12-09T14:16:01.294Z | serv | adjudicate 0xb3e7993e | 230/800 | 1015 | ok |
+| 2026-12-09T14:16:02.008Z | serv | adjudicate 0xe1122ae3 | 231/800 | 1021 | ok |
+| 2026-12-09T14:16:02.737Z | serv | adjudicate 0xb1f64fc8 | 233/800 | 1005 | ok |
+| 2026-12-09T14:16:02.729Z | serv | adjudicate 0x2e6e9c7e | 232/800 | 1060 | ok |
+| 2026-12-09T14:16:03.342Z | serv | adjudicate 0x9baa4417 | 234/800 | 1002 | ok |
+| 2026-12-09T14:16:03.854Z | serv | adjudicate 0xeb76f344 | 235/800 | 1063 | ok |
+| 2026-12-09T14:16:04.756Z | serv | adjudicate 0x9811c090 | 236/800 | 1013 | ok |
+| 2026-12-09T14:16:04.812Z | serv | adjudicate 0x154b1006 | 237/800 | 1047 | ok |
+| 2026-12-09T14:16:05.215Z | serv | adjudicate 0x4466d4a8 | 238/800 | 1047 | ok |
+| 2026-12-09T14:16:05.873Z | serv | adjudicate 0xb790ed37 | 239/800 | 1075 | ok |
+| 2026-12-09T14:16:06.657Z | serv | adjudicate 0x0606bc50 | 240/800 | 1030 | ok |
+| 2026-12-09T14:16:07.232Z | serv | adjudicate 0x1f0409cc | 241/800 | 1052 | ok |
+| 2026-12-09T14:16:07.571Z | serv | adjudicate 0xdedd050d | 242/800 | 992 | ok |
+| 2026-12-09T14:16:08.262Z | serv | adjudicate 0x9b6a1f06 | 243/800 | 1048 | ok |
+| 2026-12-09T14:16:09.366Z | serv | adjudicate 0x66d7c2f9 | 245/800 | 1009 | ok |
+| 2026-12-09T14:16:09.430Z | serv | adjudicate 0x64238726 | 246/800 | 1031 | ok |
+| 2026-12-09T14:16:09.214Z | serv | adjudicate 0x318a8bac | 244/800 | 1045 | ok |
+| 2026-12-09T14:16:10.309Z | serv | adjudicate 0x6b2891b8 | 247/800 | 1041 | ok |
+| 2026-12-09T14:16:11.635Z | serv | adjudicate 0x30b0f327 | 249/800 | 973 | ok |
+| 2026-12-09T14:16:11.316Z | serv | adjudicate 0xd1e9dd6b | 248/800 | 1061 | ok |
+| 2026-12-09T14:16:11.638Z | serv | adjudicate 0x57e48ca0 | 250/800 | 1041 | ok |
+| 2026-12-09T14:16:12.686Z | serv | adjudicate 0xdc40cbf8 | 251/800 | 1024 | ok |
+| 2026-12-09T14:16:13.682Z | serv | adjudicate 0x9abb6298 | 253/800 | 1014 | ok |
+| 2026-12-09T14:16:13.652Z | serv | adjudicate 0xb5194a98 | 252/800 | 1041 | ok |
+| 2026-12-09T14:16:13.763Z | serv | adjudicate 0xbf0df63a | 254/800 | 1001 | ok |
+| 2026-12-09T14:16:15.029Z | serv | adjudicate 0xc3454182 | 255/800 | 1010 | ok |
+| 2026-12-09T14:16:17.575Z | serv | adjudicate 0xc3454182 | 256/800 | 986 | ok |
+| 2026-12-09T14:16:22.812Z | serv | graph check 0x734dd50a | 260/800 | 6310 | ok |
+| 2026-12-09T14:16:22.802Z | serv | graph check 0x17b2c558 | 257/800 | 6654 | ok |
+| 2026-12-09T14:16:22.806Z | serv | graph check 0x5b32c973 | 258/800 | 6847 | ok |
+| 2026-12-09T14:16:27.953Z | serv | graph check 0xcf8a8350 | 261/800 | 6244 | ok |
+| 2026-12-09T14:16:22.809Z | serv | graph check 0x9dba4146 | 259/800 | 9186 | ok |
+| 2026-12-09T14:16:31.809Z | serv | graph check 0xd334ab51 | 262/800 | 6798 | ok |
+| 2026-12-09T14:16:32.511Z | serv | graph check 0xc13789e8 | 263/800 | 6778 | ok |
+| 2026-12-09T14:16:32.897Z | serv | graph check 0xa15c55f3 | 264/800 | 6720 | ok |
+| 2026-12-09T14:16:34.323Z | serv | graph check 0x8ebf296c | 265/800 | 6718 | ok |
+| 2026-12-09T14:16:40.252Z | serv | graph check 0xcfa26f13 | 266/800 | 6415 | ok |
+| 2026-12-09T14:16:41.053Z | serv | graph check 0x6847231b | 268/800 | 6415 | ok |
+| 2026-12-09T14:16:47.125Z | serv | graph check 0x0928b96e | 271/800 | 6396 | ok |
+| 2026-12-09T14:16:42.938Z | serv | graph check 0x93053f1e | 269/800 | 7351 | ok |
+| 2026-12-09T14:16:40.881Z | serv | graph check 0x318d34fa | 267/800 | 7430 | ok |
+| 2026-12-09T14:16:53.616Z | serv | graph check 0x1129a6bb | 272/800 | 6474 | ok |
+| 2026-12-09T14:16:46.474Z | serv | graph check 0x71deac09 | 270/800 | 9723 | ok |
+| 2026-12-09T14:16:55.877Z | serv | graph check 0xd5f3a78a | 273/800 | 6342 | ok |
+| 2026-12-09T14:16:59.949Z | serv | graph check 0x617da938 | 275/800 | 6409 | ok |
+| 2026-12-09T14:17:01.102Z | serv | graph check 0x33d25c0a | 276/800 | 6331 | ok |
+| 2026-12-09T14:16:57.619Z | serv | graph check 0xbba594f5 | 274/800 | 6822 | ok |
+| 2026-12-09T14:17:06.104Z | serv | graph check 0xae393a9c | 278/800 | 6403 | ok |
+| 2026-12-09T14:17:07.034Z | serv | graph check 0x679af3a8 | 280/800 | 6338 | ok |
+| 2026-12-09T14:17:01.132Z | serv | graph check 0x83a18b50 | 277/800 | 9292 | ok |
+| 2026-12-09T14:17:06.170Z | serv | graph check 0xa43774fd | 279/800 | 6787 | ok |
+| 2026-12-09T14:17:12.282Z | serv | graph check 0xdd257723 | 281/800 | 6327 | ok |
+| 2026-12-09T14:17:12.952Z | serv | graph check 0x9acfdc5a | 283/800 | 6357 | ok |
+| 2026-12-09T14:17:12.408Z | serv | graph check 0xc45e7079 | 282/800 | 8788 | ok |
+| 2026-12-09T14:17:14.863Z | serv | graph check 0x6b7b3cb6 | 284/800 | 6357 | ok |
+| 2026-12-09T14:17:18.862Z | serv | graph check 0x0881b857 | 286/800 | 6431 | ok |
+| 2026-12-09T14:17:17.851Z | serv | graph check 0x3c5cbe28 | 285/800 | 6700 | ok |
+| 2026-12-09T14:17:19.750Z | serv | graph check 0x4dfbc274 | 287/800 | 8792 | ok |
+| 2026-12-09T14:17:19.951Z | serv | graph check 0xf47b7e59 | 288/800 | 8796 | ok |
+| 2026-12-09T14:17:24.847Z | serv | graph check 0x9deebb5d | 289/800 | 6427 | ok |
+| 2026-12-09T14:17:26.807Z | serv | graph check 0x213c8d74 | 291/800 | 6407 | ok |
+| 2026-12-09T14:17:27.433Z | serv | graph check 0x0d083590 | 292/800 | 6705 | ok |
+| 2026-12-09T14:17:25.159Z | serv | graph check 0x47d3394c | 290/800 | 9185 | ok |
+| 2026-12-09T14:17:32.718Z | serv | graph check 0x4aabe17c | 294/800 | 6329 | ok |
+| 2026-12-09T14:17:30.811Z | serv | graph check 0xb3f4de10 | 293/800 | 6939 | ok |
+| 2026-12-09T14:17:35.461Z | serv | graph check 0x0395c1be | 295/800 | 6409 | ok |
+| 2026-12-09T14:17:37.399Z | serv | graph check 0x3574999d | 296/800 | 6402 | ok |
+| 2026-12-09T14:17:37.526Z | serv | graph check 0x480cd46e | 297/800 | 6421 | ok |
+| 2026-12-09T14:17:39.724Z | serv | graph check 0x7284d41b | 298/800 | 6364 | ok |
+| 2026-12-09T14:17:40.974Z | serv | graph check 0xf732ea49 | 299/800 | 6647 | ok |
+| 2026-12-09T14:17:43.240Z | serv | graph check 0x8b29dabd | 300/800 | 6436 | ok |
+| 2026-12-09T14:17:45.141Z | serv | graph check 0xb9f06d27 | 302/800 | 6430 | ok |
+| 2026-12-09T14:17:49.109Z | serv | graph check 0xfb5625d4 | 304/800 | 6204 | ok |
+| 2026-12-09T14:17:50.305Z | serv | graph check 0x754bd2a6 | 305/800 | 8611 | ok |
+| 2026-12-09T14:17:48.591Z | serv | graph check 0x7d9a65d0 | 303/800 | 9005 | ok |
+| 2026-12-09T14:17:54.675Z | serv | graph check 0x97000759 | 306/800 | 6417 | ok |
+| 2026-12-09T14:17:43.472Z | serv | graph check 0x1caa1962 | 301/800 | 8271 | ok |
+| 2026-12-09T14:18:00.129Z | serv | graph check 0x06dff3c8 | 309/800 | 6228 | ok |
+| 2026-12-09T14:17:59.156Z | serv | graph check 0x40a8cdd6 | 308/800 | 8789 | ok |
+| 2026-12-09T14:17:56.131Z | serv | graph check 0x6b5af992 | 307/800 | 6768 | ok |
+| 2026-12-09T14:18:02.275Z | serv | graph check 0x4efa4776 | 310/800 | 6406 | ok |
+| 2026-12-09T14:18:03.999Z | serv | graph check 0xd494a454 | 311/800 | 6430 | ok |
+| 2026-12-09T14:18:05.798Z | serv | graph check 0xc22f9cae | 312/800 | 6437 | ok |
+| 2026-12-09T14:18:06.184Z | serv | graph check 0x589a2314 | 313/800 | 6438 | ok |
+| 2026-12-09T14:18:07.518Z | serv | graph check 0xc141cbe4 | 314/800 | 6390 | ok |
+| 2026-12-09T14:18:11.212Z | serv | graph check 0xc23d1dc0 | 316/800 | 6442 | ok |
+| 2026-12-09T14:18:09.344Z | serv | graph check 0xe3738580 | 315/800 | 9322 | ok |
+| 2026-12-09T14:18:20.043Z | serv | graph check 0x17b2c558 | 317/800 | 7174 | ok |
+| 2026-12-09T14:18:20.047Z | serv | graph check 0x734dd50a | 320/800 | 7220 | ok |
+| 2026-12-09T14:18:20.045Z | serv | graph check 0x5b32c973 | 318/800 | 7259 | ok |
+| 2026-12-09T14:18:30.998Z | serv | graph check 0xcf8a8350 | 321/800 | 6370 | ok |
+| 2026-12-09T14:18:31.615Z | serv | graph check 0xd334ab51 | 322/800 | 6898 | ok |
+| 2026-12-09T14:18:32.205Z | serv | graph check 0xc13789e8 | 323/800 | 6908 | ok |
+| 2026-12-09T14:18:36.742Z | serv | graph check 0xa15c55f3 | 324/800 | 6914 | ok |
+| 2026-12-09T14:18:41.751Z | serv | graph check 0xcfa26f13 | 326/800 | 6384 | ok |
+| 2026-12-09T14:18:20.046Z | serv | graph check 0x9dba4146 | 319/800 | 11578 | ok |
+| 2026-12-09T14:18:46.571Z | serv | graph check 0x318d34fa | 327/800 | 6386 | ok |
+| 2026-12-09T14:18:41.173Z | serv | graph check 0x8ebf296c | 325/800 | 7305 | ok |
+| 2026-12-09T14:18:48.836Z | serv | graph check 0x93053f1e | 329/800 | 6459 | ok |
+| 2026-12-09T14:18:53.472Z | serv | graph check 0x0928b96e | 331/800 | 6886 | ok |
+| 2026-12-09T14:18:55.878Z | serv | graph check 0x1129a6bb | 332/800 | 7332 | ok |
+| 2026-12-09T14:18:52.359Z | serv | graph check 0x71deac09 | 330/800 | 10012 | ok |
+| 2026-12-09T14:19:02.872Z | serv | graph check 0xd5f3a78a | 333/800 | 6952 | ok |
+| 2026-12-09T14:18:47.537Z | serv | graph check 0x6847231b | 328/800 | 10014 | ok |
+| 2026-12-09T14:19:12.148Z | serv | graph check 0x33d25c0a | 336/800 | 6688 | ok |
+| 2026-12-09T14:19:08.507Z | serv | graph check 0x617da938 | 335/800 | 7415 | ok |
+| 2026-12-09T14:19:23.422Z | serv | graph check 0xa43774fd | 339/800 | 6385 | ok |
+| 2026-12-09T14:19:08.007Z | serv | graph check 0xbba594f5 | 334/800 | 8685 | ok |
+| 2026-12-09T14:19:18.718Z | serv | graph check 0x83a18b50 | 337/800 | 9644 | ok |
+| 2026-12-09T14:19:19.668Z | serv | graph check 0xae393a9c | 338/800 | 7048 | ok |
+| 2026-12-09T14:19:28.955Z | serv | graph check 0x679af3a8 | 340/800 | 6399 | ok |
+| 2026-12-09T14:19:29.785Z | serv | graph check 0xdd257723 | 341/800 | 6362 | ok |
+| 2026-12-09T14:19:34.859Z | serv | graph check 0x3c5cbe28 | 345/800 | 6375 | ok |
+| 2026-12-09T14:19:34.152Z | serv | graph check 0x6b7b3cb6 | 344/800 | 6915 | ok |
+| 2026-12-09T14:19:31.925Z | serv | graph check 0x9acfdc5a | 343/800 | 7285 | ok |
+| 2026-12-09T14:19:40.072Z | serv | graph check 0x0881b857 | 346/800 | 6854 | ok |
+| 2026-12-09T14:19:31.828Z | serv | graph check 0xc45e7079 | 342/800 | 10810 | ok |
+| 2026-12-09T14:19:42.805Z | serv | graph check 0x4dfbc274 | 347/800 | 9521 | ok |
+| 2026-12-09T14:19:43.300Z | serv | graph check 0xf47b7e59 | 348/800 | 9673 | ok |
+| 2026-12-09T14:19:49.999Z | serv | graph check 0x9deebb5d | 349/800 | 6253 | ok |
+| 2026-12-09T14:19:55.845Z | serv | graph check 0x0d083590 | 352/800 | 6966 | ok |
+| 2026-12-09T14:19:55.216Z | serv | graph check 0x213c8d74 | 351/800 | 7327 | ok |
+| 2026-12-09T14:19:56.271Z | serv | graph check 0xb3f4de10 | 353/800 | 7350 | ok |
+| 2026-12-09T14:20:05.033Z | serv | graph check 0x4aabe17c | 354/800 | 6398 | ok |
+| 2026-12-09T14:20:10.286Z | serv | graph check 0x480cd46e | 357/800 | 6388 | ok |
+| 2026-12-09T14:19:51.489Z | serv | graph check 0x47d3394c | 350/800 | 11123 | ok |
+| 2026-12-09T14:20:07.812Z | serv | graph check 0x3574999d | 356/800 | 6881 | ok |
+| 2026-12-09T14:20:06.846Z | serv | graph check 0x0395c1be | 355/800 | 7509 | ok |
+| 2026-12-09T14:20:15.637Z | serv | graph check 0x7284d41b | 358/800 | 6911 | ok |
+| 2026-12-09T14:20:17.700Z | serv | graph check 0xf732ea49 | 359/800 | 6847 | ok |
+| 2026-12-09T14:20:17.725Z | serv | graph check 0x8b29dabd | 360/800 | 7060 | ok |
+| 2026-12-09T14:20:19.734Z | serv | graph check 0x1caa1962 | 361/800 | 7686 | ok |
+| 2026-12-09T14:20:26.489Z | serv | graph check 0xb9f06d27 | 362/800 | 7112 | ok |
+| 2026-12-09T14:20:27.630Z | serv | graph check 0xfb5625d4 | 364/800 | 7232 | ok |
+| 2026-12-09T14:20:32.775Z | serv | graph check 0x754bd2a6 | 365/800 | 9580 | ok |
+| 2026-12-09T14:20:27.383Z | serv | graph check 0x7d9a65d0 | 363/800 | 10463 | ok |
+| 2026-12-09T14:20:39.030Z | serv | graph check 0x6b5af992 | 367/800 | 6905 | ok |
+| 2026-12-09T14:20:38.183Z | serv | graph check 0x97000759 | 366/800 | 7024 | ok |
+| 2026-12-09T14:20:47.870Z | serv | graph check 0x4efa4776 | 370/800 | 6658 | ok |
+| 2026-12-09T14:20:46.969Z | serv | graph check 0x06dff3c8 | 369/800 | 6995 | ok |
+| 2026-12-09T14:20:48.074Z | serv | graph check 0xd494a454 | 371/800 | 7336 | ok |
+| 2026-12-09T14:20:55.391Z | serv | graph check 0xc22f9cae | 372/800 | 6846 | ok |
+| 2026-12-09T14:20:57.615Z | serv | graph check 0x589a2314 | 373/800 | 6906 | ok |
+| 2026-12-09T14:20:45.962Z | serv | graph check 0x40a8cdd6 | 368/800 | 11263 | ok |
+| 2026-12-09T14:20:59.948Z | serv | graph check 0xc141cbe4 | 374/800 | 7184 | ok |
+| 2026-12-09T14:21:05.638Z | serv | graph check 0xe3738580 | 375/800 | 9547 | ok |
+| 2026-12-09T14:21:09.683Z | serv | graph check 0xc23d1dc0 | 376/800 | 6915 | ok |
+| 2026-12-09T14:22:45.831Z | serv | graph why | 377/800 | 2584 | ok |
+| 2026-12-09T14:22:46.946Z | serv | graph why | 378/800 | 2584 | ok |
+| 2026-12-09T14:22:47.846Z | serv | graph why | 379/800 | 2584 | ok |
+| 2026-12-09T14:22:49.864Z | serv | graph why | 380/800 | 2584 | ok |
+| 2026-12-09T14:22:50.683Z | serv | graph why | 381/800 | 2584 | ok |
+| 2026-12-09T14:22:51.587Z | serv | graph why | 382/800 | 6688 | ok |
+| 2026-12-09T14:22:59.083Z | serv | graph why | 383/800 | 2584 | ok |
+| 2026-12-09T14:23:00.213Z | serv | graph why | 384/800 | 2584 | ok |
+| 2026-12-09T14:23:01.090Z | serv | graph why | 385/800 | 2584 | ok |
+| 2026-12-09T14:23:03.075Z | serv | graph why | 386/800 | 2584 | ok |
+| 2026-12-09T14:23:18.169Z | serv | graph why | 387/800 | 6893 | ok |
+| 2026-12-09T14:23:28.685Z | serv | graph why | 388/800 | 7226 | ok |
+| 2026-12-09T14:23:40.283Z | serv | graph why | 389/800 | 6929 | ok |
+| 2026-12-09T14:23:50.591Z | serv | graph why | 390/800 | 6942 | ok |
+| 2026-12-09T14:24:03.463Z | serv | graph why | 391/800 | 7426 | ok |
+| 2026-12-09T14:24:15.749Z | serv | graph why | 392/800 | 6792 | ok |
+| 2026-12-09T14:24:25.379Z | serv | graph why | 393/800 | 6360 | ok |
+| 2026-12-09T14:24:30.528Z | serv | graph why | 394/800 | 7315 | ok |
+| 2026-12-09T14:24:42.610Z | serv | graph why | 395/800 | 7043 | ok |
+| 2026-12-09T14:24:52.135Z | serv | graph why | 396/800 | 7110 | ok |
+| 2026-12-09T14:25:02.576Z | serv | graph why | 397/800 | 6770 | ok |
+| 2026-12-09T14:25:10.418Z | serv | graph why | 398/800 | 7221 | ok |
+| 2026-12-09T14:25:21.598Z | serv | graph why | 399/800 | 6923 | ok |
+| 2026-12-09T14:25:30.066Z | serv | graph why | 400/800 | 7249 | ok |
+| 2026-12-09T14:25:41.486Z | serv | graph why | 401/800 | 6946 | ok |
+| 2026-12-09T14:25:51.427Z | serv | graph why | 402/800 | 6938 | ok |
+| 2026-12-09T14:26:00.320Z | serv | graph why | 403/800 | 6774 | ok |
+| 2026-12-09T14:26:08.211Z | serv | graph why | 404/800 | 6697 | ok |
+| 2026-12-09T14:26:15.586Z | serv | graph why | 405/800 | 6921 | ok |

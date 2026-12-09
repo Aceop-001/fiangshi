@@ -3,10 +3,11 @@
  * POST {SERV_BASE_URL}/responses with the graph's `gr_` id as `model` and the run input (JSON text) in `instructions`.
  * The run id is the `x-openserv-request-id` response header (it opens the run in the console's Runs panel).
  *
- * Field names are NOT from the public docs (the Graphs docs sit inside console.openserv.ai behind a login). They are
- * copied from three independent Expansion Round builds that call graphs live, each citing the console docs:
- *   ahmardchain/going-rate src/core/graph.js · aspekt19/autoflip src/server/serv/graph.ts · Femtech-web/drawwell graphs/README.md
- * TODO(console): confirm against console.openserv.ai Graphs → "Using the API" before the first paid run.
+ * Confirmed 2026-12-09 against console.openserv.ai/graphs/docs ("Using the API"): Responses API at /v1/responses, the
+ * gr_ id as the model, the run input in `instructions` (user messages are ignored), no streaming, no text.format needed
+ * (the graph's Custom output schema applies; a different one returns 400 output_schema_mismatch), run id in the
+ * x-openserv-request-id header. Errors: 400, 402 balance too low, 404 graph not found, 409 needs regenerating, 502 run failed.
+ * First live runs: docs/graphs/runs/.
  *
  * Fails closed by returning { ok: false }: HTTP error, timeout, no body, no text, a tool-call pause. Never throws.
  */

@@ -28,7 +28,7 @@ The Funder graph triages the 55 wallets that funded many sellers. Code settles 2
 
 Every script step is also implemented in our code. After each run, a "shadow" re-checks the graph's answer and writes any disagreement onto the receipt. A graph that fails, times out or goes off schema falls back to our single SERV call, never to ALLOW. We red-teamed it across all 1,923 sellers: a bribed ALLOW, forged citations and an outage raised 0 verdicts. The red-team also found a real bug in our pre-graph path, which we fixed.
 
-Graph ids: Check gr_9f3dd3b4b18ce121, Funder [gr_…].
+Graph ids: Check gr_9f3dd3b4b18ce121, Funder gr_945670fc0898c30b.
 
 ## Q14: What has your experience with SERV Graph Sharding been like?
 

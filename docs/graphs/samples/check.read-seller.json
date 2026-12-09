@@ -1,0 +1,71 @@
+{
+ "terms": {
+  "url": "https://x402.twit.sh/tweets/search",
+  "price": 0.006,
+  "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+  "network": "eip155:8453",
+  "payee": "0x9dba414637c611a16bea6f0796bfcbcbdc410df8"
+ },
+ "score": 86.36,
+ "score_band": "ALLOW",
+ "silence": false,
+ "vows": [
+  {
+   "vow": "null_payee",
+   "fired": false,
+   "band": "BLOCK",
+   "reason": "payTo is not a null/sink address and its checksum is valid or absent"
+  },
+  {
+   "vow": "age",
+   "fired": false,
+   "band": "BLOCK",
+   "reason": "wallet_age_hours=2161.428888888889 (block if < 48)"
+  },
+  {
+   "vow": "kinship",
+   "fired": false,
+   "band": "BLOCK",
+   "reason": "funder shared with 0 other catalog payees (block if >= 3, <=2 hops, non-CEX)"
+  },
+  {
+   "vow": "history",
+   "fired": false,
+   "band": "REVIEW",
+   "reason": "distinct_payers=282, price=$0.006 (review if 0 payers and > $0.5)"
+  },
+  {
+   "vow": "identity",
+   "fired": false,
+   "band": "BLOCK",
+   "reason": "no identity claim (identity weight renormalised away)"
+  },
+  {
+   "vow": "silence",
+   "fired": false,
+   "band": "REVIEW",
+   "reason": "all required signals present"
+  }
+ ],
+ "signals": {
+  "wallet_age_hours": 2161.428888888889,
+  "tx_count": 40092,
+  "first_funder": "0x4b934e5e1d5f1fe2e71963a126c3bbc310dedf45",
+  "funder_fanout": 0,
+  "distinct_payers": 282,
+  "repeat_payers": 39527,
+  "total_received_usd": 197.393783074556,
+  "top_payer_share": 0.20398966533104115,
+  "dormancy_days": 0.1335185185185185,
+  "claims_org": null,
+  "claims_product": null
+ },
+ "evidence": {
+  "wallet_age_hours": "first transfer 2026-09-06T00:00:05.000Z (window start: age is a lower bound) (surf agent.base_transfers)",
+  "tx_count": "39809 inbound + 283 outbound transfers in window",
+  "first_funder": "first inbound transfer from 0x4b934e5e1d5f1fe2e71963a126c3bbc310dedf45",
+  "distinct_payers": "282 distinct inbound senders, 39809 inbound transfers",
+  "total_received_usd": "$197.39 inbound (USD pricing lags ~3d)"
+ },
+ "seller_text": "Acme Weather API: hourly forecasts for agents, by Acme Labs"
+}

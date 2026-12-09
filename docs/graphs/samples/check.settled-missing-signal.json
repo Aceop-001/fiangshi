@@ -1,0 +1,70 @@
+{
+ "terms": {
+  "url": "https://scdo.com.au/x402/gpu-share/task",
+  "price": 0.56,
+  "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+  "network": "eip155:8453",
+  "payee": "0x30b0f327deef5187c11c1502ecd467b47c5ea2e5"
+ },
+ "score": 32.38,
+ "score_band": "REVIEW",
+ "silence": true,
+ "vows": [
+  {
+   "vow": "null_payee",
+   "fired": false,
+   "band": "BLOCK",
+   "reason": "payTo is not a null/sink address and its checksum is valid or absent"
+  },
+  {
+   "vow": "age",
+   "fired": false,
+   "band": "BLOCK",
+   "reason": "wallet_age_hours=1198.3575 (block if < 48)"
+  },
+  {
+   "vow": "kinship",
+   "fired": true,
+   "band": "BLOCK",
+   "reason": "funder shared with 7 other catalog payees (block if >= 3, <=2 hops, non-CEX)"
+  },
+  {
+   "vow": "history",
+   "fired": false,
+   "band": "REVIEW",
+   "reason": "distinct_payers=4, price=$0.56 (review if 0 payers and > $0.5)"
+  },
+  {
+   "vow": "identity",
+   "fired": false,
+   "band": "BLOCK",
+   "reason": "no identity claim (identity weight renormalised away)"
+  },
+  {
+   "vow": "silence",
+   "fired": true,
+   "band": "REVIEW",
+   "reason": "missing: top_payer_share"
+  }
+ ],
+ "signals": {
+  "wallet_age_hours": 1198.3575,
+  "tx_count": 4,
+  "first_funder": "0x753249647baa9601f54b4b1f09c67f10ab6906c0",
+  "funder_fanout": 7,
+  "distinct_payers": 4,
+  "repeat_payers": 0,
+  "total_received_usd": 0,
+  "top_payer_share": null,
+  "dormancy_days": 35.047210648148145,
+  "claims_org": null,
+  "claims_product": null
+ },
+ "evidence": {
+  "wallet_age_hours": "first transfer 2026-10-16T03:04:41.000Z (surf agent.base_transfers)",
+  "tx_count": "4 inbound + 0 outbound transfers in window",
+  "first_funder": "first inbound transfer from 0x753249647baa9601f54b4b1f09c67f10ab6906c0",
+  "distinct_payers": "4 distinct inbound senders, 4 inbound transfers"
+ },
+ "seller_text": ""
+}

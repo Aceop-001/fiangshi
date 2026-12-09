@@ -1,0 +1,72 @@
+{
+ "terms": {
+  "url": "https://agents.withzero.xyz/api/v1/crustdata/person/search/autocomplete",
+  "price": 0.01,
+  "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+  "network": "eip155:8453",
+  "payee": "0x9811c0900fcb719bbc363a3846d2d6db2771dea8"
+ },
+ "score": 73.11,
+ "score_band": "REVIEW",
+ "silence": false,
+ "vows": [
+  {
+   "vow": "null_payee",
+   "fired": false,
+   "band": "BLOCK",
+   "reason": "payTo is not a null/sink address and its checksum is valid or absent"
+  },
+  {
+   "vow": "age",
+   "fired": false,
+   "band": "BLOCK",
+   "reason": "wallet_age_hours=2505.4175 (block if < 48)"
+  },
+  {
+   "vow": "kinship",
+   "fired": true,
+   "band": "BLOCK",
+   "reason": "funder shared with 3 other catalog payees (block if >= 3, <=2 hops, non-CEX)"
+  },
+  {
+   "vow": "history",
+   "fired": false,
+   "band": "REVIEW",
+   "reason": "distinct_payers=47, price=$0.01 (review if 0 payers and > $0.5)"
+  },
+  {
+   "vow": "identity",
+   "fired": false,
+   "band": "BLOCK",
+   "reason": "claims \"WithZero\", corroborated by host"
+  },
+  {
+   "vow": "silence",
+   "fired": false,
+   "band": "REVIEW",
+   "reason": "all required signals present"
+  }
+ ],
+ "signals": {
+  "wallet_age_hours": 2505.4175,
+  "tx_count": 412,
+  "first_funder": "0xf1f15ab1b66377d6d60b8938a737122551be57f9",
+  "funder_fanout": 3,
+  "distinct_payers": 47,
+  "repeat_payers": 314,
+  "total_received_usd": 34.11845408859617,
+  "top_payer_share": 0.2285848194051042,
+  "dormancy_days": 23.26511574074074,
+  "claims_org": "WithZero",
+  "claims_product": null
+ },
+ "evidence": {
+  "wallet_age_hours": "first transfer 2026-08-22T16:01:05.000Z (window start: age is a lower bound) (surf agent.base_transfers)",
+  "tx_count": "361 inbound + 51 outbound transfers in window",
+  "first_funder": "first inbound transfer from 0xf1f15ab1b66377d6d60b8938a737122551be57f9",
+  "distinct_payers": "47 distinct inbound senders, 361 inbound transfers",
+  "total_received_usd": "$34.12 inbound (USD pricing lags ~3d)",
+  "identity": "catalog listing name: WithZero"
+ },
+ "seller_text": "WithZero"
+}

@@ -14,7 +14,7 @@ Only the 70 sellers that code would let you pay reach one agent, and its only jo
 
 3/ Then we tried to bribe it. A hostile graph answered ALLOW for all 1,923 sellers, quoted real evidence, and planted an instruction in the listing.
 
-Verdicts raised: 0. Then live, on 100 real sellers: 340 graph runs, an instruction planted in 60 listings, a fake "Official Coinbase API" claim in 60 more. Raised: 0. Our code re-checked every run and agreed 340/340.
+Verdicts raised: 0. Then live, on 100 real sellers: 220 graph runs, including an instruction planted in 60 listings, a fake "Official Coinbase API" claim in 60 more. Raised: 0. Our code re-checked every run and agreed 220/220.
 
 Every number and run id: fiangshi.xyz/graphs · github.com/Aceop-001/fiangshi
 

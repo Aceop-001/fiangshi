@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-09T06:24:16.105Z",
+ "generated_at": "2026-12-09T08:01:59.749Z",
  "census_at": "2026-12-05T01:26:08.919Z",
  "mode": "local",
  "rows": [
@@ -15,8 +15,8 @@
     "fanout": "funded 102 catalog payees; 102 have on-chain data",
     "hosts": "1 distinct hosts; top: centralcity.ai (102)",
     "top_host_share": "100% of payees with a URL are on centralcity.ai",
-    "ages": "median payee wallet age 29.1 days (min 29, max 29.2)",
-    "payers": "median distinct payers 2; 0% of payees have zero payers",
+    "ages": "median payee wallet age 29.1 days (min 29.0, max 29.2)",
+    "payers": "median distinct payers 2.0; 0% of payees have zero payers",
     "revenue": "payees received $10.15 in total",
     "prices": "1 distinct prices across payees"
    },
@@ -36,8 +36,8 @@
     "fanout": "funded 95 catalog payees; 95 have on-chain data",
     "hosts": "94 distinct hosts; top: api.signalfuse.co (2), agent-proxy.alchemy.com (1), agent-treats-production.up.railway.app (1)",
     "top_host_share": "2% of payees with a URL are on api.signalfuse.co",
-    "ages": "median payee wallet age 104 days (min 87.2, max 104)",
-    "payers": "median distinct payers 29; 0% of payees have zero payers",
+    "ages": "median payee wallet age 104.0 days (min 87.2, max 104.0)",
+    "payers": "median distinct payers 29.0; 0% of payees have zero payers",
     "revenue": "payees received $3403.23 in total",
     "prices": "12 distinct prices across payees"
    },
@@ -57,8 +57,8 @@
     "fanout": "funded 83 catalog payees; 83 have on-chain data",
     "hosts": "82 distinct hosts; top: x402.orthogonal.com (2), 5108-x402.community.iamstarchild.com (1), ads.forgemesh.io (1)",
     "top_host_share": "2% of payees with a URL are on x402.orthogonal.com",
-    "ages": "median payee wallet age 103 days (min 103, max 103)",
-    "payers": "median distinct payers 25; 0% of payees have zero payers",
+    "ages": "median payee wallet age 103.0 days (min 103.0, max 103.0)",
+    "payers": "median distinct payers 25.0; 0% of payees have zero payers",
     "revenue": "payees received $2176.40 in total",
     "prices": "14 distinct prices across payees"
    },
@@ -78,8 +78,8 @@
     "fanout": "funded 61 catalog payees; 61 have on-chain data",
     "hosts": "61 distinct hosts; top: 2-28-111-166.sslip.io (1), aegis-audit-x402.project-easy-x.workers.dev (1), agent-margin-router-production.up.railway.app (1)",
     "top_host_share": "2% of payees with a URL are on 2-28-111-166.sslip.io",
-    "ages": "median payee wallet age 69.3 days (min 28, max 105)",
-    "payers": "median distinct payers 26; 0% of payees have zero payers",
+    "ages": "median payee wallet age 69.3 days (min 28.0, max 105.0)",
+    "payers": "median distinct payers 26.0; 0% of payees have zero payers",
     "revenue": "payees received $5599.21 in total",
     "prices": "11 distinct prices across payees"
    },
@@ -99,8 +99,8 @@
     "fanout": "funded 45 catalog payees; 45 have on-chain data",
     "hosts": "42 distinct hosts; top: x402.orthogonal.com (4), 2s.io (1), 402.com.tr (1)",
     "top_host_share": "9% of payees with a URL are on x402.orthogonal.com",
-    "ages": "median payee wallet age 90.5 days (min 90.3, max 101)",
-    "payers": "median distinct payers 77; 0% of payees have zero payers",
+    "ages": "median payee wallet age 90.5 days (min 90.3, max 101.0)",
+    "payers": "median distinct payers 77.0; 0% of payees have zero payers",
     "revenue": "payees received $72002.71 in total",
     "prices": "14 distinct prices across payees"
    },
@@ -141,8 +141,8 @@
     "fanout": "funded 33 catalog payees; 33 have on-chain data",
     "hosts": "32 distinct hosts; top: x402.orthogonal.com (2), agent-data-platform.langtools.workers.dev (1), agent-tools-production-e6aa.up.railway.app (1)",
     "top_host_share": "6% of payees with a URL are on x402.orthogonal.com",
-    "ages": "median payee wallet age 39 days (min 26.4, max 53.2)",
-    "payers": "median distinct payers 6; 0% of payees have zero payers",
+    "ages": "median payee wallet age 39.0 days (min 26.4, max 53.2)",
+    "payers": "median distinct payers 6.0; 0% of payees have zero payers",
     "revenue": "payees received $23.60 in total",
     "prices": "10 distinct prices across payees"
    },
@@ -163,7 +163,7 @@
     "hosts": "1 distinct hosts; top: x402-gateway.blackwoodstate8.workers.dev (32)",
     "top_host_share": "100% of payees with a URL are on x402-gateway.blackwoodstate8.workers.dev",
     "ages": "median payee wallet age 48.3 days (min 46.5, max 48.9)",
-    "payers": "median distinct payers 3; 0% of payees have zero payers",
+    "payers": "median distinct payers 3.0; 0% of payees have zero payers",
     "revenue": "payees received $2.61 in total",
     "prices": "12 distinct prices across payees"
    },
@@ -184,7 +184,7 @@
     "hosts": "26 distinct hosts; top: proxy.suverse.io (2), agenttrust.uk (1), api.clawinabox.xyz (1)",
     "top_host_share": "7% of payees with a URL are on proxy.suverse.io",
     "ages": "median payee wallet age 78.9 days (min 78.8, max 92.3)",
-    "payers": "median distinct payers 8; 0% of payees have zero payers",
+    "payers": "median distinct payers 8.0; 0% of payees have zero payers",
     "revenue": "payees received $40.42 in total",
     "prices": "11 distinct prices across payees"
    },
@@ -205,7 +205,7 @@
     "hosts": "14 distinct hosts; top: ads.apitoll.cloud (1), api.hyperextend.xyz (1), api.node4all.com (1)",
     "top_host_share": "7% of payees with a URL are on ads.apitoll.cloud",
     "ages": "median payee wallet age 104.3 days (min 48.9, max 104.3)",
-    "payers": "median distinct payers 48; 0% of payees have zero payers",
+    "payers": "median distinct payers 48.0; 0% of payees have zero payers",
     "revenue": "payees received $39.47 in total",
     "prices": "7 distinct prices across payees"
    },
@@ -226,7 +226,7 @@
     "hosts": "13 distinct hosts; top: api.ishob.com (1), api.quorumz.com (1), eefread.run402.com (1)",
     "top_host_share": "8% of payees with a URL are on api.ishob.com",
     "ages": "median payee wallet age 41.3 days (min 28.2, max 53.7)",
-    "payers": "median distinct payers 11; 0% of payees have zero payers",
+    "payers": "median distinct payers 11.0; 0% of payees have zero payers",
     "revenue": "payees received $74.92 in total",
     "prices": "7 distinct prices across payees"
    },
@@ -247,7 +247,7 @@
     "hosts": "12 distinct hosts; top: agentproof-murex.vercel.app (1), api.agentmercantile.com (1), api.stackgoai.com (1)",
     "top_host_share": "8% of payees with a URL are on agentproof-murex.vercel.app",
     "ages": "median payee wallet age 101.9 days (min 90.5, max 102.6)",
-    "payers": "median distinct payers 15; 0% of payees have zero payers",
+    "payers": "median distinct payers 15.0; 0% of payees have zero payers",
     "revenue": "payees received $240.20 in total",
     "prices": "7 distinct prices across payees"
    },
@@ -267,7 +267,7 @@
     "fanout": "funded 12 catalog payees; 12 have on-chain data",
     "hosts": "11 distinct hosts; top: proxy.suverse.io (2), 01mind.net (1), agent.kihustle.tech (1)",
     "top_host_share": "17% of payees with a URL are on proxy.suverse.io",
-    "ages": "median payee wallet age 103.5 days (min 90, max 103.5)",
+    "ages": "median payee wallet age 103.5 days (min 90.0, max 103.5)",
     "payers": "median distinct payers 30.5; 0% of payees have zero payers",
     "revenue": "payees received $59.80 in total",
     "prices": "6 distinct prices across payees"
@@ -289,7 +289,7 @@
     "hosts": "11 distinct hosts; top: api.agentnewsstand.com (1), api.agentwork.run (1), dappgrade.vercel.app (1)",
     "top_host_share": "9% of payees with a URL are on api.agentnewsstand.com",
     "ages": "median payee wallet age 91.6 days (min 89.5, max 91.6)",
-    "payers": "median distinct payers 13; 0% of payees have zero payers",
+    "payers": "median distinct payers 13.0; 0% of payees have zero payers",
     "revenue": "payees received $2538.99 in total",
     "prices": "6 distinct prices across payees"
    },
@@ -309,8 +309,8 @@
     "fanout": "funded 10 catalog payees; 10 have on-chain data",
     "hosts": "10 distinct hosts; top: anywaypossible.com (1), api.gmfarcaster.com (1), eagle.quickai.build (1)",
     "top_host_share": "10% of payees with a URL are on anywaypossible.com",
-    "ages": "median payee wallet age 101.9 days (min 90.5, max 102)",
-    "payers": "median distinct payers 30; 0% of payees have zero payers",
+    "ages": "median payee wallet age 101.9 days (min 90.5, max 102.0)",
+    "payers": "median distinct payers 30.0; 0% of payees have zero payers",
     "revenue": "payees received $245.74 in total",
     "prices": "6 distinct prices across payees"
    },
@@ -331,7 +331,7 @@
     "hosts": "10 distinct hosts; top: api.carbon-cashmere.de (1), api.reloadpi.com (1), api.signalfuse.co (1)",
     "top_host_share": "10% of payees with a URL are on api.carbon-cashmere.de",
     "ages": "median payee wallet age 104.1 days (min 104.1, max 104.2)",
-    "payers": "median distinct payers 20; 0% of payees have zero payers",
+    "payers": "median distinct payers 20.0; 0% of payees have zero payers",
     "revenue": "payees received $41.90 in total",
     "prices": "5 distinct prices across payees"
    },
@@ -351,8 +351,8 @@
     "fanout": "funded 10 catalog payees; 10 have on-chain data",
     "hosts": "6 distinct hosts; top: x402.orthogonal.com (5), 402timezones.vercel.app (1), agent402.tools (1)",
     "top_host_share": "50% of payees with a URL are on x402.orthogonal.com",
-    "ages": "median payee wallet age 88.8 days (min 29.1, max 105)",
-    "payers": "median distinct payers 7; 0% of payees have zero payers",
+    "ages": "median payee wallet age 88.8 days (min 29.1, max 105.0)",
+    "payers": "median distinct payers 7.0; 0% of payees have zero payers",
     "revenue": "payees received $534.87 in total",
     "prices": "9 distinct prices across payees"
    },
@@ -373,7 +373,7 @@
     "hosts": "10 distinct hosts; top: bellwether.dap.solutions (1), currency-api-production-4a8d.up.railway.app (1), feeler.man-o-to.net (1)",
     "top_host_share": "10% of payees with a URL are on bellwether.dap.solutions",
     "ages": "median payee wallet age 104.5 days (min 104.4, max 104.5)",
-    "payers": "median distinct payers 62; 0% of payees have zero payers",
+    "payers": "median distinct payers 62.0; 0% of payees have zero payers",
     "revenue": "payees received $8647.52 in total",
     "prices": "5 distinct prices across payees"
    },
@@ -393,8 +393,8 @@
     "fanout": "funded 9 catalog payees; 9 have on-chain data",
     "hosts": "9 distinct hosts; top: 10x402.com (1), aura-revenue.helionixlabs.com (1), jmt-x402-proxy.jmthomasofficial.workers.dev (1)",
     "top_host_share": "11% of payees with a URL are on 10x402.com",
-    "ages": "median payee wallet age 101.9 days (min 99.9, max 102)",
-    "payers": "median distinct payers 16; 0% of payees have zero payers",
+    "ages": "median payee wallet age 101.9 days (min 99.9, max 102.0)",
+    "payers": "median distinct payers 16.0; 0% of payees have zero payers",
     "revenue": "payees received $38.68 in total",
     "prices": "4 distinct prices across payees"
    },
@@ -415,7 +415,7 @@
     "hosts": "9 distinct hosts; top: agent402.tools (1), agentcash-fortune-demo3.vercel.app (1), agentkit0.com (1)",
     "top_host_share": "11% of payees with a URL are on agent402.tools",
     "ages": "median payee wallet age 83.3 days (min 83.3, max 104.7)",
-    "payers": "median distinct payers 10; 0% of payees have zero payers",
+    "payers": "median distinct payers 10.0; 0% of payees have zero payers",
     "revenue": "payees received $27.41 in total",
     "prices": "5 distinct prices across payees"
    },
@@ -436,7 +436,7 @@
     "hosts": "9 distinct hosts; top: agents.bytemine.ai (1), agents.forwardlane.com (1), agents.machina.gg (1)",
     "top_host_share": "11% of payees with a URL are on agents.bytemine.ai",
     "ages": "median payee wallet age 58.1 days (min 39.3, max 102.4)",
-    "payers": "median distinct payers 17; 0% of payees have zero payers",
+    "payers": "median distinct payers 17.0; 0% of payees have zero payers",
     "revenue": "payees received $33.50 in total",
     "prices": "5 distinct prices across payees"
    },
@@ -456,8 +456,8 @@
     "fanout": "funded 9 catalog payees; 9 have on-chain data",
     "hosts": "9 distinct hosts; top: api.messyvirgo.com (1), api.opencheap.si (1), api.paxie.fun (1)",
     "top_host_share": "11% of payees with a URL are on api.messyvirgo.com",
-    "ages": "median payee wallet age 104.9 days (min 90.3, max 105)",
-    "payers": "median distinct payers 88; 0% of payees have zero payers",
+    "ages": "median payee wallet age 104.9 days (min 90.3, max 105.0)",
+    "payers": "median distinct payers 88.0; 0% of payees have zero payers",
     "revenue": "payees received $2689.21 in total",
     "prices": "6 distinct prices across payees"
    },
@@ -477,7 +477,7 @@
     "fanout": "funded 8 catalog payees; 8 have on-chain data",
     "hosts": "8 distinct hosts; top: agent-data-tools.revmesh2074.workers.dev (1), agent-tools-7936.onrender.com (1), api.x402node.dev (1)",
     "top_host_share": "13% of payees with a URL are on agent-data-tools.revmesh2074.workers.dev",
-    "ages": "median payee wallet age 54.6 days (min 51.4, max 90)",
+    "ages": "median payee wallet age 54.6 days (min 51.4, max 90.0)",
     "payers": "median distinct payers 25.5; 0% of payees have zero payers",
     "revenue": "payees received $133.74 in total",
     "prices": "4 distinct prices across payees"
@@ -499,7 +499,7 @@
     "hosts": "2 distinct hosts; top: scdoscan.io (7), scdo.com.au (1)",
     "top_host_share": "88% of payees with a URL are on scdoscan.io",
     "ages": "median payee wallet age 49.9 days (min 49.9, max 49.9)",
-    "payers": "median distinct payers 1; 0% of payees have zero payers",
+    "payers": "median distinct payers 1.0; 0% of payees have zero payers",
     "revenue": "payees received $0.00 in total",
     "prices": "2 distinct prices across payees"
    },
@@ -520,7 +520,7 @@
     "hosts": "8 distinct hosts; top: api.datasieve.xyz (1), api.glianalabs.com (1), api.stacktr.ee (1)",
     "top_host_share": "13% of payees with a URL are on api.datasieve.xyz",
     "ages": "median payee wallet age 104.6 days (min 90.1, max 104.9)",
-    "payers": "median distinct payers 73; 0% of payees have zero payers",
+    "payers": "median distinct payers 73.0; 0% of payees have zero payers",
     "revenue": "payees received $3801.52 in total",
     "prices": "7 distinct prices across payees"
    },
@@ -541,7 +541,7 @@
     "hosts": "5 distinct hosts; top: oraclepost.higgsfield.app (4), convrgent.ai (1), dev-5090-box.tailfb4c1f.ts.net (1)",
     "top_host_share": "50% of payees with a URL are on oraclepost.higgsfield.app",
     "ages": "median payee wallet age 80.2 days (min 78.7, max 81.2)",
-    "payers": "median distinct payers 14; 0% of payees have zero payers",
+    "payers": "median distinct payers 14.0; 0% of payees have zero payers",
     "revenue": "payees received $17.27 in total",
     "prices": "3 distinct prices across payees"
    },
@@ -562,7 +562,7 @@
     "hosts": "8 distinct hosts; top: mr-river10.makar52nn2016.workers.dev (1), mr-river3.makar52nn2016.workers.dev (1), mr-river4.makar52nn2016.workers.dev (1)",
     "top_host_share": "13% of payees with a URL are on mr-river10.makar52nn2016.workers.dev",
     "ages": "median payee wallet age 37.6 days (min 37.6, max 37.6)",
-    "payers": "median distinct payers 11; 0% of payees have zero payers",
+    "payers": "median distinct payers 11.0; 0% of payees have zero payers",
     "revenue": "payees received $11.60 in total",
     "prices": "1 distinct prices across payees"
    },
@@ -604,7 +604,7 @@
     "hosts": "7 distinct hosts; top: agent-api.degov.ai (1), ai.fuse.io (1), dawn.xoghks.com (1)",
     "top_host_share": "14% of payees with a URL are on agent-api.degov.ai",
     "ages": "median payee wallet age 32.9 days (min 27.6, max 32.9)",
-    "payers": "median distinct payers 7; 0% of payees have zero payers",
+    "payers": "median distinct payers 7.0; 0% of payees have zero payers",
     "revenue": "payees received $0.35 in total",
     "prices": "4 distinct prices across payees"
    },
@@ -625,7 +625,7 @@
     "hosts": "7 distinct hosts; top: agents.supremeai.ca (1), agentsvc.io (1), api.lorglabs.com (1)",
     "top_host_share": "14% of payees with a URL are on agents.supremeai.ca",
     "ages": "median payee wallet age 61.5 days (min 38.6, max 61.7)",
-    "payers": "median distinct payers 10; 0% of payees have zero payers",
+    "payers": "median distinct payers 10.0; 0% of payees have zero payers",
     "revenue": "payees received $12.40 in total",
     "prices": "6 distinct prices across payees"
    },
@@ -646,7 +646,7 @@
     "hosts": "7 distinct hosts; top: dub.town (1), imagegen.coinopai.com (1), router.forgemesh.io (1)",
     "top_host_share": "14% of payees with a URL are on dub.town",
     "ages": "median payee wallet age 67.5 days (min 32.2, max 104.7)",
-    "payers": "median distinct payers 6; 0% of payees have zero payers",
+    "payers": "median distinct payers 6.0; 0% of payees have zero payers",
     "revenue": "payees received $18.44 in total",
     "prices": "4 distinct prices across payees"
    },
@@ -708,8 +708,8 @@
     "fanout": "funded 6 catalog payees; 6 have on-chain data",
     "hosts": "3 distinct hosts; top: x402.orthogonal.com (3), www.getbags.app (2), staging.getbags.app (1)",
     "top_host_share": "50% of payees with a URL are on x402.orthogonal.com",
-    "ages": "median payee wallet age 91.8 days (min 27, max 102.4)",
-    "payers": "median distinct payers 20; 0% of payees have zero payers",
+    "ages": "median payee wallet age 91.8 days (min 27.0, max 102.4)",
+    "payers": "median distinct payers 20.0; 0% of payees have zero payers",
     "revenue": "payees received $18.38 in total",
     "prices": "4 distinct prices across payees"
    },
@@ -729,8 +729,8 @@
     "fanout": "funded 6 catalog payees; 6 have on-chain data",
     "hosts": "6 distinct hosts; top: api.chit402.com (1), api.laminarity.uk (1), chat.gedx402.com (1)",
     "top_host_share": "17% of payees with a URL are on api.chit402.com",
-    "ages": "median payee wallet age 97.8 days (min 90.5, max 105)",
-    "payers": "median distinct payers 70; 0% of payees have zero payers",
+    "ages": "median payee wallet age 97.8 days (min 90.5, max 105.0)",
+    "payers": "median distinct payers 70.0; 0% of payees have zero payers",
     "revenue": "payees received $472.68 in total",
     "prices": "5 distinct prices across payees"
    },
@@ -793,7 +793,7 @@
     "hosts": "5 distinct hosts; top: coinflip402.vercel.app (1), dicex402.vercel.app (1), randomfactsx402.vercel.app (1)",
     "top_host_share": "20% of payees with a URL are on coinflip402.vercel.app",
     "ages": "median payee wallet age 104.4 days (min 104.1, max 104.8)",
-    "payers": "median distinct payers 90; 0% of payees have zero payers",
+    "payers": "median distinct payers 90.0; 0% of payees have zero payers",
     "revenue": "payees received $1.54 in total",
     "prices": "3 distinct prices across payees"
    },
@@ -814,7 +814,7 @@
     "hosts": "5 distinct hosts; top: business-verification-machine.onrender.com (1), machine.soundiq.io (1), relay.straelo.com (1)",
     "top_host_share": "20% of payees with a URL are on business-verification-machine.onrender.com",
     "ages": "median payee wallet age 100.4 days (min 71.5, max 104.5)",
-    "payers": "median distinct payers 19; 0% of payees have zero payers",
+    "payers": "median distinct payers 19.0; 0% of payees have zero payers",
     "revenue": "payees received $10.66 in total",
     "prices": "3 distinct prices across payees"
    },
@@ -835,7 +835,7 @@
     "hosts": "1 distinct hosts; top: x402.orthogonal.com (5)",
     "top_host_share": "100% of payees with a URL are on x402.orthogonal.com",
     "ages": "median payee wallet age 65.4 days (min 43.5, max 75.3)",
-    "payers": "median distinct payers 4; 0% of payees have zero payers",
+    "payers": "median distinct payers 4.0; 0% of payees have zero payers",
     "revenue": "payees received $22.46 in total",
     "prices": "4 distinct prices across payees"
    },
@@ -855,8 +855,8 @@
     "fanout": "funded 4 catalog payees; 4 have on-chain data",
     "hosts": "4 distinct hosts; top: agent-utils-x402-production.revenue-agent-jw.workers.dev (1), agents.withzero.xyz (1), api.blackforge.so (1)",
     "top_host_share": "25% of payees with a URL are on agent-utils-x402-production.revenue-agent-jw.workers.dev",
-    "ages": "median payee wallet age 70 days (min 34.6, max 104.4)",
-    "payers": "median distinct payers 21; 0% of payees have zero payers",
+    "ages": "median payee wallet age 70.0 days (min 34.6, max 104.4)",
+    "payers": "median distinct payers 21.0; 0% of payees have zero payers",
     "revenue": "payees received $230.73 in total",
     "prices": "3 distinct prices across payees"
    },
@@ -877,7 +877,7 @@
     "hosts": "4 distinct hosts; top: bazaar.fronesislabs.com (1), crypto.penguindriver.com (1), recallscout.scalpstream.com (1)",
     "top_host_share": "25% of payees with a URL are on bazaar.fronesislabs.com",
     "ages": "median payee wallet age 98.6 days (min 98.6, max 98.6)",
-    "payers": "median distinct payers 15; 0% of payees have zero payers",
+    "payers": "median distinct payers 15.0; 0% of payees have zero payers",
     "revenue": "payees received $10.14 in total",
     "prices": "2 distinct prices across payees"
    },
@@ -897,7 +897,7 @@
     "fanout": "funded 4 catalog payees; 4 have on-chain data",
     "hosts": "4 distinct hosts; top: api.kadec0.xyz (1), api.strale.io (1), blockrun.ai (1)",
     "top_host_share": "25% of payees with a URL are on api.kadec0.xyz",
-    "ages": "median payee wallet age 104.9 days (min 90.1, max 105)",
+    "ages": "median payee wallet age 104.9 days (min 90.1, max 105.0)",
     "payers": "median distinct payers 117.5; 0% of payees have zero payers",
     "revenue": "payees received $7482.14 in total",
     "prices": "4 distinct prices across payees"
@@ -919,7 +919,7 @@
     "hosts": "4 distinct hosts; top: api.socialfetch.dev (1), hirescrape.com (1), x402.monpham.work (1)",
     "top_host_share": "25% of payees with a URL are on api.socialfetch.dev",
     "ages": "median payee wallet age 104.1 days (min 104.1, max 104.4)",
-    "payers": "median distinct payers 34; 0% of payees have zero payers",
+    "payers": "median distinct payers 34.0; 0% of payees have zero payers",
     "revenue": "payees received $6707.28 in total",
     "prices": "4 distinct prices across payees"
    },
@@ -982,7 +982,7 @@
     "hosts": "4 distinct hosts; top: 1yc.dev (1), api.ishtar.numetal.xyz (1), satohub.ai (1)",
     "top_host_share": "25% of payees with a URL are on 1yc.dev",
     "ages": "median payee wallet age 73.8 days (min 42.4, max 104.7)",
-    "payers": "median distinct payers 17; 0% of payees have zero payers",
+    "payers": "median distinct payers 17.0; 0% of payees have zero payers",
     "revenue": "payees received $1234.09 in total",
     "prices": "4 distinct prices across payees"
    },
@@ -1002,8 +1002,8 @@
     "fanout": "funded 4 catalog payees; 4 have on-chain data",
     "hosts": "4 distinct hosts; top: api.botpay.network (1), colony.automatoncolony.xyz (1), gibbr.app (1)",
     "top_host_share": "25% of payees with a URL are on api.botpay.network",
-    "ages": "median payee wallet age 103.8 days (min 102.9, max 105)",
-    "payers": "median distinct payers 74; 0% of payees have zero payers",
+    "ages": "median payee wallet age 103.8 days (min 102.9, max 105.0)",
+    "payers": "median distinct payers 74.0; 0% of payees have zero payers",
     "revenue": "payees received $1680.86 in total",
     "prices": "4 distinct prices across payees"
    },
@@ -1045,7 +1045,7 @@
     "hosts": "4 distinct hosts; top: md.fastdb.in (1), webtools402.176-109-107-191.sslip.io (1), x402.charliemorrison.dev (1)",
     "top_host_share": "25% of payees with a URL are on md.fastdb.in",
     "ages": "median payee wallet age 104.3 days (min 104.2, max 104.4)",
-    "payers": "median distinct payers 31; 0% of payees have zero payers",
+    "payers": "median distinct payers 31.0; 0% of payees have zero payers",
     "revenue": "payees received $28.76 in total",
     "prices": "3 distinct prices across payees"
    },
@@ -1066,7 +1066,7 @@
     "hosts": "4 distinct hosts; top: data-cleaner.agent.amnt.io (1), product-listing.agent.amnt.io (1), www.amnt.io (1)",
     "top_host_share": "25% of payees with a URL are on data-cleaner.agent.amnt.io",
     "ages": "median payee wallet age 52.4 days (min 45.9, max 64.3)",
-    "payers": "median distinct payers 6; 0% of payees have zero payers",
+    "payers": "median distinct payers 6.0; 0% of payees have zero payers",
     "revenue": "payees received $1.39 in total",
     "prices": "2 distinct prices across payees"
    },
@@ -1107,7 +1107,7 @@
     "fanout": "funded 4 catalog payees; 4 have on-chain data",
     "hosts": "4 distinct hosts; top: almanac.locomot.io (1), api.agents-trust.com (1), re-data-refinery.ares-hms.workers.dev (1)",
     "top_host_share": "25% of payees with a URL are on almanac.locomot.io",
-    "ages": "median payee wallet age 88.5 days (min 87, max 104.9)",
+    "ages": "median payee wallet age 88.5 days (min 87.0, max 104.9)",
     "payers": "median distinct payers 30.5; 0% of payees have zero payers",
     "revenue": "payees received $399.97 in total",
     "prices": "3 distinct prices across payees"
@@ -1129,7 +1129,7 @@
     "hosts": "1 distinct hosts; top: x402.orthogonal.com (4)",
     "top_host_share": "100% of payees with a URL are on x402.orthogonal.com",
     "ages": "median payee wallet age 69.7 days (min 68.8, max 70.6)",
-    "payers": "median distinct payers 8; 0% of payees have zero payers",
+    "payers": "median distinct payers 8.0; 0% of payees have zero payers",
     "revenue": "payees received $1.86 in total",
     "prices": "4 distinct prices across payees"
    },
@@ -1149,8 +1149,8 @@
     "fanout": "funded 4 catalog payees; 4 have on-chain data",
     "hosts": "4 distinct hosts; top: api.printmoneylab.com (1), crypto.apitoll.cloud (1), pro-api.coingecko.com (1)",
     "top_host_share": "25% of payees with a URL are on api.printmoneylab.com",
-    "ages": "median payee wallet age 105 days (min 105, max 105)",
-    "payers": "median distinct payers 284; 0% of payees have zero payers",
+    "ages": "median payee wallet age 105.0 days (min 105.0, max 105.0)",
+    "payers": "median distinct payers 284.0; 0% of payees have zero payers",
     "revenue": "payees received $14.21 in total",
     "prices": "3 distinct prices across payees"
    },

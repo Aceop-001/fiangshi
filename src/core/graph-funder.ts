@@ -40,7 +40,7 @@ const median = (xs: number[]): number | null => {
   const m = Math.floor(s.length / 2);
   return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
 };
-const r1 = (x: number | null) => (x === null ? "n/a" : String(Math.round(x * 10) / 10));
+const r1 = (x: number | null) => (x === null ? "n/a" : x.toFixed(1));
 
 export interface FunderProfile {
   with_data: number;

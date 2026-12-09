@@ -1,0 +1,25 @@
+{
+ "graph": "gr_945670fc0898c30b",
+ "run": "5278b996-3893-4c9c-af69-69058c7573c8",
+ "ran_at": "2026-12-09",
+ "where": "console.openserv.ai Run graph",
+ "input": "docs/graphs/samples/funder.spread.json",
+ "steps": 5,
+ "step_ms": { "profile": 25, "route": 208, "classify": 6000, "verify": 21, "assemble": 13 },
+ "total_s": 6.6,
+ "cost_usd_shown": 0.003,
+ "output": {
+  "funder": "0x2a079176ec3ac96cc094e9413f9d7bb54cd17bae",
+  "label": "relayer",
+  "citations": [
+   { "signal": "hosts", "quote": "42 distinct hosts; top: x402.orthogonal.com (4), 2s.io (1), 402.com.tr (1)" },
+   { "signal": "payers", "quote": "median distinct payers 77.0; 0% of payees have zero payers" }
+  ],
+  "citations_dropped": 0,
+  "rationale": "Funder pays many active operators across a wide host set (42 distinct hosts) while payees show real buyers (median distinct payers 77.0; 0% have zero payers), consistent with a bridge/aggregator/paymaster.",
+  "route": "spread",
+  "reviewer": "classify",
+  "downgraded": false,
+  "authority": "PROPOSAL_ONLY"
+ }
+}

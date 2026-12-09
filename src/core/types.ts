@@ -106,6 +106,25 @@ export const Receipt = z.object({
   as_of: z.string().optional(),
   /** set when a band cap lowered the band (not a vow) */
   band_cap: z.object({ reason: z.literal("data_stale"), age_hours: z.number(), limit_hours: z.number() }).optional(),
+  /**
+   * Expansion Round (2026-12): the SERV Graph Sharding run that advised this verdict. run_id opens it in the console.
+   * agrees = the graph's script steps gave what Fiangshi's code gives on the same input. fallback = the graph failed and
+   * the single SERV call answered. Advisory only: the band is still min(score, model, vows, cap).
+   */
+  graph: z
+    .object({
+      id: z.string(),
+      run_id: z.string().nullable(),
+      route: z.enum(["clear", "weigh", "read_seller"]).nullable(),
+      reviewer: z.string().nullable(),
+      steps: z.number().int().nullable(),
+      downgraded: z.boolean().nullable(),
+      agrees: z.boolean().nullable(),
+      disagreements: z.array(z.string()).optional(),
+      ms: z.number(),
+      fallback: z.string().optional(),
+    })
+    .optional(),
   /** the parts the band was formed from; band = the lowest of them. Lets /v1/verify re-derive the band. */
   band_basis: z.object({ score_band: Band, model_band: Band, vow_band: Band, cap_band: Band }).optional(),
 });

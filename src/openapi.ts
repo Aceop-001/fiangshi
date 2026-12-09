@@ -17,7 +17,7 @@ const obj = (properties: Record<string, object>, required: string[] = [], additi
 
 export const RECEIPT_FIELDS = [
   "payee", "url", "terms_hash", "price", "band", "score", "vow_fired", "evidence", "model", "snapshot_id", "checked_at", "prev_hash", "receipt_hash",
-  "settlement", "tx_hash", "fee_usd", "enrichment", "chain", "chain_id", "policy_version", "as_of", "band_cap", "band_basis",
+  "settlement", "tx_hash", "fee_usd", "enrichment", "chain", "chain_id", "policy_version", "as_of", "band_cap", "band_basis", "graph",
 ] as const;
 
 const receipt = obj(
@@ -45,6 +45,7 @@ const receipt = obj(
     as_of: str,
     band_cap: { type: "object", description: "set when the record's age capped the band (data_stale)" },
     band_basis: { type: "object", description: "score, model, vow and cap bands; the receipt's band is the lowest" },
+    graph: { type: "object", description: "the SERV Graph Sharding run that advised this verdict: graph id, run id (opens it in the console), route, whether the graph's script steps agree with Fiangshi's code, and the fallback reason when the graph failed" },
   },
   ["payee", "url", "terms_hash", "price", "band", "score", "vow_fired", "evidence", "model", "snapshot_id", "checked_at", "prev_hash", "receipt_hash", "settlement"],
 );

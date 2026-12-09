@@ -22,6 +22,11 @@ import { v5Fields } from "./core/cap.js";
 import { getSnapshot } from "./snapshot.js";
 import { v6 } from "./core/v6.js";
 import { contradicts, corroborate, operatorName } from "./core/identity.js";
+import { bandForScore } from "./core/types.js";
+import { validateModelOutput, type ModelAdvice } from "./core/decide.js";
+import { buildCheckInput, mirrorScore, parseCheckOutput, runLocalCheckGraph, shadowCheck, type CheckGraphInput, type CheckGraphOutput, type Inventory, type Route } from "./core/graph-check.js";
+import { graphId, runGraph } from "./adapters/graph.js";
+import { env } from "./config.js";
 
 export function emptySignals(payee: string): PayeeSignals {
   return {
@@ -84,7 +89,75 @@ export interface FullEvaluation {
   extraction: ExtractResult | null; // null = no seller text to extract from
   enrichment: Enrichment;
   ms: { serv: number; dolphin: number | null; total: number };
+  /** set when the Check graph (SERV Graph Sharding) was asked; absent when no graph is configured */
+  graph?: GraphMeta;
 }
+
+/**
+ * The Check graph's run, as the receipt records it. `fallback` set = the graph failed and the single SERV call +
+ * Dolphin answered instead (or, if they fail too, the verdict is degraded to REVIEW as always).
+ */
+export type GraphMeta = {
+  id: string;
+  run_id: string | null;
+  route: Route | null;
+  reviewer: string | null;
+  steps: number | null;
+  downgraded: boolean | null;
+  agrees: boolean | null;
+  disagreements?: string[];
+  ms: number;
+  fallback?: string;
+};
+
+/** Offline / test stand-ins for the graph's two agent steps: read nothing, mirror the ceiling. */
+const mirrorAgents = {
+  readClaims: async () => ({ claims_org: null, claims_product: null }),
+  weigh: async (i: CheckGraphInput, inv: Inventory) => mirrorScore(i, inv),
+};
+
+/** Ask the Check graph. Never throws; a failed or off-schema run comes back as { ok: false } with the reason. */
+export async function graphAdjudicate(input: CheckGraphInput, signals: PayeeSignals): Promise<{ ok: true; advice: ModelAdvice; claims: CheckGraphOutput["claims"]; meta: GraphMeta } | { ok: false; meta: GraphMeta }> {
+  const mode = env("FIANGSHI_GRAPH_CHECK", "") ?? "";
+  const id = graphId("CHECK");
+  const t0 = performance.now();
+  let out: CheckGraphOutput;
+  let run_id: string | null = null;
+  let steps: number | null = null;
+  let gid: string;
+  if (mode === "local" || (!id && mode === "")) {
+    // local: the same seven steps run here, agents mirrored (offline demo and tests)
+    gid = "local:check";
+    const r = await runLocalCheckGraph(input, mirrorAgents);
+    out = r.out;
+    steps = r.steps.length;
+  } else {
+    gid = id!;
+    const run = await runGraph(gid, input, { label: `graph check ${input.terms.payee.slice(0, 10)}` });
+    run_id = run.run_id;
+    if (!run.ok) return { ok: false, meta: { id: gid, run_id, route: null, reviewer: null, steps: null, downgraded: null, agrees: null, ms: run.ms, fallback: run.error } };
+    const p = parseCheckOutput(run.text);
+    if (!p.ok) return { ok: false, meta: { id: gid, run_id, route: null, reviewer: null, steps: null, downgraded: null, agrees: null, ms: run.ms, fallback: p.error } };
+    out = p.out;
+  }
+  const sh = shadowCheck(input, out);
+  const validation = validateModelOutput(JSON.stringify({ band: out.band, citations: out.citations, rationale: out.rationale }), signals);
+  const meta: GraphMeta = {
+    id: gid,
+    run_id,
+    route: out.route,
+    reviewer: out.reviewer,
+    steps: steps ?? (out.route === "clear" ? 5 : out.route === "weigh" ? 5 : 6),
+    downgraded: out.downgraded,
+    agrees: sh.agrees,
+    ...(sh.disagreements.length ? { disagreements: sh.disagreements } : {}),
+    ms: Math.round(performance.now() - t0),
+  };
+  return { ok: true, advice: { model: `graph:${gid}`, validation, attempts: 1 }, claims: out.claims, meta };
+}
+
+/** true when the Check graph should be asked: a gr_ id is set, or FIANGSHI_GRAPH_CHECK=local */
+export const checkGraphOn = () => graphId("CHECK") !== null || env("FIANGSHI_GRAPH_CHECK", "") === "local";
 
 /**
  * Full adjudication: SERV (verdict advice) and Dolphin (identity extraction) run IN PARALLEL, each under its own
@@ -105,7 +178,38 @@ export async function evaluateFull(
   const t0 = performance.now();
   const price = terms?.price ?? null;
   const sc = score(components(signals, labels));
-  const silence = evaluateVows({ signals, price, funder_labels: labels }).find((r) => r.vow === "silence")!.fired;
+  const vowRows = evaluateVows({ signals, price, funder_labels: labels });
+  const silence = vowRows.find((r) => r.vow === "silence")!.fired;
+
+  // Expansion Round: the Check graph replaces the SERV call AND the Dolphin extraction in one run. Its band still
+  // goes through decide(): validated citations, min(score, model, vows). A failed graph falls back to the path below.
+  let graphMeta: GraphMeta | undefined;
+  if (checkGraphOn()) {
+    const input = buildCheckInput(terms, signals, sc, silence ? "REVIEW" : bandForScore(sc), silence, vowRows, sellerText, idCtx.url ?? terms?.url ?? "");
+    const g = await graphAdjudicate(input, signals);
+    graphMeta = g.meta;
+    if (g.ok) {
+      let merged = signals;
+      const c = g.claims;
+      const extracted = Boolean(c.claims_org || c.claims_product);
+      if (extracted && !signals.identity.claims_org && !signals.identity.claims_product) {
+        const sources = corroborate({ claims: [c.claims_org, c.claims_product], claimFrom: "dolphin", url: idCtx.url, catalogName: idCtx.catalogName, labelName: idCtx.labelName });
+        merged = {
+          ...signals,
+          identity: { claims_org: c.claims_org, claims_product: c.claims_product, corroborated: sources.length > 0, sources, contradicted: contradicts([c.claims_org, c.claims_product], operatorName({ entity_name: idCtx.labelName, entity_type: idCtx.labelType })) },
+          evidence: { ...signals.evidence, identity: signals.evidence.identity ?? `graph read_claims: org=${c.claims_org ?? "null"}, product=${c.claims_product ?? "null"}` },
+        };
+      }
+      const enrichment: Enrichment = !sellerText
+        ? { status: "skipped", reason: "no seller listing text to extract identity from" }
+        : g.meta.route === "read_seller"
+          ? { status: "complete", reason: null }
+          : { status: "skipped", reason: `graph route ${g.meta.route}: identity claims already present or not needed` };
+      const total = Math.round(performance.now() - t0);
+      return { decision: decide(merged, price, labels, g.advice), signals: merged, extraction: null, enrichment, ms: { serv: total, dolphin: null, total }, graph: g.meta };
+    }
+    process.stderr.write(`WARN check graph failed (${g.meta.fallback}); falling back to the single SERV call\n`);
+  }
   let servMs = 0;
   let dolphinMs: number | null = null;
   const [advice, extraction] = await Promise.all([
@@ -135,7 +239,7 @@ export async function evaluateFull(
     : extraction.claims
       ? { status: "complete", reason: null }
       : { status: "incomplete", reason: extraction.error ?? "identity extraction failed" };
-  return { decision: d, signals: merged, extraction, enrichment, ms: { serv: Math.round(servMs), dolphin: dolphinMs === null ? null : Math.round(dolphinMs), total: Math.round(performance.now() - t0) } };
+  return { decision: d, signals: merged, extraction, enrichment, ms: { serv: Math.round(servMs), dolphin: dolphinMs === null ? null : Math.round(dolphinMs), total: Math.round(performance.now() - t0) }, ...(graphMeta ? { graph: graphMeta } : {}) };
 }
 
 /** A V6 BLOCK decided at probe time: no score, no model, no data call. */

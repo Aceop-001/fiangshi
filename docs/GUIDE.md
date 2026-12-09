@@ -185,6 +185,7 @@ The verdict (evidence list shortened here):
   "vows": [],
   "model": { "serv": "ALLOW", "degraded": false },
   "enrichment": { "status": "complete", "reason": null },
+  "graph": null,
   "in_census": true,
   "sku": "cached",
   "cold": null,

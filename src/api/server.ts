@@ -299,6 +299,7 @@ function sealQuoted(ev: Awaited<ReturnType<typeof evaluateQuoted>>, c: Census, s
     ...(settled ? { tx_hash: settled.tx, chain: "eip155:8453" as const } : {}),
     fee_usd: fee,
     enrichment: full.enrichment,
+    ...(full.graph ? { graph: full.graph } : {}),
     ...v5.fields,
   });
   return {
@@ -313,6 +314,7 @@ function sealQuoted(ev: Awaited<ReturnType<typeof evaluateQuoted>>, c: Census, s
     vows: d.vows.filter((v) => v.fired).map((v) => ({ vow: v.vow, band: v.band, reason: v.reason, ...(v.flags ? { flags: v.flags } : {}) })),
     model: { serv: d.modelRawBand, degraded: d.verdict.degraded },
     enrichment: full.enrichment,
+    graph: full.graph ?? null,
     in_census: Boolean(cp),
     sku,
     cold,

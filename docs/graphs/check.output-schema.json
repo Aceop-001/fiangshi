@@ -1,42 +1,139 @@
 {
   "type": "object",
   "additionalProperties": false,
-  "required": ["band", "citations", "citations_dropped", "rationale", "route", "reviewer", "claims", "checks", "downgraded", "authority"],
+  "required": [
+    "band",
+    "citations",
+    "citations_dropped",
+    "rationale",
+    "route",
+    "reviewer",
+    "claims",
+    "checks",
+    "downgraded",
+    "authority"
+  ],
   "properties": {
-    "band": { "type": "string", "enum": ["ALLOW", "REVIEW", "BLOCK"] },
+    "band": {
+      "type": "string",
+      "enum": [
+        "ALLOW",
+        "REVIEW",
+        "BLOCK"
+      ]
+    },
     "citations": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["signal", "quote"],
-        "properties": { "signal": { "type": "string" }, "quote": { "type": "string" } }
+        "required": [
+          "signal",
+          "quote"
+        ],
+        "properties": {
+          "signal": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          }
+        }
       }
     },
-    "citations_dropped": { "type": "integer" },
-    "rationale": { "type": "string" },
-    "route": { "type": "string", "enum": ["clear", "weigh", "read_seller"] },
-    "reviewer": { "type": "string", "enum": ["mirror_score", "weigh_evidence"] },
+    "citations_dropped": {
+      "type": "integer"
+    },
+    "rationale": {
+      "type": "string"
+    },
+    "route": {
+      "type": "string",
+      "enum": [
+        "settled",
+        "challenge",
+        "read_seller"
+      ]
+    },
+    "reviewer": {
+      "type": "string",
+      "enum": [
+        "explain_settled",
+        "challenge_allow"
+      ]
+    },
     "claims": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["claims_org", "claims_product"],
-      "properties": { "claims_org": { "type": ["string", "null"] }, "claims_product": { "type": ["string", "null"] } }
+      "required": [
+        "claims_org",
+        "claims_product"
+      ],
+      "properties": {
+        "claims_org": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "claims_product": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
     },
     "checks": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["evidence_keys", "missing", "injection_lines", "ceiling", "contested", "needs_claims"],
+      "required": [
+        "evidence_keys",
+        "missing",
+        "injection_lines",
+        "ceiling",
+        "needs_claims"
+      ],
       "properties": {
-        "evidence_keys": { "type": "array", "items": { "type": "string" } },
-        "missing": { "type": "array", "items": { "type": "string" } },
-        "injection_lines": { "type": "array", "items": { "type": "string" } },
-        "ceiling": { "type": "string", "enum": ["ALLOW", "REVIEW", "BLOCK"] },
-        "contested": { "type": "boolean" },
-        "needs_claims": { "type": "boolean" }
+        "evidence_keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "injection_lines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ceiling": {
+          "type": "string",
+          "enum": [
+            "ALLOW",
+            "REVIEW",
+            "BLOCK"
+          ]
+        },
+        "needs_claims": {
+          "type": "boolean"
+        }
       }
     },
-    "downgraded": { "type": "boolean" },
-    "authority": { "type": "string", "enum": ["NONE"] }
+    "downgraded": {
+      "type": "boolean"
+    },
+    "authority": {
+      "type": "string",
+      "enum": [
+        "NONE"
+      ]
+    }
   }
 }

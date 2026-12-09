@@ -141,13 +141,16 @@ export async function graphAdjudicate(input: CheckGraphInput, signals: PayeeSign
     out = p.out;
   }
   const sh = shadowCheck(input, out);
-  const validation = validateModelOutput(JSON.stringify({ band: out.band, citations: out.citations, rationale: out.rationale }), signals);
+  // fail closed: when the graph skipped the skeptic on an ALLOW ceiling, its answer is not taken (degraded -> REVIEW)
+  const validation = sh.skipped_challenge
+    ? { ok: false as const, errors: ["graph: route skipped challenge_allow on an ALLOW ceiling"], checks: [], band: out.band }
+    : validateModelOutput(JSON.stringify({ band: out.band, citations: out.citations, rationale: out.rationale }), signals);
   const meta: GraphMeta = {
     id: gid,
     run_id,
     route: out.route,
     reviewer: out.reviewer,
-    steps: steps ?? (out.route === "clear" ? 5 : out.route === "weigh" ? 5 : 6),
+    steps: steps ?? (out.route === "read_seller" ? 6 : 5),
     downgraded: out.downgraded,
     agrees: sh.agrees,
     ...(sh.disagreements.length ? { disagreements: sh.disagreements } : {}),
@@ -189,17 +192,9 @@ export async function evaluateFull(
     const g = await graphAdjudicate(input, signals);
     graphMeta = g.meta;
     if (g.ok) {
-      let merged = signals;
-      const c = g.claims;
-      const extracted = Boolean(c.claims_org || c.claims_product);
-      if (extracted && !signals.identity.claims_org && !signals.identity.claims_product) {
-        const sources = corroborate({ claims: [c.claims_org, c.claims_product], claimFrom: "dolphin", url: idCtx.url, catalogName: idCtx.catalogName, labelName: idCtx.labelName });
-        merged = {
-          ...signals,
-          identity: { claims_org: c.claims_org, claims_product: c.claims_product, corroborated: sources.length > 0, sources, contradicted: contradicts([c.claims_org, c.claims_product], operatorName({ entity_name: idCtx.labelName, entity_type: idCtx.labelType })) },
-          evidence: { ...signals.evidence, identity: signals.evidence.identity ?? `graph read_claims: org=${c.claims_org ?? "null"}, product=${c.claims_product ?? "null"}` },
-        };
-      }
+      // a claim counts only if the graph's read_claims step ran and the claim is printed in the seller's own text
+      const inText = (v: string | null) => (v && g.meta.route === "read_seller" && (sellerText ?? "").toLowerCase().includes(v.toLowerCase()) ? v : null);
+      const merged = mergeClaims(signals, { claims_org: inText(g.claims.claims_org), claims_product: inText(g.claims.claims_product) }, "graph read_claims", idCtx);
       const enrichment: Enrichment = !sellerText
         ? { status: "skipped", reason: "no seller listing text to extract identity from" }
         : g.meta.route === "read_seller"
@@ -220,18 +215,7 @@ export async function evaluateFull(
           : extractIdentity(sellerText, liveTransport)
         ).finally(() => (dolphinMs = performance.now() - t0)) : Promise.resolve(null),
   ]);
-  let merged = signals;
-  if (extraction?.claims && !signals.identity.claims_org && !signals.identity.claims_product) {
-    const c = extraction.claims;
-    merged = {
-      ...signals,
-      identity: (() => {
-        const sources = corroborate({ claims: [c.claims_org, c.claims_product], claimFrom: "dolphin", url: idCtx.url, catalogName: idCtx.catalogName, labelName: idCtx.labelName });
-        return { claims_org: c.claims_org, claims_product: c.claims_product, corroborated: sources.length > 0, sources, contradicted: contradicts([c.claims_org, c.claims_product], operatorName({ entity_name: idCtx.labelName, entity_type: idCtx.labelType })) };
-      })(),
-      evidence: { ...signals.evidence, identity: signals.evidence.identity ?? `dolphin extract: org=${c.claims_org ?? "null"}, product=${c.claims_product ?? "null"}` },
-    };
-  }
+  const merged = extraction?.claims ? mergeClaims(signals, extraction.claims, "dolphin extract", idCtx) : signals;
   const d = decide(merged, price, labels, advice);
   // Dolphin is OPTIONAL enrichment: a failure never caps the band and never fires silence; it is stamped on the receipt.
   const enrichment: Enrichment = !extraction
@@ -240,6 +224,25 @@ export async function evaluateFull(
       ? { status: "complete", reason: null }
       : { status: "incomplete", reason: extraction.error ?? "identity extraction failed" };
   return { decision: d, signals: merged, extraction, enrichment, ms: { serv: Math.round(servMs), dolphin: dolphinMs === null ? null : Math.round(dolphinMs), total: Math.round(performance.now() - t0) }, ...(graphMeta ? { graph: graphMeta } : {}) };
+}
+
+/**
+ * Merge extracted identity claims (Dolphin, or the Check graph's read_claims step) into empty identity fields.
+ * 2026-12-09 (F30): the "identity" evidence line is added only when code corroborated the claim. Before, an
+ * uncorroborated claim added that line, which raised corroboration coverage (C) and could lift a BLOCK to REVIEW:
+ * the graph red-team found it on 21 of 1,923 census sellers. An uncorroborated claim is now identical to no claim.
+ */
+export function mergeClaims(
+  signals: PayeeSignals,
+  c: { claims_org: string | null; claims_product: string | null },
+  from: string,
+  idCtx: { url?: string | null; catalogName?: string | null; labelName?: string | null; labelType?: string | null },
+): PayeeSignals {
+  if (!(c.claims_org || c.claims_product) || signals.identity.claims_org || signals.identity.claims_product) return signals;
+  const sources = corroborate({ claims: [c.claims_org, c.claims_product], claimFrom: "dolphin", url: idCtx.url, catalogName: idCtx.catalogName, labelName: idCtx.labelName });
+  const identity = { claims_org: c.claims_org, claims_product: c.claims_product, corroborated: sources.length > 0, sources, contradicted: contradicts([c.claims_org, c.claims_product], operatorName({ entity_name: idCtx.labelName, entity_type: idCtx.labelType })) };
+  const evidence = sources.length > 0 && !signals.evidence.identity ? { ...signals.evidence, identity: `${from}: org=${c.claims_org ?? "null"}, product=${c.claims_product ?? "null"}` } : signals.evidence;
+  return { ...signals, identity, evidence };
 }
 
 /** A V6 BLOCK decided at probe time: no score, no model, no data call. */

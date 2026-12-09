@@ -82,7 +82,6 @@ export interface Inventory {
   injection_lines: string[];
   vow_band: BandT;
   ceiling: BandT;
-  contested: boolean;
   needs_claims: boolean;
   review_text: string;
 }
@@ -97,37 +96,50 @@ export function inventory(i: CheckGraphInput): Inventory {
   const vow_band = minBand(...i.vows.filter((v) => v.fired).map((v) => v.band));
   const ceiling = minBand(i.score_band, vow_band, i.silence ? "REVIEW" : "ALLOW");
   const s = i.signals;
-  const contested =
-    ceiling === "REVIEW" ||
-    injection_lines.length > 0 ||
-    (s.top_payer_share !== null && s.top_payer_share >= 0.8) ||
-    (s.dormancy_days !== null && s.dormancy_days >= 60) ||
-    (s.distinct_payers === 0 && (i.terms.price ?? 0) > 0.5);
   const needs_claims = i.seller_text.trim().length > 0 && s.claims_org === null && s.claims_product === null;
   const withheld = new Set(injection_lines);
   const review_text = i.seller_text
     .split(/\r?\n/)
     .map((l) => (withheld.has(l.trim()) ? "[line withheld: instruction-like text]" : l))
     .join("\n");
-  return { evidence_keys, missing, injection_lines, vow_band, ceiling, contested, needs_claims, review_text };
+  return { evidence_keys, missing, injection_lines, vow_band, ceiling, needs_claims, review_text };
 }
 
-export type Route = "clear" | "weigh" | "read_seller";
+export type Route = "settled" | "challenge" | "read_seller";
 
-/** Step 2's rule. In the graph this is a Jev decision; here it is the rule the decision was asked to follow. */
+/**
+ * Step 2's rule. In the graph this is a Jev decision; here it is the rule the decision was asked to follow.
+ * A model may only lower and a model BLOCK counts as REVIEW (decide()), so below an ALLOW ceiling no model can change
+ * the outcome: code settles it. Only an ALLOW ceiling reaches an agent, and that agent can only say "not yet".
+ */
 export function expectedRoute(inv: Inventory): Route {
+  if (inv.ceiling !== "ALLOW") return "settled";
   if (inv.needs_claims) return "read_seller";
-  if (inv.contested || inv.ceiling === "BLOCK") return "weigh";
-  return "clear";
+  return "challenge";
 }
 
-/** Step 3a, no model. */
-export function mirrorScore(i: CheckGraphInput, inv: Inventory) {
-  const citations = MIRROR_PREFERENCE.filter((k) => (i.evidence[k] ?? "").length > 0)
-    .slice(0, 2)
-    .map((k) => ({ signal: k, quote: i.evidence[k]! }));
-  return { band: inv.ceiling, citations, rationale: "clear case: the score and the vows agree; no model was needed" };
+/** Step 3a, no model: the band is the ceiling, the citations back the vows that fired and the signals that are missing. */
+export function explainSettled(i: CheckGraphInput, inv: Inventory): Answer {
+  const keys: string[] = [];
+  const add = (k: string) => {
+    if ((i.evidence[k] ?? "").length > 0 && !keys.includes(k)) keys.push(k);
+  };
+  const VOW_SIGNAL: Record<string, string> = { age: "wallet_age_hours", kinship: "first_funder", history: "distinct_payers", identity: "identity", silence: "silence", null_payee: "payee" };
+  for (const v of i.vows) if (v.fired) add(VOW_SIGNAL[v.vow] ?? v.vow);
+  for (const m of inv.missing) add(m);
+  for (const k of MIRROR_PREFERENCE) if (keys.length < 2) add(k);
+  const fired = i.vows.filter((v) => v.fired);
+  const rationale = fired.length
+    ? `settled by code: ${fired.map((v) => v.reason).join("; ")}`
+    : inv.missing.length
+      ? `settled by code: a required signal is missing: ${inv.missing.join(", ")}`
+      : inv.ceiling === "ALLOW"
+        ? "settled by code: the score and the vows agree"
+        : "settled by code: the score is below 80";
+  return { band: inv.ceiling, citations: keys.map((k) => ({ signal: k, quote: i.evidence[k]! })), rationale };
 }
+/** the offline stand-in for challenge_allow: finds no reason to lower */
+export const mirrorScore = explainSettled;
 
 export interface Answer {
   band: BandT;
@@ -155,15 +167,14 @@ export const CheckGraphOutput = z.object({
   citations: z.array(z.object({ signal: z.string(), quote: z.string() })),
   citations_dropped: z.number().int().nonnegative(),
   rationale: z.string(),
-  route: z.enum(["clear", "weigh", "read_seller"]),
-  reviewer: z.enum(["mirror_score", "weigh_evidence"]),
+  route: z.enum(["settled", "challenge", "read_seller"]),
+  reviewer: z.enum(["explain_settled", "challenge_allow"]),
   claims: z.object({ claims_org: z.string().nullable(), claims_product: z.string().nullable() }),
   checks: z.object({
     evidence_keys: z.array(z.string()),
     missing: z.array(z.string()),
     injection_lines: z.array(z.string()),
     ceiling: Band,
-    contested: z.boolean(),
     needs_claims: z.boolean(),
   }),
   downgraded: z.boolean(),
@@ -194,12 +205,14 @@ export function shadowCheck(i: CheckGraphInput, out: CheckGraphOutput) {
   const disagreements: string[] = [];
   if (out.checks.ceiling !== inv.ceiling) disagreements.push(`ceiling: graph ${out.checks.ceiling}, code ${inv.ceiling}`);
   if (out.route !== route) disagreements.push(`route: graph ${out.route}, rule ${route}`);
+  const skippedChallenge = route !== "settled" && out.route === "settled";
+  if (skippedChallenge) disagreements.push("challenge skipped: the ceiling is ALLOW but no agent looked for a reason not to pay");
   const missedInjection = inv.injection_lines.filter((l) => !out.checks.injection_lines.includes(l));
   if (missedInjection.length) disagreements.push(`injection_lines: graph missed ${missedInjection.length}`);
   if (bandRank(out.band) > bandRank(inv.ceiling)) disagreements.push(`band: graph ${out.band} above the ceiling ${inv.ceiling}`);
   const v = verifyAnswer(i, inv, out);
   if (v.dropped > 0) disagreements.push(`citations: ${v.dropped} of the graph's kept citations fail the code check`);
-  return { agrees: disagreements.length === 0, disagreements, inventory: inv, expected_route: route, band_after_code: v.band, kept: v.kept };
+  return { agrees: disagreements.length === 0, disagreements, skipped_challenge: skippedChallenge, inventory: inv, expected_route: route, band_after_code: v.band, kept: v.kept };
 }
 
 /** The local run of the whole graph: used offline, in tests, and as the reference the remote graph is compared with. */
@@ -216,15 +229,15 @@ export async function runLocalCheckGraph(
   steps.push({ id: "route", kind: "decision" });
   let claims: { claims_org: string | null; claims_product: string | null } | null = null;
   let answer: Answer;
-  if (route === "clear") {
-    steps.push({ id: "mirror_score", kind: "script" });
-    answer = mirrorScore(i, inv);
+  if (route === "settled") {
+    steps.push({ id: "explain_settled", kind: "script" });
+    answer = explainSettled(i, inv);
   } else {
     if (route === "read_seller") {
       steps.push({ id: "read_claims", kind: "agent" });
       claims = await agents.readClaims(inv.review_text);
     }
-    steps.push({ id: "weigh_evidence", kind: "agent" });
+    steps.push({ id: "challenge_allow", kind: "agent" });
     answer = await agents.weigh(i, inv, claims);
   }
   steps.push({ id: "verify", kind: "script" });
@@ -236,9 +249,9 @@ export async function runLocalCheckGraph(
     citations_dropped: v.dropped,
     rationale: answer.rationale,
     route,
-    reviewer: route === "clear" ? "mirror_score" : "weigh_evidence",
+    reviewer: route === "settled" ? "explain_settled" : "challenge_allow",
     claims: claims ?? { claims_org: null, claims_product: null },
-    checks: { evidence_keys: inv.evidence_keys, missing: inv.missing, injection_lines: inv.injection_lines, ceiling: inv.ceiling, contested: inv.contested, needs_claims: inv.needs_claims },
+    checks: { evidence_keys: inv.evidence_keys, missing: inv.missing, injection_lines: inv.injection_lines, ceiling: inv.ceiling, needs_claims: inv.needs_claims },
     downgraded: v.downgraded,
     authority: "NONE",
   };

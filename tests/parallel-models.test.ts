@@ -68,14 +68,16 @@ describe("parallel SERV + Dolphin", () => {
     expect(r.decision.verdict.band).toBe("REVIEW");
   });
 
-  it("SERV times out -> REVIEW (degraded), Dolphin's claims preserved as evidence", async () => {
+  it("SERV times out -> REVIEW (degraded), Dolphin's claims preserved (as evidence only once code corroborates them, F30)", async () => {
     const s = anon();
     stub("hang", "ok", "");
     const r = await evaluateFull(TERMS, s, LABELS, "Acme - the API");
     expect(r.decision.verdict).toMatchObject({ band: "REVIEW", degraded: true });
     expect(r.extraction?.claims).toEqual({ claims_org: "Acme", claims_product: "Acme API", claims_age_claim: null });
     expect(r.signals.identity.claims_org).toBe("Acme");
-    expect(r.signals.evidence.identity).toMatch(/dolphin extract: org=Acme/);
+    // no URL, catalog or label backs "Acme" here: the claim is kept on identity but adds no evidence line (it would raise C)
+    expect(r.signals.identity.corroborated).toBe(false);
+    expect(r.signals.evidence.identity).toBeUndefined();
   });
 
   it("calls overlap: both providers hanging take ~one timeout, not two", async () => {

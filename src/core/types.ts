@@ -115,7 +115,7 @@ export const Receipt = z.object({
     .object({
       id: z.string(),
       run_id: z.string().nullable(),
-      route: z.enum(["clear", "weigh", "read_seller"]).nullable(),
+      route: z.enum(["settled", "challenge", "read_seller"]).nullable(),
       reviewer: z.string().nullable(),
       steps: z.number().int().nullable(),
       downgraded: z.boolean().nullable(),

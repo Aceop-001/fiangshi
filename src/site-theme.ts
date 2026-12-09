@@ -428,6 +428,7 @@ export const SOCIAL: { github: string; x: string | null } = { github: "https://g
 export const GRAPH_LINKS: [href: string, label: string, sub: string][] = [
   [`${SOCIAL.github}/blob/main/docs/graphs/README.md`, "The two graphs", "prompts, input and output schemas, sample inputs"],
   [`${SOCIAL.github}/blob/main/artifacts/graph-bench.md`, "Benchmark", "scripts/graph-bench.ts: live, graph vs single call, attacks"],
+  [`${SOCIAL.github}/blob/main/artifacts/graph-suite.md`, "Live suite", "scripts/graph-suite.ts: every seller, 7 attacks, repeat runs"],
   [`${SOCIAL.github}/blob/main/artifacts/graph-redteam.md`, "Red team", "scripts/graph-redteam.ts: every census seller, $0"],
   [`${SOCIAL.github}/blob/main/artifacts/funder-triage.md`, "Funder triage", "scripts/funder-triage.ts --live: the review queue"],
   [`${SOCIAL.github}/blob/main/src/core/graph-check.ts`, "The shadow", "src/core/graph-check.ts: the graph's scripts, in code"],

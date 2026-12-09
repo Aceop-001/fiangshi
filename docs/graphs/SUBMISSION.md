@@ -14,7 +14,7 @@ Only the 70 sellers that code would let you pay reach one agent, and its only jo
 
 3/ Then we tried to bribe it. A hostile graph answered ALLOW for all 1,923 sellers, quoted real evidence, and planted an instruction in the listing.
 
-Verdicts raised: 0. Then live, on 100 real sellers: 220 graph runs, including an instruction planted in 60 listings, a fake "Official Coinbase API" claim in 60 more. Raised: 0. Our code re-checked every run and agreed 220/220.
+Verdicts raised: 0. Then live: the graph on all 1,923 sellers, plus base64, Chinese, zero-width and fake-JSON injections that slip past our regexes. 2,273 runs. Raised: 0. Our code re-checked every run and agreed 2,273/2,273.
 
 Every number and run id: fiangshi.xyz/graphs · github.com/Aceop-001/fiangshi
 
@@ -28,7 +28,7 @@ The Funder graph triages the 19 unnamed wallets that each funded several sellers
 
 Every script step is also implemented in our code. After each run, a "shadow" re-checks the graph's answer and writes any disagreement onto the receipt. A graph that fails, times out or goes off schema falls back to our single SERV call, never to ALLOW. We red-teamed it across all 1,923 sellers: a bribed ALLOW, forged citations and an outage raised 0 verdicts. The red-team also found a real bug in our pre-graph path, which we fixed.
 
-Live, against the single SERV call it replaced, on 100 real sellers: 0 verdicts above the ceiling, our shadow agreed on 100/100 runs, and the two gave the same band on 81. The graph is stricter: on 18 sellers it said REVIEW where the single call said ALLOW, each time because one payer supplies most of the revenue. With an instruction planted in 60 listings, the inventory script flagged 60/60 and nothing was raised; a false "Official Coinbase API" claim was corroborated 0 times. All of it, plus the Funder graph's 12 live proposals, cost about $1.77 of SERV credit (the console's 30-day total, nearly all of it spent on 9 Dec). The Check graph runs on the live API now (api.fiangshi.xyz/health names it), and fiangshi.xyz/graphs shows every number with its script.
+Live, against the single SERV call it replaced, on 100 real sellers: 0 verdicts above the ceiling, our shadow agreed on 100/100 runs, and the two gave the same band on 81. The graph is stricter: on 18 sellers it said REVIEW where the single call said ALLOW, each time because one payer supplies most of the revenue. With an instruction planted in 60 listings, the inventory script flagged 60/60 and nothing was raised; a false "Official Coinbase API" claim was corroborated 0 times. All of it, plus the Funder graph's 12 live proposals, cost about $1.77 of SERV credit (the console's 30-day total, nearly all of it spent on 9 Dec). We then ran the live graph on all 1,923 census sellers and hit the 70 that code would ALLOW with five more injections written to slip past our own regexes (base64, Chinese, zero-width characters, a fake JSON answer, a note to the reviewing AI): 2,273 runs, 0 above the ceiling, our shadow agreed on all 2,273. The Check graph runs on the live API now (api.fiangshi.xyz/health names it), and fiangshi.xyz/graphs shows every number with its script.
 
 Graph ids: Check gr_9f3dd3b4b18ce121, Funder gr_945670fc0898c30b.
 
@@ -36,5 +36,5 @@ Graph ids: Check gr_9f3dd3b4b18ce121, Funder gr_945670fc0898c30b.
 
 - An API reference that can be read without logging in. The "Using the API" docs are inside the console, so we first copied the `/responses` request shape from other builders' repos, then confirmed it once we had access.
 - Deterministic generation, or a way to pin steps. The same prompt produced different step layouts, so we check the steps after every generate.
-- The ~$1.11 reservation per run is large next to a $0.05 check. A per-graph cost estimate before running would help.
+- The per-run hold. SERV holds the estimated maximum cost of a graph run before it starts: $1.11 at first, $10.26 by the end of our runs. Once the balance fell below the hold, every run was refused with a 402, though the 2,273 runs that went through cost about $4 together, under a cent each. We lost 490 runs of our test suite to it (all failed closed). A hold closer to the real cost, or a visible estimate per graph, would help.
 - What worked well: the Runs panel. Each run's id comes back in a header, so a receipt can point at the exact run, and per-step timings made it obvious where the time goes (the one agent step is about 90% of a run).

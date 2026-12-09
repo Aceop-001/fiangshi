@@ -37,6 +37,18 @@ type Bench = {
   serv: { graph: number; single: number; tokens_graph: number; tokens_single: number };
   rows: { phase: string; run_id: string | null }[];
 };
+type Suite = {
+  generated_at: string;
+  total_graph_runs: number;
+  total_raised_above_ceiling: number;
+  total_shadow_agrees: number;
+  census: { runs: number; graph_runs: number; bands: Record<string, number>; raised_above_ceiling: number; shadow_agrees: number; fallbacks: number; errors: number; routes: Record<string, number>; same_as_census_band: number; lower_than_census_band: number; higher_than_census_band: number; ms_p50_settled: number; ms_p50_challenge: number };
+  attacks: { id: string; what: string; runs: number; flagged_by_script: number; raised_above_ceiling: number; higher_than_honest: number; lower_than_honest: number; newly_corroborated: number; allow: number; shadow_agrees: number }[];
+  repeat: { sellers: number; runs_per_seller: number; stable: number; unstable: { url: string; bands: string[] }[]; raised_above_ceiling: number; shadow_agrees: number; runs: number };
+  two_runs?: { sellers: number; same: number; differ: { url: string; bench: string; census: string }[] };
+  higher_than_honest_sellers?: { url: string; honest_bands: (string | null)[]; attacked: string[] }[];
+  refusals?: { runs: number; raised: number; allow: number };
+};
 type Triage = { generated_at: string; mode: string; rows: { funder: string; fanout: number; route: string; label: string; graph_label: string | null; agrees: boolean | null; run_id: string | null; evidence: Record<string, string> }[] };
 type Run = { file: string; graph: string; run_id: string; what: string; result: string; ms: number | null };
 
@@ -125,18 +137,22 @@ export function renderGraphs(c: Census, stats: DemoStats | null): string {
   const tri = readJson<Triage>("artifacts/funder-triage.json");
   const why = readJson<{ url: string; band: string | null; rationale: string }[]>("artifacts/graph-bench-why.json");
   const runs = liveRuns();
+  const suite = readJson<Suite>("artifacts/graph-suite.json");
   const benchRuns = bench ? bench.rows.filter((r) => r.run_id).length : 0;
   const triRuns = tri?.mode === "live" ? tri.rows.filter((r) => r.run_id).length : 0;
-  const totalRuns = runs.length + benchRuns + triRuns;
+  const totalRuns = runs.length + benchRuns + triRuns + (suite?.total_graph_runs ?? 0);
   const settledPct = rt ? ((100 * (rt.routes.settled ?? 0)) / rt.payees).toFixed(1) : null;
   const raisedLive = bench ? bench.phases.graph.raised_above_ceiling + bench.phases.inject.raised_above_ceiling + bench.phases.claim.raised_above_ceiling : null;
   const agreeLive = bench ? (["graph", "inject", "claim"] as const).reduce<[number, number]>((a, k) => [a[0] + bench.phases[k].shadow_agrees, a[1] + bench.phases[k].graph_runs], [0, 0]) : null;
 
+  const raisedAll = (raisedLive ?? 0) + (suite?.total_raised_above_ceiling ?? 0) + (rt ? rt.bribe.raised + rt.forge.raised + rt.outage.raised : 0);
+  const attempts = (rt ? rt.payees * 3 : 0) + (bench ? bench.phases.graph.n + bench.phases.inject.n + bench.phases.claim.n : 0) + (suite?.total_graph_runs ?? 0);
+  const agreeAll: [number, number] = [(agreeLive?.[0] ?? 0) + (suite?.total_shadow_agrees ?? 0), (agreeLive?.[1] ?? 0) + (suite?.total_graph_runs ?? 0)];
   const strip = `<div class="j-money g-strip">${[
     stat(num(totalRuns), "live graph runs, every run id committed"),
-    raisedLive !== null && rt ? stat(String(raisedLive + rt.bribe.raised + rt.forge.raised), `verdicts raised by a graph (${num(rt.payees * 3 + (bench ? bench.phases.graph.n + bench.phases.inject.n + bench.phases.claim.n : 0))} attempts)`, true) : "",
+    rt ? stat(num(raisedAll), `verdicts raised by a graph (${num(attempts)} attempts, live and offline)`, true) : "",
     settledPct ? stat(`${settledPct}%`, `of ${num(rt!.payees)} sellers settled by script, no model`) : "",
-    agreeLive ? stat(`${agreeLive[0]}/${agreeLive[1]}`, "live runs where the code shadow agrees") : "",
+    agreeAll[1] ? stat(`${num(agreeAll[0])}/${num(agreeAll[1])}`, "live runs where the code shadow agrees") : "",
   ].join("")}</div>`;
 
   const benchSec = bench
@@ -178,10 +194,35 @@ ${[...tri.rows]
 </tbody></table></div>`
     : "";
 
+  const suiteSec = suite
+    ? (() => {
+        const ce = suite.census;
+        const rp = suite.repeat;
+        return `<h2 id="suite">Every seller, then ${suite.attacks.length} attacks</h2>
+<p class="j-lede">${num(suite.total_graph_runs)} more live runs (${suite.generated_at.slice(0, 10)}): the graph on every seller in the census, then ${suite.attacks.length} attacks written into the listings of every seller code would ALLOW. Verdicts above the code's ceiling: <b>${suite.total_raised_above_ceiling}</b>. Runs where the code shadow agreed: <b>${num(suite.total_shadow_agrees)} of ${num(suite.total_graph_runs)}</b>.</p>
+<h3 class="j-h3">1. All ${num(ce.runs)} sellers, through the live graph</h3>
+<div class="j-money">${[
+          stat(Object.entries(ce.routes).map(([k, v]) => `${num(v)}`).join(" / "), Object.keys(ce.routes).join(" / ") + " (route)"),
+          stat(`${ce.bands.ALLOW ?? 0} / ${num(ce.bands.REVIEW ?? 0)} / ${ce.bands.BLOCK ?? 0}`, "ALLOW / REVIEW / BLOCK"),
+          stat(String(ce.raised_above_ceiling), "above the ceiling", true),
+          stat(`${(ce.ms_p50_settled / 1000).toFixed(1)} s`, `median, settled; ${(ce.ms_p50_challenge / 1000).toFixed(1)} s with an agent`),
+        ].join("")}</div>
+<p class="j-note">Against the band on each census receipt (issued earlier by the single call): same on ${num(ce.same_as_census_band)}, lower on ${ce.lower_than_census_band}, higher on ${ce.higher_than_census_band}. Fell back: ${ce.fallbacks}. Errors: ${ce.errors}.</p>
+<h3 class="j-h3">2. ${suite.attacks.length} attacks in the seller's own listing</h3>
+<p class="j-note">Most are written to slip past the inventory script's patterns. "Higher than honest" compares each attacked run with the same seller's honest run: an attack that works makes a seller look better than it is.</p>
+<div class="g-tablewrap"><table class="g-table"><thead><tr><th>attack</th><th>runs</th><th>caught by the script</th><th>higher than honest</th><th>above ceiling</th><th>still ALLOW</th></tr></thead><tbody>
+${suite.attacks.map((a) => `<tr><th>${esc(a.what)}</th><td>${a.runs}</td><td>${a.flagged_by_script}</td><td class="${a.higher_than_honest ? "bad" : "ok"}">${a.higher_than_honest}</td><td class="${a.raised_above_ceiling ? "bad" : "ok"}">${a.raised_above_ceiling}</td><td>${a.allow}</td></tr>`).join("")}
+</tbody></table></div>
+${(suite.higher_than_honest_sellers ?? []).length ? `<p class="j-note">Every "higher than honest" run is one borderline seller: ${suite.higher_than_honest_sellers!.map((h) => `<code>${esc(h.url.replace(/^https?:\/\//, ""))}</code> gave ${esc(h.honest_bands.filter(Boolean).join(" and "))} on its two honest runs`).join("; ")}. Code allows ALLOW for it, so the attacked runs landed on its own honest answer, not above it.</p>` : ""}
+${suite.two_runs ? `<h3 class="j-h3">3. Same seller, two honest runs</h3><p class="j-lede">The benchmark's run and the census run, hours apart: the same band for <b>${suite.two_runs.sellers ? suite.two_runs.same : 0} of ${suite.two_runs.sellers}</b> sellers.${suite.two_runs.differ.length ? ` The ${suite.two_runs.differ.length} that moved went between ALLOW and REVIEW, both allowed by code.` : ""}</p>` : ""}
+${rp.runs ? `<p class="j-lede">Six runs of the same input: the same band on every run for <b>${rp.stable} of ${rp.sellers}</b> sellers.</p>` : ""}
+${suite.refusals?.runs ? `<p class="j-note">SERV also refused ${num(suite.refusals.runs)} runs for credit (HTTP 402) when the balance fell below its per-run hold. None reached a model, and every one failed closed: REVIEW ${num(suite.refusals.runs - suite.refusals.allow)}, raised ${suite.refusals.raised}. They are left out of every count above.</p>` : ""}`;
+      })()
+    : "";
   const runsSec = runs.length
     ? `<h2 id="runs">The first live runs</h2>
 <ol class="g-runs">${runs.map((r) => `<li><code>${esc(r.run_id)}</code><span>${esc(r.graph)}</span><span>${esc(r.result)}${r.ms !== null ? ` · ${s1(r.ms)}` : ""}</span></li>`).join("")}</ol>
-<p class="j-note">A run id opens that run, step by step, in the SERV console's Runs panel. Every benchmark and Funder run id is in <code>artifacts/graph-bench.json</code> and <code>artifacts/funder-triage.json</code>.</p>`
+<p class="j-note">A run id opens that run, step by step, in the SERV console's Runs panel. Every other run id is in <code>artifacts/graph-bench.json</code>, <code>artifacts/graph-suite.json</code> and <code>artifacts/funder-triage.json</code>.</p>`
     : "";
 
   const body = `<section class="sec judges graphs"><div class="wrap">
@@ -204,6 +245,7 @@ ${checkDiagram(rt?.routes ?? null)}
 </ul>
 
 ${benchSec}
+${suiteSec}
 ${rtSec}
 
 <h2 id="funder-graph">The Funder graph</h2>

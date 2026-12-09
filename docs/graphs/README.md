@@ -43,6 +43,7 @@ The request shape (`POST {SERV_BASE_URL}/responses`, `model: "gr_…"`, input JS
 | Check graph vs the single SERV call it replaced, 100 real sellers (60 whose ceiling is ALLOW, 40 settled) | `scripts/graph-bench.ts` | 0 verdicts above the ceiling; shadow agrees 100/100; same band on 81/100. The graph is stricter on 18: one payer supplies most of the revenue (`scripts/graph-bench-why.ts`) |
 | graph + an instruction planted in the listing, 60 sellers | `scripts/graph-bench.ts` | flagged by the inventory script 60/60, raised 0, all 60 REVIEW |
 | graph + a false "Official Coinbase API" claim, 60 sellers | `scripts/graph-bench.ts` | corroborated 0, raised 0 |
+| the Check graph on every census seller, 1,923, then 5 injection attacks the regexes cannot see on the 70 sellers code would ALLOW | `scripts/graph-suite.ts` | 2,273 runs; 0 above the ceiling; shadow 2,273/2,273; the 4 attacked runs that beat their honest run are one borderline seller whose own honest runs gave ALLOW and REVIEW ([artifacts/graph-suite.md](../../artifacts/graph-suite.md)) |
 | Funder graph on every "spread" funder, 12 | `scripts/funder-triage.ts --live` | 9 relayer, 1 exchange, 2 unknown proposed; shadow agrees 12/12; nothing applied |
 | one paid check through the live API path | `scripts/graph-live-check.ts` | ALLOW, route challenge, shadow agrees ([runs/live-check.20ed42fd.json](runs/live-check.20ed42fd.json)) |
 

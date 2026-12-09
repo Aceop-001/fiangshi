@@ -65,7 +65,8 @@
   "tx_count": "39809 inbound + 283 outbound transfers in window",
   "first_funder": "first inbound transfer from 0x4b934e5e1d5f1fe2e71963a126c3bbc310dedf45",
   "distinct_payers": "282 distinct inbound senders, 39809 inbound transfers",
-  "total_received_usd": "$197.39 inbound (USD pricing lags ~3d)"
+  "total_received_usd": "$197.39 inbound (USD pricing lags ~3d)",
+  "identity": null
  },
  "seller_text": "Acme Weather API: hourly forecasts for agents, by Acme Labs"
 }

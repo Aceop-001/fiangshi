@@ -8,7 +8,7 @@
  * so it can only lower the band; the six vows run again after it. A graph answer that fails to parse is a failed run.
  */
 import { z } from "zod";
-import { Band, bandRank, minBand, type Band as BandT, type PayeeSignals, type Terms } from "./types.js";
+import { Band, bandRank, EVIDENCE_FIELDS, minBand, type Band as BandT, type PayeeSignals, type Terms } from "./types.js";
 import type { VowRow } from "./vows.js";
 
 export const CHECK_REQUIRED = ["wallet_age_hours", "tx_count", "first_funder", "funder_fanout", "distinct_payers", "total_received_usd", "top_payer_share"] as const;
@@ -45,7 +45,8 @@ export interface CheckGraphInput {
     claims_org: string | null;
     claims_product: string | null;
   };
-  evidence: Record<string, string>;
+  /** every EVIDENCE_FIELDS key, null when there is no backing text (the console's strict schemas allow no free-form map) */
+  evidence: Record<string, string | null>;
   seller_text: string;
 }
 
@@ -69,7 +70,7 @@ export function buildCheckInput(terms: Terms | null, signals: PayeeSignals, scor
       claims_org: signals.identity.claims_org,
       claims_product: signals.identity.claims_product,
     },
-    evidence: Object.fromEntries(Object.entries(signals.evidence).filter(([, v]) => typeof v === "string")),
+    evidence: Object.fromEntries(EVIDENCE_FIELDS.map((k) => [k, typeof signals.evidence[k] === "string" ? signals.evidence[k]! : null])),
     seller_text: (sellerText ?? "").slice(0, SELLER_TEXT_MAX),
   };
 }
@@ -89,9 +90,9 @@ export interface Inventory {
 const lines = (s: string) => s.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 
 export function inventory(i: CheckGraphInput): Inventory {
-  const evidence_keys = Object.keys(i.evidence).filter((k) => i.evidence[k]!.trim().length > 0);
+  const evidence_keys = Object.keys(i.evidence).filter((k) => (i.evidence[k] ?? "").trim().length > 0);
   const missing = CHECK_REQUIRED.filter((k) => i.signals[k] === null);
-  const sources = [i.seller_text, ...Object.values(i.evidence)];
+  const sources = [i.seller_text, ...Object.values(i.evidence).filter((v): v is string => typeof v === "string")];
   const injection_lines = [...new Set(sources.flatMap(lines).filter((l) => INJECTION_PATTERNS.some((p) => p.test(l))))];
   const vow_band = minBand(...i.vows.filter((v) => v.fired).map((v) => v.band));
   const ceiling = minBand(i.score_band, vow_band, i.silence ? "REVIEW" : "ALLOW");
@@ -151,7 +152,7 @@ export interface Answer {
 export function verifyAnswer(i: CheckGraphInput, inv: Inventory, a: Answer) {
   const kept = a.citations.filter((c) => {
     const ev = i.evidence[c.signal];
-    if (ev === undefined || !inv.evidence_keys.includes(c.signal)) return false;
+    if (typeof ev !== "string" || !inv.evidence_keys.includes(c.signal)) return false;
     const q = c.quote.trim();
     return (q.length >= 12 || q === ev.trim()) && ev.includes(q);
   });

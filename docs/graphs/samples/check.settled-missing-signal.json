@@ -64,7 +64,9 @@
   "wallet_age_hours": "first transfer 2026-10-16T03:04:41.000Z (surf agent.base_transfers)",
   "tx_count": "4 inbound + 0 outbound transfers in window",
   "first_funder": "first inbound transfer from 0x753249647baa9601f54b4b1f09c67f10ab6906c0",
-  "distinct_payers": "4 distinct inbound senders, 4 inbound transfers"
+  "distinct_payers": "4 distinct inbound senders, 4 inbound transfers",
+  "total_received_usd": null,
+  "identity": null
  },
  "seller_text": ""
 }

@@ -1,56 +1,231 @@
 {
   "type": "object",
   "additionalProperties": false,
-  "required": ["terms", "score", "score_band", "silence", "vows", "signals", "evidence", "seller_text"],
+  "required": [
+    "terms",
+    "score",
+    "score_band",
+    "silence",
+    "vows",
+    "signals",
+    "evidence",
+    "seller_text"
+  ],
   "properties": {
     "terms": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["url", "price", "asset", "network", "payee"],
+      "required": [
+        "url",
+        "price",
+        "asset",
+        "network",
+        "payee"
+      ],
       "properties": {
-        "url": { "type": "string" },
-        "price": { "type": ["number", "null"] },
-        "asset": { "type": "string" },
-        "network": { "type": "string" },
-        "payee": { "type": "string" }
+        "url": {
+          "type": "string"
+        },
+        "price": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "asset": {
+          "type": "string"
+        },
+        "network": {
+          "type": "string"
+        },
+        "payee": {
+          "type": "string"
+        }
       }
     },
-    "score": { "type": "number" },
-    "score_band": { "type": "string", "enum": ["ALLOW", "REVIEW", "BLOCK"] },
-    "silence": { "type": "boolean" },
+    "score": {
+      "type": "number"
+    },
+    "score_band": {
+      "type": "string",
+      "enum": [
+        "ALLOW",
+        "REVIEW",
+        "BLOCK"
+      ]
+    },
+    "silence": {
+      "type": "boolean"
+    },
     "vows": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["vow", "fired", "band", "reason"],
+        "required": [
+          "vow",
+          "fired",
+          "band",
+          "reason"
+        ],
         "properties": {
-          "vow": { "type": "string" },
-          "fired": { "type": "boolean" },
-          "band": { "type": "string", "enum": ["ALLOW", "REVIEW", "BLOCK"] },
-          "reason": { "type": "string" }
+          "vow": {
+            "type": "string"
+          },
+          "fired": {
+            "type": "boolean"
+          },
+          "band": {
+            "type": "string",
+            "enum": [
+              "ALLOW",
+              "REVIEW",
+              "BLOCK"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
         }
       }
     },
     "signals": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["wallet_age_hours", "tx_count", "first_funder", "funder_fanout", "distinct_payers", "repeat_payers", "total_received_usd", "top_payer_share", "dormancy_days", "claims_org", "claims_product"],
+      "required": [
+        "wallet_age_hours",
+        "tx_count",
+        "first_funder",
+        "funder_fanout",
+        "distinct_payers",
+        "repeat_payers",
+        "total_received_usd",
+        "top_payer_share",
+        "dormancy_days",
+        "claims_org",
+        "claims_product"
+      ],
       "properties": {
-        "wallet_age_hours": { "type": ["number", "null"] },
-        "tx_count": { "type": ["number", "null"] },
-        "first_funder": { "type": ["string", "null"] },
-        "funder_fanout": { "type": ["number", "null"] },
-        "distinct_payers": { "type": ["number", "null"] },
-        "repeat_payers": { "type": ["number", "null"] },
-        "total_received_usd": { "type": ["number", "null"] },
-        "top_payer_share": { "type": ["number", "null"] },
-        "dormancy_days": { "type": ["number", "null"] },
-        "claims_org": { "type": ["string", "null"] },
-        "claims_product": { "type": ["string", "null"] }
+        "wallet_age_hours": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tx_count": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "first_funder": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "funder_fanout": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "distinct_payers": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "repeat_payers": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "total_received_usd": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "top_payer_share": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "dormancy_days": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "claims_org": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "claims_product": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       }
     },
-    "evidence": { "type": "object", "additionalProperties": { "type": "string" } },
-    "seller_text": { "type": "string" }
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wallet_age_hours",
+        "tx_count",
+        "first_funder",
+        "distinct_payers",
+        "total_received_usd",
+        "identity"
+      ],
+      "properties": {
+        "wallet_age_hours": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tx_count": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "first_funder": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "distinct_payers": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "total_received_usd": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "identity": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "seller_text": {
+      "type": "string"
+    }
   }
 }

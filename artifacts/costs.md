@@ -3912,3 +3912,60 @@ Inputs, all from account balance deltas on 2026-11-09: Surf $0.006/credit · SQL
 | 2026-12-09T15:15:16.833Z | serv | adjudicate 0xf567cfe0 | 3189/100 | - | REFUSED |
 | 2026-12-09T15:15:23.099Z | serv | adjudicate 0x4aabe17c | 3189/5000 | 1022 | ok |
 | 2026-12-09T15:15:27.187Z | serv | adjudicate 0xf567cfe0 | 3190/5000 | 1010 | ok |
+| 2026-12-10T04:18:21.076Z | surf | onchain-sql-job-create payee-inbound payees=5 | 533/1000 | 4 | ok |
+| 2026-12-10T04:18:32.577Z | surf | onchain-sql-job-create payee-inbound payees=50 | 534/1000 | 4 | ok |
+| 2026-12-10T04:18:38.019Z | surf | onchain-sql-job-get | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:18:39.160Z | surf | onchain-sql-job-create payee-outbound payees=50 | 535/1000 | 4 | ok |
+| 2026-12-10T04:18:44.593Z | surf | onchain-sql-job-get | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:18:48.140Z | surf | onchain-sql-job-create payee-inbound payees=32 | 536/1000 | 4 | ok |
+| 2026-12-10T04:18:57.737Z | surf | onchain-sql-job-get | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:18:57.740Z | surf | onchain-sql-job-get | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:18:59.047Z | surf | onchain-sql-job-create payee-outbound payees=32 | 537/1000 | 4 | ok |
+| 2026-12-10T04:19:05.825Z | surf | onchain-sql-job-get | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:19:05.826Z | surf | onchain-sql-job-results | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:21:17.419Z | surf | onchain-sql-job-create payee-inbound payees=12 | 538/1000 | 4 | ok |
+| 2026-12-10T04:21:24.033Z | surf | onchain-sql-job-get | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:21:24.034Z | surf | onchain-sql-job-results | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:21:25.161Z | surf | onchain-sql-job-create payee-outbound payees=12 | 539/1000 | 4 | ok |
+| 2026-12-10T04:21:31.679Z | surf | onchain-sql-job-get | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:21:31.680Z | surf | onchain-sql-job-results | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:21:35.077Z | surf | onchain-sql-job-create payee-inbound payees=12 | 540/1000 | 4 | ok |
+| 2026-12-10T04:21:41.647Z | surf | onchain-sql-job-get | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:21:41.647Z | surf | onchain-sql-job-results | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:21:42.845Z | surf | onchain-sql-job-create payee-outbound payees=12 | 541/1000 | 4 | ok |
+| 2026-12-10T04:21:49.289Z | surf | onchain-sql-job-get | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:21:49.290Z | surf | onchain-sql-job-results | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:21:52.660Z | surf | onchain-sql-job-create payee-inbound payees=12 | 542/1000 | 4 | ok |
+| 2026-12-10T04:21:59.188Z | surf | onchain-sql-job-get | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:21:59.188Z | surf | onchain-sql-job-results | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:22:00.297Z | surf | onchain-sql-job-create payee-outbound payees=12 | 543/1000 | 4 | ok |
+| 2026-12-10T04:22:06.870Z | surf | onchain-sql-job-get | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:22:06.871Z | surf | onchain-sql-job-results | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:22:10.301Z | surf | onchain-sql-job-create payee-inbound payees=12 | 544/1000 | 4 | ok |
+| 2026-12-10T04:22:16.828Z | surf | onchain-sql-job-get | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:22:16.830Z | surf | onchain-sql-job-results | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:22:17.978Z | surf | onchain-sql-job-create payee-outbound payees=12 | 545/1000 | 4 | ok |
+| 2026-12-10T04:22:24.488Z | surf | onchain-sql-job-get | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:22:24.489Z | surf | onchain-sql-job-results | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:22:27.886Z | surf | onchain-sql-job-create payee-inbound payees=12 | 546/1000 | 4 | ok |
+| 2026-12-10T04:22:33.427Z | surf | payee-inbound payees=12 REFUSED (scan size) | billed refusal | 4 (balance delta) | refused |
+| 2026-12-10T04:22:34.590Z | surf | onchain-sql-job-create payee-inbound payees=6 | 547/1000 | 4 | ok |
+| 2026-12-10T04:22:39.887Z | surf | payee-inbound payees=6 REFUSED (scan size) | billed refusal | 4 (balance delta) | refused |
+| 2026-12-10T04:22:41.007Z | surf | onchain-sql-job-create payee-inbound payees=6 | 548/1000 | 4 | ok |
+| 2026-12-10T04:22:47.407Z | surf | onchain-sql-job-get | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:22:47.408Z | surf | onchain-sql-job-results | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:22:48.572Z | surf | onchain-sql-job-create payee-outbound payees=6 | 549/1000 | 4 | ok |
+| 2026-12-10T04:22:55.094Z | surf | onchain-sql-job-get | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:22:55.095Z | surf | onchain-sql-job-results | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:22:58.511Z | surf | onchain-sql-job-create payee-inbound payees=12 | 550/1000 | 4 | ok |
+| 2026-12-10T04:23:05.269Z | surf | onchain-sql-job-get | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:23:05.269Z | surf | onchain-sql-job-results | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:23:06.382Z | surf | onchain-sql-job-create payee-outbound payees=12 | 551/1000 | 4 | ok |
+| 2026-12-10T04:23:12.792Z | surf | onchain-sql-job-get | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:23:12.793Z | surf | onchain-sql-job-results | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:23:16.196Z | surf | onchain-sql-job-create payee-inbound payees=10 | 552/1000 | 4 | ok |
+| 2026-12-10T04:23:22.667Z | surf | onchain-sql-job-get | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:23:22.668Z | surf | onchain-sql-job-results | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:23:24.024Z | surf | onchain-sql-job-create payee-outbound payees=10 | 553/1000 | 4 | ok |
+| 2026-12-10T04:23:34.980Z | surf | onchain-sql-job-get | poll (not budget-counted) | 0 | ok |
+| 2026-12-10T04:23:34.981Z | surf | onchain-sql-job-results | poll (not budget-counted) | 0 | ok |

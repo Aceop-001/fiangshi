@@ -43,5 +43,35 @@
   "budget": 60,
   "complete": true,
   "stopped": null
+ },
+ {
+  "at": "2026-12-10T04:18:17.044Z",
+  "finished_at": "2026-12-10T04:19:08.293Z",
+  "kind": "allow-only",
+  "overlay": "sample-allow-20261210T0418.json",
+  "overlay_of": "sample-census-r4.json",
+  "payees_targeted": 82,
+  "payees_refreshed": 0,
+  "payees_failed": 82,
+  "credits_spent": 20,
+  "balance_after": 208,
+  "budget": 60,
+  "complete": false,
+  "stopped": "3 of 4 async jobs failed with SCAN_LIMIT_EXCEEDED and the run read them as empty; found the same day, overlay withdrawn before it was published (scripts/surf/payee-facts.ts now fails on a failed job)"
+ },
+ {
+  "at": "2026-12-10T04:21:09.746Z",
+  "finished_at": "2026-12-10T04:23:37.755Z",
+  "kind": "allow-only",
+  "overlay": "sample-allow-20261210T0421.json",
+  "overlay_of": "sample-census-r4.json",
+  "payees_targeted": 82,
+  "payees_refreshed": 76,
+  "payees_failed": 6,
+  "credits_spent": 64,
+  "balance_after": 144,
+  "budget": 80,
+  "complete": true,
+  "stopped": null
  }
 ]

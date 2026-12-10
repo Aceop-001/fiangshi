@@ -658,6 +658,12 @@ footer{margin-top:120px}
 @keyframes fx-slam{0%{scale:2.8;rotate:-16deg;opacity:0;filter:blur(6px)}55%{scale:.9;rotate:2deg;opacity:1;filter:none}100%{scale:1;rotate:0deg;opacity:1}}
 @keyframes fx-shake{0%,100%{translate:0 0}20%{translate:-5px 2px}40%{translate:4px -3px}60%{translate:-3px 1px}80%{translate:2px 0}}
 @media(max-width:860px){.globe{max-width:320px;order:-1;justify-self:center;margin:-10px 0 -20px}}
+/* the pointer: an ivory arrow with a gilt edge and a spark; over anything clickable it turns gold and grows a small red heart. Plain CSS cursors (img-src data:), drawn by the system, so nothing follows the mouse and it works without the script. */
+:root{--cur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M5 3.5V22.6l5.3-4.9 3.4 7.7 3.5-1.5-3.4-7.5 7-.2z' fill='%23F1EEE6' stroke='%2305080F' stroke-width='3.2' stroke-linejoin='round' paint-order='stroke'/%3E%3Cpath d='M5 3.5V22.6l5.3-4.9 3.4 7.7 3.5-1.5-3.4-7.5 7-.2z' fill='%23F1EEE6' stroke='%23D9B56E' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M25 3.5c.4 2.2 1.1 2.9 3.3 3.3-2.2.4-2.9 1.1-3.3 3.3-.4-2.2-1.1-2.9-3.3-3.3 2.2-.4 2.9-1.1 3.3-3.3z' fill='%23F2D08C' stroke='%2305080F' stroke-width='.9'/%3E%3C/svg%3E") 5 3,auto;--cur-hot:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M5 3.5V22.6l5.3-4.9 3.4 7.7 3.5-1.5-3.4-7.5 7-.2z' fill='%23F2D08C' stroke='%2305080F' stroke-width='3.2' stroke-linejoin='round' paint-order='stroke'/%3E%3Cpath d='M5 3.5V22.6l5.3-4.9 3.4 7.7 3.5-1.5-3.4-7.5 7-.2z' fill='%23F2D08C' stroke='%23FFF6E0' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M25.2 11.2c-2.6-1.7-4.2-3.1-4.2-4.9 0-1.2.9-2 2-2 .9 0 1.6.5 2.2 1.3.6-.8 1.3-1.3 2.2-1.3 1.1 0 2 .8 2 2 0 1.8-1.6 3.2-4.2 4.9z' fill='%23FF4D3D' stroke='%2305080F' stroke-width='.9'/%3E%3C/svg%3E") 5 3,pointer}
+html{cursor:var(--cur)}
+a,a *,button,button *,summary,summary *,label,select,[role=button],.mag,.stamp.slam,input[type=submit],input[type=radio]+label{cursor:var(--cur-hot)!important}
+input:not([type=submit]):not([type=radio]):not([type=checkbox]),textarea,pre,code{cursor:text!important}
+@media(hover:none){html{cursor:auto}}
 @media(prefers-reduced-motion:reduce){.fxon .kt .ki{transition:none;transform:none}.fxon .stamp.slam,.fxon .shake{animation:none}.fxon .globe{translate:none;scale:none;opacity:1}.fxon #story .ch-in,.fxon #story .ch-no{opacity:1;translate:none;scale:none}}
 
 @media(max-width:860px){

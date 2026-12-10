@@ -477,14 +477,18 @@ export function renderIndex(c: Census, stats: DemoStats | null, o: { tour?: bool
   const payeePrice = num("FIANGSHI_PRICE_PAYEE", 0.02);
 
   const body = `${o.tour && !staticSite() ? tourOverlay() : ""}<section class="hero"><div class="rain" aria-hidden="true"></div><div class="wrap hero-in">
-<div class="hud"><div class="hud-h"><span>${T("Pre-payment check")}</span><span>x402 · Base</span></div><div class="hud-b">
+<div class="hero-copy">
 <p class="kicker">${T("Counterparty oracle for agent payments")}</p>
 <h1>${T("Who is behind the 402?").replace(" 402", "&nbsp;402")}</h1>
 <p class="lede">${T("Fiangshi checks the wallet behind an x402 paid endpoint before your agent pays it. It answers ALLOW, REVIEW or BLOCK, quotes its evidence, and seals a receipt you can verify again later. Advisory only: it never holds funds.")}</p>
 ${probeForm()}
 <p class="try">${staticSite() && !liveApi() ? (tries.length ? T("See the sealed receipts for {links}.", { links: tries.join(` ${T("or")} `) }) : "") : `${T("Free: one unpaid request, the null-payee gate and the census band.")}${tries.length ? ` ${T("Try {links}.", { links: tries.join(` ${T("or")} `) })}` : ""}`}</p>
+${(() => {
+  const tot = BANDS.reduce((a, k) => a + c.bands[k], 0) || 1;
+  return `<div class="bandbar" aria-label="${T("Census")}"><div class="bb-seg">${BANDS.map((k) => `<i class="${k}" style="flex:${c.bands[k]}"></i>`).join("")}</div><ul>${BANDS.map((k) => `<li class="${k}"><i class="st ${k}"></i><b>${c.bands[k].toLocaleString("en-US")}</b><span>${k} · ${((100 * c.bands[k]) / tot).toFixed(1)}%</span></li>`).join("")}</ul></div>`;
+})()}
 <a class="cue" href="#story">${T("Scroll: how a check works")} ↓</a>
-</div></div>
+</div>
 <div class="dial" aria-hidden="true">${logoSvg({ bezel: true })}</div>
 </div></section>
 ${alphaStrip(c)}
@@ -554,7 +558,7 @@ ${followSection()}`;
     title: "Fiangshi · who is behind the 402?",
     description: "Fiangshi checks the wallet behind an x402 paid endpoint before an agent pays it: ALLOW, REVIEW or BLOCK, with quoted evidence and a hash-chained receipt.",
     status: censusStatus(c),
-    nav: [["#story", "How it works"], ["#census", "Census"], ["#cases", "Cases"], ["#vows", "Vows"], ["#ledger", "Ledger"], ["#api", "API"], ...SITE_LINKS],
+    nav: [["#story", "How it works"], ["#census", "Census"], ["#vows", "Vows"], ...SITE_LINKS],
     body,
     foot: footer(c, stats),
     css: HERO_CSS + FIGURE_CSS + STORY_CSS,

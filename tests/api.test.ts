@@ -148,18 +148,25 @@ describe("HTTP API", () => {
     expect(b.status).toBe(200);
     expect(b.headers["content-type"]).toMatch(/image\/svg\+xml/);
   });
+  it("/fonts serves only the four committed typefaces, never a path taken from the URL", async () => {
+    const ok = await get("/fonts/Geist-Variable.woff2");
+    expect(ok.status).toBe(200);
+    expect(ok.headers["content-type"]).toBe("font/woff2");
+    for (const bad of ["/fonts/OFL-Geist.txt", "/fonts/..%2Fpackage.json", "/fonts/../.env", "/fonts/"]) expect((await get(bad)).status).toBe(404);
+  });
   it("HTML pages are static: a CSP that forbids every script, no <script>, no external request", async () => {
     for (const path of ["/", `/check?url=${encodeURIComponent("https://api.cleave.fi/x402/gas")}`]) {
       const r = await get(path);
       expect(r.status).toBe(200);
       const csp = r.headers["content-security-policy"] ?? "";
       expect(csp).toContain("default-src 'none'");
-      expect(csp).not.toMatch(/script-src|connect-src|font-src/); // nothing but inline styles and data: images is allowed
+      expect(csp).not.toMatch(/script-src|connect-src/); // no script, no fetch: inline styles, data: images and the site's own fonts only
+      expect(csp).toContain("font-src 'self'");
       expect(r.body).not.toMatch(/<script/i);
       // no external asset, link or form target, except plain <a> links to the project's own pages (GitHub, X)
       const own = OUTBOUND_LINKS.reduce((b, u) => b.split(`<a href="${u}"`).join("<a href=\"OWN\""), r.body);
       expect(own).not.toMatch(/(src|href|action)="https?:/i);
-      expect(r.body).not.toMatch(/@import|url\((?!"data:)/i);
+      expect(r.body).not.toMatch(/@import|url\((?!"data:|\/fonts\/)/i); // inline data, or the site's own fonts on the same origin
     }
   });
   it("/ lists every census payee with a receipt link, and the six vows", async () => {

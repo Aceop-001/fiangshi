@@ -43,7 +43,7 @@ export async function exportStatic(out = OUT, domain = DOMAIN): Promise<{ pages:
   mkdirSync(out, { recursive: true });
   const seen = new Set<string>();
   const broken: string[] = [];
-  const queue = ["/", "/zh", "/ja", "/ko", "/docs", "/v1/index.json"];
+  const queue = ["/", "/zh", "/ja", "/ko", "/docs", "/v1/index.json", "/fonts/Geist-Variable.woff2", "/fonts/GeistMono-Variable.woff2", "/fonts/InstrumentSerif-Regular.ttf", "/fonts/InstrumentSerif-Italic.ttf"];
   let pages = 0;
   let files = 0;
   const linkedFrom = new Map<string, string>();

@@ -56,6 +56,8 @@ import { countPreview, usageStats } from "../stats.js";
 import { appendReceipt, currentEpoch, ledgerBaseHash, ledgerDurability, ledgerPath, readLedger, restoreFromGithub, restoreFromMirror, storedHead, storedReceipts } from "../ledger/store.js";
 import { fetchStoredReceipt, githubStoreOn, receiptsRepo } from "../ledger/github.js";
 import { graphStatus } from "../adapters/graph.js";
+
+const FONTS: Record<string, string> = { "Geist-Variable.woff2": "font/woff2", "GeistMono-Variable.woff2": "font/woff2", "InstrumentSerif-Regular.ttf": "font/ttf", "InstrumentSerif-Italic.ttf": "font/ttf" };
 import { renderGraphs } from "../site-graphs.js";
 
 /** Static brand images the pages use (img-src 'self'). */
@@ -457,6 +459,13 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
       // raw, not through json(): OpenAPI allows only x- extensions at the root, so no mode/provenance keys here
       res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "max-age=300", "access-control-allow-origin": "*", "x-fiangshi-mode": providerMode() });
       return void res.end(JSON.stringify(openapi(self), null, 2));
+    }
+    if (u.pathname.startsWith("/fonts/")) {
+      // the site's three self-hosted typefaces (SIL OFL, licences in assets/fonts); a fixed list, never a path from the URL
+      const f = FONTS[u.pathname.slice(7)];
+      if (!f) return json(res, 404, { error: "not_found" });
+      res.writeHead(200, { "content-type": f, "cache-control": "public, max-age=31536000, immutable", "access-control-allow-origin": "*" });
+      return void res.end(readFileSync(join(ROOT, "assets", "fonts", u.pathname.slice(7))));
     }
     if (u.pathname === "/v1/census/status") return json(res, 200, censusStatus(c, readRuns(), nowMs()));
     if (u.pathname === "/health") {

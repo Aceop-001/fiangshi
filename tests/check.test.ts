@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll, afterEach } from "vitest";
+import { FX_TAG } from "../src/site-theme.js";
 import { join } from "node:path";
 import { check } from "../src/check.js";
 import { buildSnapshot } from "../src/snapshot.js";
@@ -67,7 +68,7 @@ describe("index", () => {
   it("lists >= 25 payees, contains no script, escapes HTML", () => {
     const html = indexHtml(snap, []);
     expect(indexRows(snap, []).length).toBeGreaterThanOrEqual(25);
-    expect(html).not.toMatch(/<script/i);
+    expect(html.replace(FX_TAG, "")).not.toMatch(/<script/i);
     expect(html).not.toMatch(/\son[a-z]+=/i);
   });
 });

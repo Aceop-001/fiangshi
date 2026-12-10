@@ -164,7 +164,7 @@ describe("HTTP API", () => {
     expect(ok.headers["content-type"]).toBe("font/woff2");
     for (const bad of ["/fonts/OFL-Geist.txt", "/fonts/..%2Fpackage.json", "/fonts/../.env", "/fonts/"]) expect((await get(bad)).status).toBe(404);
   });
-  it("HTML pages are static: a CSP that forbids every script, no <script>, no external request", async () => {
+  it("HTML pages are static: a CSP that allows only the self-hosted motion layer, no other <script>, no external request", async () => {
     for (const path of ["/", `/check?url=${encodeURIComponent("https://api.cleave.fi/x402/gas")}`]) {
       const r = await get(path);
       expect(r.status).toBe(200);
@@ -172,12 +172,9 @@ describe("HTTP API", () => {
       expect(csp).toContain("default-src 'none'");
       expect(csp).not.toMatch(/connect-src/); // no fetch: inline styles, data: images and the site's own fonts only
       expect(csp).toContain("font-src 'self'");
-      // the home page allows its own /fx.js; the check page allows no script
-      if (path === "/") expect(csp).toBe(FX_CSP);
-      else {
-        expect(csp).not.toMatch(/script-src/);
-        expect(r.body).not.toMatch(/<script/i);
-      }
+      // every page allows exactly one script: its own content-hashed motion layer, from this site
+      expect(csp).toBe(FX_CSP);
+      expect(r.body.replace(FX_TAG, "")).not.toMatch(/<script/i);
       // no external asset, link or form target, except plain <a> links to the project's own pages (GitHub, X)
       const own = OUTBOUND_LINKS.reduce((b, u) => b.split(`<a href="${u}"`).join("<a href=\"OWN\""), r.body);
       expect(own).not.toMatch(/(src|href|action)="https?:/i);
@@ -220,7 +217,7 @@ describe("HTTP API", () => {
     const xss = await get(`/check?url=${encodeURIComponent('https://not-recorded.example/"><script>alert(1)</script>')}`);
     expect(xss.status).toBe(200);
     expect(xss.body).toContain("The probe did not get usable payment terms.");
-    expect(xss.body).not.toMatch(/<script/i);
+    expect(xss.body.replace(FX_TAG, "")).not.toMatch(/<script/i);
     expect(xss.body).toContain("&lt;script&gt;");
     expect((await get(`/receipt/${"0".repeat(64)}`)).status).toBe(404);
   });
@@ -229,7 +226,7 @@ describe("HTTP API", () => {
       const r = await get(path);
       expect(r.status).toBe(200);
       expect(r.headers["content-security-policy"]).toContain("default-src 'none'");
-      expect(r.body).not.toMatch(/<script/i);
+      expect(r.body.replace(FX_TAG, "")).not.toMatch(/<script/i);
       expect(r.body).toContain(heading);
       expect(r.body).toContain(path === "/docs" ? "Docs home" : "On this page");
     }
@@ -254,7 +251,7 @@ describe("HTTP API", () => {
     expect((await get("/legal")).body).toContain('<a href="mailto:ops@fiangshi.example">ops@fiangshi.example</a>');
     process.env.FIANGSHI_CONTACT = '"><script>x()</script>';
     const odd = (await get("/legal")).body;
-    expect(odd).not.toMatch(/<script/i);
+    expect(odd.replace(FX_TAG, "")).not.toMatch(/<script/i);
     expect(odd).toContain("&lt;script&gt;x()&lt;/script&gt;");
     if (saved === undefined) delete process.env.FIANGSHI_CONTACT;
     else process.env.FIANGSHI_CONTACT = saved;
@@ -280,7 +277,7 @@ describe("HTTP API", () => {
     expect(cli).toContain('<p class="crumbs"><a href="/docs">Docs</a>');
     expect(cli).toContain('class="pv" href="/connect"');
     expect(cli).toContain('class="nx" href="/pricing"'); // reading order: CLI, then Pricing (2026-11-24), then Architecture
-    expect(cli).not.toMatch(/<script/i);
+    expect(cli.replace(FX_TAG, "")).not.toMatch(/<script/i);
   });
   it("the hero is the check panel alone: no clock, no poster, no dragon, no images", async () => {
     const home = (await get("/")).body;

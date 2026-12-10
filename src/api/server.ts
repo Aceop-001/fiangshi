@@ -29,7 +29,7 @@ import { join } from "node:path";
 import { ROOT, loadDotEnv, nowMs, num, providerMode, staleHours } from "../config.js";
 import { legacyCensus, loadCensus, loadDemoStats, type Census } from "../census.js";
 import { badgeSvg, renderCheck, renderDoc, renderDocsHome, renderIndex, renderJudges, renderNotFound, renderReceipt } from "../site.js";
-import { CSP, FX_COPY_CSP, FX_CSP, FX_PATH, setPagePath } from "../site-theme.js";
+import { FX_COPY_CSP, FX_CSP, FX_PATH, setPagePath } from "../site-theme.js";
 import { docByPath } from "../docs-index.js";
 import { lang, setLang, type Lang } from "../i18n.js";
 import { probe } from "../adapters/probe.js";
@@ -80,8 +80,8 @@ const json = (res: ServerResponse, status: number, body: unknown, headers: Recor
   res.end(JSON.stringify(out, null, 2));
 };
 
-/** HTML pages are static documents: the CSP forbids every script and every external request. The home page, /graphs and /judges allow the self-hosted /fx.js (and /judges its hash-pinned Copy script). */
-const html = (res: ServerResponse, status: number, body: string, csp: string = CSP) => {
+/** HTML pages are static documents: the CSP forbids every external request and every script but the self-hosted motion layer (and, on /judges, its hash-pinned Copy script). */
+const html = (res: ServerResponse, status: number, body: string, csp: string = FX_CSP) => {
   res.writeHead(status, {
     "content-type": "text/html; charset=utf-8",
     "cache-control": "no-store",
@@ -461,7 +461,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
       return void res.end(JSON.stringify(openapi(self), null, 2));
     }
     if (u.pathname === FX_PATH) {
-      // the motion layer for the home page, /graphs and /judges (CSP script-src 'self'); one fixed file
+      // the motion layer every page loads (CSP script-src 'self'); one fixed, content-hashed file
       res.writeHead(200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" });
       return void res.end(readFileSync(join(ROOT, "assets", "fx.js")));
     }

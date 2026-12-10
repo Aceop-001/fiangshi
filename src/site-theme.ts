@@ -3,7 +3,7 @@
  * Static by construction: no script, no framework, no external request (self-hosted OFL fonts under /fonts, inline SVG, inline CSS).
  * The Content-Security-Policy below forbids scripts outright, so "no JS" is enforced by the browser, not by convention.
  * Two exceptions, each allowed by its own sha256 hash only: /judges runs COPY_SCRIPT (its two Copy prompt buttons),
- * and the home page, /graphs and /judges load /fx.js (the motion layer). Every other page has no script-src at all.
+ * and every page loads the self-hosted motion layer /fx.<hash>.js under script-src 'self'.
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -27,8 +27,8 @@ export const COPY_SCRIPT = `document.querySelectorAll("[data-copy]").forEach(fun
 export const COPY_SCRIPT_CSP = `${CSP}; script-src 'sha256-${createHash("sha256").update(COPY_SCRIPT, "utf8").digest("base64")}'`;
 
 /**
- * The motion layer (assets/fx.js, served at /fx.js) runs on the home page, /graphs and /judges only, allowed by
- * script-src 'self'. It loads nothing else and every page reads the same without it.
+ * The motion layer (assets/fx.js, served under a content-hashed name) runs on every page, allowed by
+ * script-src 'self'. It loads nothing else and every page reads and works the same without it.
  */
 /** the file name carries the first 10 hex of the file's sha256, so a changed script is a new URL and the old one can be cached forever */
 export const FX_PATH = `/fx.${createHash("sha256").update(readFileSync(join(ROOT, "assets", "fx.js"))).digest("hex").slice(0, 10)}.js`;
@@ -632,23 +632,12 @@ footer{margin-top:120px}
 @keyframes fx-ping{from{scale:.6;opacity:1}to{scale:1.5;opacity:0}}
 .fx-liquid{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;animation:fade 1.4s var(--ease-out) 150ms forwards}
 .fxon .fx-liquid-on>.rain{display:none}
-.fxon .fx-liquid-on{isolation:isolate;overflow-x:clip}
+.fxon .hero.fx-liquid-on,.fxon .g-hero.fx-liquid-on{isolation:isolate;overflow-x:clip}
 .hero{overflow-x:clip}
-.fxon .fx-liquid-on>*:not(.fx-liquid){position:relative;z-index:1}
-/* cursor */
-.fx-cursor-on,.fx-cursor-on *{cursor:none!important}
-.fx-cursor-on input,.fx-cursor-on textarea,.fx-cursor-on select{cursor:text!important}
-.fx-dot,.fx-ring{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;opacity:0;transition:opacity 200ms ease}
-.fx-cursor-on .fx-dot,.fx-cursor-on .fx-ring{opacity:1}
-.fx-dot{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--brass2)}
-.fx-ring{width:38px;height:38px;margin:-19px 0 0 -19px}
-.fx-ring::before{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(241,238,230,.55);transition:scale 320ms var(--ease-out),background 220ms ease,border-color 220ms ease}
-.fx-ring.hot::before{scale:1.9;background:rgba(217,181,110,.12);border-color:rgba(242,208,140,.8)}
-.fx-ring.down::before{scale:.8}
-.fx-ring.hot.down::before{scale:1.5}
-.fx-ring.drag::before{scale:2.3;background:rgba(241,238,230,.06)}
-.fx-ring.drag::after{content:"Drag";position:absolute;inset:0;display:grid;place-items:center;font:500 10px/1 var(--sans);letter-spacing:.04em;color:var(--fg)}
-.fx-ring.txt,.fx-dot.txt{opacity:0!important}
+.fxon .hero.fx-liquid-on>*:not(.fx-liquid),.fxon .g-hero.fx-liquid-on>*:not(.fx-liquid){position:relative;z-index:1}
+.fx-liquid.fx-liquid-page{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;animation:fx-dim 1.6s var(--ease-out) 100ms forwards}
+@keyframes fx-dim{to{opacity:.7}}
+.fx-page-liquid body{background:transparent}
 /* magnets */
 .fxon .mag{transition:translate 420ms var(--ease-out),transform 140ms var(--ease-out),background 200ms ease,color 200ms ease,box-shadow 200ms ease,border-color 200ms ease}
 .fxon .mag.on{transition-duration:90ms,140ms,200ms,200ms,200ms,200ms}
@@ -738,7 +727,7 @@ export interface Shell {
   css?: string;
   /** /judges only: include the one hash-allowed script (the Copy buttons) */
   copyScript?: boolean;
-  /** home, /graphs, /judges: load the self-hosted motion layer /fx.js */
+  /** load the self-hosted motion layer (default: yes, on every page) */
   fx?: boolean;
 }
 
@@ -753,7 +742,7 @@ export function page(s: Shell): string {
   const social = SOCIAL_LINKS.map(([h, l]) => `<a href="${esc(h)}" class="soc" rel="noopener">${esc(T(l))}</a>`).join("");
   return `<!doctype html>
 <html lang="${LANGS.find((l) => l.code === lang())!.html}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="${(() => { const base = s.fx ? (s.copyScript ? FX_COPY_CSP : FX_CSP) : s.copyScript ? COPY_SCRIPT_CSP : CSP; return liveApi() ? base.replace("form-action 'self'", `form-action 'self' ${liveApi()}`) : base; })()}">
+<meta http-equiv="Content-Security-Policy" content="${(() => { const base = s.fx === false ? (s.copyScript ? COPY_SCRIPT_CSP : CSP) : s.copyScript ? FX_COPY_CSP : FX_CSP; return liveApi() ? base.replace("form-action 'self'", `form-action 'self' ${liveApi()}`) : base; })()}">
 <meta name="description" content="${esc(s.description)}">
 <meta name="theme-color" content="#070C18">
 <title>${esc(s.title)}</title>
@@ -763,7 +752,7 @@ export function page(s: Shell): string {
 <div class="modebar"><p class="wrap"><span class="state"><i class="pulse${mode === "live" ? "" : " off"}"></i>${esc(s.status)} · ${mode === "static" ? esc(T("static edition")) : `${esc(T("providers {mode}", { mode }))} · ${esc(T("settlement dry-run"))}`}</span>${MODE_NOTE[mode] ? `<span class="mnote">${T(MODE_NOTE[mode]!)}</span>` : ""}</p></div>
 ${s.body}
 <footer><div class="wrap foot"><p class="foot-links"><a href="/docs">${esc(T("Docs"))}</a>${FOOT_LINKS.map(([h, l]) => `<a href="${h}">${esc(T(l))}</a>`).join("")}<a href="/v1/index.json">index.json</a>${SOCIAL_LINKS.map(([h, l]) => `<a href="${esc(h)}" rel="noopener">${esc(T(l))}</a>`).join("")}<span>${T("MIT licence")}</span></p>${s.foot}</div></footer>
-${s.copyScript ? `<script>${COPY_SCRIPT}</script>` : ""}${s.fx ? FX_TAG : ""}
+${s.copyScript ? `<script>${COPY_SCRIPT}</script>` : ""}${s.fx === false ? "" : FX_TAG}
 </body></html>
 `;
 }

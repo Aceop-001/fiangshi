@@ -1,5 +1,6 @@
 /** Receipts that outlive the server: the paid answer carries its receipt, and payload verification says what it proves. */
 import { describe, it, expect, beforeAll, afterAll, afterEach } from "vitest";
+import { FX_TAG } from "../src/site-theme.js";
 import { request, type Server } from "node:http";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -183,7 +184,7 @@ describe("the check page shows the durable part", () => {
     expect(r.text).toContain("Keep this receipt");
     expect(r.text).toMatch(/<textarea class="vurl" readonly[^>]*>http:\/\/127\.0\.0\.1:\d+\/v1\/verify\?receipt=[A-Za-z0-9_-]+<\/textarea>/);
     expect(r.text).toContain("Verify without our server: paste this URL in a browser; you do not need our ledger.");
-    expect(r.text).not.toMatch(/<script/i);
+    expect(r.text.replace(FX_TAG, "")).not.toMatch(/<script/i);
     expect(r.text).not.toMatch(/\son[a-z]+=/i);
   });
 });

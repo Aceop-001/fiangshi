@@ -1,18 +1,17 @@
 /*
- * Fiangshi motion layer: the site's one self-hosted script, loaded on the home page, /graphs and /judges only
- * (CSP script-src 'self'). No library, no network request, no cookie, no storage. Every page works without it:
- * checks, receipts and every other page run no script at all.
+ * Fiangshi motion layer: the site's one self-hosted script, loaded * on every page (CSP script-src 'self'). No library, no network request, no cookie, no storage. Every page reads and works the same without it.
  *
  *   census planet   the audited payees as points on a WebGL sphere, coloured by band; drag to spin, click to pulse
- *   liquid field    a WebGL ink field behind the hero that swirls where the cursor moves
- *   cursor          a following ring that grows over anything clickable; buttons pull toward the pointer
+ *   liquid field    a WebGL ink field behind the hero (or behind the whole page) that swirls where the cursor moves
+ *   counters        stat numbers count up when they come into view
+ *   magnets         buttons and nav links pull toward the pointer (the cursor itself is the system one)
  *   smooth scroll   wheel input eased with inertia; anchor links glide
  *   kinetic type    headings rise word by word and lean with scroll speed
  *   chapters        the "how a check works" chapters come into focus as they cross the middle of the screen
  *   stamps          verdict stamps slam down and shake their card
  *
- * Reduced motion: one still frame, no cursor, no smoothing, type and stamps shown at once.
- * Touch: no cursor, no magnet, no smoothing; the planet still spins with a drag.
+ * Reduced motion: one still frame, no smoothing, type, numbers and stamps shown at once.
+ * Touch: no magnet, no smoothing; the planet still spins with a drag.
  */
 (function () {
   "use strict";
@@ -79,6 +78,7 @@
     g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
     var lp = g.getAttribLocation(p, "p"); g.enableVertexAttribArray(lp); g.vertexAttribPointer(lp, 2, g.FLOAT, false, 0, 0);
     var uR = g.getUniformLocation(p, "R"), uT = g.getUniformLocation(p, "T"), uP = g.getUniformLocation(p, "P");
+    if (host === d.body) { c.classList.add("fx-liquid-page"); root.classList.add("fx-page-liquid"); }
     host.insertBefore(c, host.firstChild);
     host.classList.add("fx-liquid-on");
     var trail = new Float32Array(24), head = 0, last = 0;
@@ -203,34 +203,7 @@
     loop(host, draw);
   }
 
-  /* ---------- cursor and magnets ---------- */
-  function cursor() {
-    var dot = d.createElement("div"), ring = d.createElement("div");
-    dot.className = "fx-dot"; ring.className = "fx-ring";
-    dot.setAttribute("aria-hidden", "true"); ring.setAttribute("aria-hidden", "true");
-    d.body.appendChild(ring); d.body.appendChild(dot);
-    root.classList.add("fx-cursor");
-    var rx = mouse.x, ry = mouse.y, seen = false;
-    w.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse" && !seen) { seen = true; root.classList.add("fx-cursor-on"); } }, { passive: true });
-    d.addEventListener("pointerover", function (e) {
-      var t = e.target, el = t.closest ? t : t.parentElement;
-      var txt = el && el.closest("input,textarea,select,pre,code");
-      var hot = el && el.closest("a,button,summary,label,[role=button]");
-      var cv = el && el.closest(".fx-planet");
-      ring.classList.toggle("txt", !!txt); dot.classList.toggle("txt", !!txt);
-      ring.classList.toggle("hot", !!hot && !txt);
-      ring.classList.toggle("drag", !!cv);
-    });
-    d.addEventListener("pointerdown", function () { ring.classList.add("down"); });
-    d.addEventListener("pointerup", function () { ring.classList.remove("down"); });
-    d.addEventListener("pointerleave", function () { root.classList.remove("fx-cursor-on"); seen = false; });
-    (function frame() {
-      rx += (mouse.x - rx) * 0.2; ry += (mouse.y - ry) * 0.2;
-      dot.style.transform = "translate3d(" + mouse.x + "px," + mouse.y + "px,0)";
-      ring.style.transform = "translate3d(" + rx.toFixed(1) + "px," + ry.toFixed(1) + "px,0)";
-      w.requestAnimationFrame(frame);
-    })();
-  }
+  /* ---------- magnetic buttons ---------- */
   function magnets() {
     d.querySelectorAll(".btn,.btn-ghost,.probe button,.nav a,.bar-r .soc,.lang-d summary,.cue").forEach(function (el) {
       el.classList.add("mag");
@@ -304,7 +277,7 @@
     el.classList.add("kt");
   }
   function kinetic() {
-    var els = d.querySelectorAll(".hero-copy h1,.g-hero h1,main h2,.sec h2,.ch-t h2");
+    var els = d.querySelectorAll(".hero-copy h1,.g-hero h1,main h1,.sec.judges h1,main h2,.sec h2,.ch-t h2");
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
     }, { rootMargin: "0px 0px -8% 0px" });
@@ -324,6 +297,34 @@
     d.querySelectorAll("main .stamp,.hero .stamp,#story .stamp").forEach(function (s) {
       s.classList.add("pre"); io.observe(s);
       s.addEventListener("click", function () { slam(s); });
+    });
+  }
+
+  /* ---------- counters ---------- */
+  function counters() {
+    var NUM = /^(\$?)(\d[\d,]*(?:\.\d+)?)(%?)$/;
+    var run = function (el, pre, end, dec, suf) {
+      var t0 = performance.now(), dur = 1400;
+      var fmt = function (v) { return pre + v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf; };
+      var f = function (t) {
+        var k = Math.min(1, (t - t0) / dur), e = k === 1 ? 1 : 1 - Math.pow(2, -10 * k);
+        el.textContent = fmt(end * e);
+        if (k < 1) w.requestAnimationFrame(f);
+      };
+      w.requestAnimationFrame(f);
+    };
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); var m = e.target._fx; run(e.target, m[0], m[1], m[2], m[3]); } });
+    }, { rootMargin: "0px 0px -10% 0px" });
+    d.querySelectorAll(".alpha b,.j-money b,.bandbar b,main b,.sec b").forEach(function (el) {
+      if (el.children.length || el._fx) return;
+      var txt = el.textContent.trim(), m = NUM.exec(txt);
+      if (!m) return;
+      var end = parseFloat(m[2].replace(/,/g, "")), dec = (m[2].split(".")[1] || "").length;
+      if (!isFinite(end) || end === 0 || (end > 1900 && end < 2100 && !dec && m[2].indexOf(",") < 0)) return; /* leave zeros and years alone */
+      el._fx = [m[1], end, dec, m[3]];
+      el.style.fontVariantNumeric = "tabular-nums";
+      if (!still) { el.textContent = m[1] + (0).toFixed(dec) + m[3]; io.observe(el); }
     });
   }
 
@@ -354,14 +355,14 @@
   }
 
   var start = function () {
-    var hero = d.querySelector(".hero,.g-hero");
-    if (hero) liquid(hero);
+    liquid(d.querySelector(".hero,.g-hero") || d.body);
     var globe = d.querySelector(".globe");
     if (globe) planet(globe);
     kinetic();
+    counters();
     stamps();
     scrolly();
-    if (fine && !still) { cursor(); magnets(); smooth(); }
+    if (fine && !still) { magnets(); smooth(); }
   };
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", start); else start();
 })();

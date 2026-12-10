@@ -489,7 +489,7 @@ ${(() => {
 })()}
 <a class="cue" href="#story">${T("Scroll: how a check works")} ↓</a>
 </div>
-<div class="dial" aria-hidden="true">${logoSvg({ bezel: true })}</div>
+<div class="globe" aria-hidden="true"><div class="globe-still">${logoSvg({ bezel: true })}</div></div>
 </div></section>
 ${alphaStrip(c)}
 ${story(c)}
@@ -562,7 +562,7 @@ ${followSection()}`;
     body,
     foot: footer(c, stats),
     css: HERO_CSS + FIGURE_CSS + STORY_CSS,
-    heroScript: true,
+    fx: true,
   });
 }
 
@@ -661,6 +661,7 @@ export function renderJudges(c: Census, stats: DemoStats | null): string {
     foot: footer(c, stats),
     css: JUDGES_CSS,
     copyScript: true,
+    fx: true,
   });
 }
 

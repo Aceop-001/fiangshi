@@ -1,4 +1,4 @@
-import { HERO_SCRIPT } from "../src/site-theme.js";
+import { FX_TAG } from "../src/site-theme.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -87,7 +87,7 @@ describe("pages in four languages", () => {
     expect(r.body).toContain('href="/v1/index.json"');
     expect(r.body).toMatch(/<a href="\/" hreflang="en"/);
     expect(r.body).toContain('<a class="brand" href="/zh">FIANGSHI</a>'); // the wordmark stays English
-    expect(r.body.replace(`<script>${HERO_SCRIPT}</script>`, "")).not.toMatch(/<script/i);
+    expect(r.body.replace(FX_TAG, "")).not.toMatch(/<script/i);
   });
   it("/ja and /ko render the home page in Japanese and Korean", async () => {
     expect((await get("/ja")).body).toContain("402 の向こうにいるのは誰？");

@@ -7,7 +7,7 @@ import { demoXPayment, paymentRequired, verifyXPayment } from "../src/adapters/x
 import { startServer } from "../src/api/server.js";
 import { modelCalls } from "../src/adapters/serv.js";
 import { tmp } from "./helpers.js";
-import { HERO_SCRIPT, HERO_SCRIPT_CSP, OUTBOUND_LINKS } from "../src/site-theme.js";
+import { FX_CSP, FX_PATH, FX_TAG, OUTBOUND_LINKS } from "../src/site-theme.js";
 
 const PAYTO = "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed"; // EIP-55 example vector (dry-run demo only)
 const FROM = "0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359";
@@ -67,10 +67,10 @@ describe("HTTP API", () => {
     expect(j.bands.ALLOW + j.bands.REVIEW + j.bands.BLOCK).toBe(1923);
     expect(j.payees[0]).toHaveProperty("receipt_id");
   });
-  it("/graphs: static page, no script, both graph ids, the census routes and the red-team counts", async () => {
+  it("/graphs: static page plus /fx.js, both graph ids, the census routes and the red-team counts", async () => {
     const r = await get("/graphs");
     expect(r.status).toBe(200);
-    expect(r.body).not.toMatch(/<script/i);
+    expect(r.body.replace(FX_TAG, "")).not.toMatch(/<script/i);
     expect(r.body).toContain("gr_9f3dd3b4b18ce121");
     expect(r.body).toContain("gr_945670fc0898c30b");
     expect(r.body).toContain("1,853 sellers"); // settled route count, from artifacts/graph-redteam.json
@@ -90,15 +90,20 @@ describe("HTTP API", () => {
       for (const [k, v] of [["FIANGSHI_GRAPH_CHECK_ID", saved.id], ["SERV_REASONING_API_KEY", saved.key]] as const) v === undefined ? delete process.env[k] : (process.env[k] = v);
     }
   });
-  it("/ is static HTML with one hash-pinned script (the WebGL dial), headline and both cards", async () => {
+  it("/ is static HTML plus the self-hosted motion layer, headline and both cards", async () => {
     const r = await get("/");
     expect(r.status).toBe(200);
-    // exactly one inline script, the hero, allowed by its sha256 and nothing else; no src, no external script
+    // exactly one script: /fx.js from this site, allowed by script-src 'self' and nothing else; no inline script
     expect(r.body.match(/<script/gi)?.length).toBe(1);
-    expect(r.body).toContain(`<script>${HERO_SCRIPT}</script>`);
-    expect(r.body).not.toMatch(/<script[^>]+src=/i);
-    expect(r.headers["content-security-policy"]).toBe(HERO_SCRIPT_CSP);
-    expect(HERO_SCRIPT_CSP).toMatch(/script-src 'sha256-[A-Za-z0-9+/=]+'$/);
+    expect(r.body).toContain(FX_TAG);
+    expect(r.headers["content-security-policy"]).toBe(FX_CSP);
+    expect(FX_CSP).toMatch(/script-src 'self'$/);
+    expect(FX_PATH).toMatch(/^\/fx\.[0-9a-f]{10}\.js$/);
+    expect((await get("/fx.js")).status).toBe(404); // only the hashed name
+    const fx = await get(FX_PATH);
+    expect(fx.status).toBe(200);
+    expect(fx.headers["content-type"]).toMatch(/^text\/javascript/);
+    expect(fx.body).not.toMatch(/fetch\(|XMLHttpRequest|WebSocket|localStorage|document\.cookie|https?:\/\//); // no network, no storage
     expect(r.body).toContain("1,923 of 1,923 Base payees, 90-day window");
     expect(r.body).toContain("cleave.fi");
     expect(r.body).toContain("Featured · ALLOW");
@@ -167,8 +172,8 @@ describe("HTTP API", () => {
       expect(csp).toContain("default-src 'none'");
       expect(csp).not.toMatch(/connect-src/); // no fetch: inline styles, data: images and the site's own fonts only
       expect(csp).toContain("font-src 'self'");
-      // the home page allows its one hash-pinned script; every other page allows none
-      if (path === "/") expect(csp).toBe(HERO_SCRIPT_CSP);
+      // the home page allows its own /fx.js; the check page allows no script
+      if (path === "/") expect(csp).toBe(FX_CSP);
       else {
         expect(csp).not.toMatch(/script-src/);
         expect(r.body).not.toMatch(/<script/i);
@@ -279,7 +284,7 @@ describe("HTTP API", () => {
   });
   it("the hero is the check panel alone: no clock, no poster, no dragon, no images", async () => {
     const home = (await get("/")).body;
-    expect(home.replace(`<script>${HERO_SCRIPT}</script>`, "")).not.toMatch(/<script/i); // nothing but the hash-pinned WebGL dial script
+    expect(home.replace(FX_TAG, "")).not.toMatch(/<script/i); // nothing but the self-hosted motion layer
     expect(home).not.toContain('class="clock"');
     expect(home).toContain('<form class="probe"');
     expect(home).not.toMatch(/(src|href)="\/assets\//); // no image or asset link (an endpoint URL may contain /assets/)

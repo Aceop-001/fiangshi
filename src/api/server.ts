@@ -29,7 +29,7 @@ import { join } from "node:path";
 import { ROOT, loadDotEnv, nowMs, num, providerMode, staleHours } from "../config.js";
 import { legacyCensus, loadCensus, loadDemoStats, type Census } from "../census.js";
 import { badgeSvg, renderCheck, renderDoc, renderDocsHome, renderIndex, renderJudges, renderNotFound, renderReceipt } from "../site.js";
-import { COPY_SCRIPT_CSP, CSP, HERO_SCRIPT_CSP, setPagePath } from "../site-theme.js";
+import { CSP, FX_COPY_CSP, FX_CSP, FX_PATH, setPagePath } from "../site-theme.js";
 import { docByPath } from "../docs-index.js";
 import { lang, setLang, type Lang } from "../i18n.js";
 import { probe } from "../adapters/probe.js";
@@ -80,12 +80,12 @@ const json = (res: ServerResponse, status: number, body: unknown, headers: Recor
   res.end(JSON.stringify(out, null, 2));
 };
 
-/** HTML pages are static documents: the CSP forbids every script and every external request, except one hash-pinned script on /judges ("copy") and on the home page ("hero"). */
-const html = (res: ServerResponse, status: number, body: string, copyScript: boolean | "hero" = false) => {
+/** HTML pages are static documents: the CSP forbids every script and every external request. The home page, /graphs and /judges allow the self-hosted /fx.js (and /judges its hash-pinned Copy script). */
+const html = (res: ServerResponse, status: number, body: string, csp: string = CSP) => {
   res.writeHead(status, {
     "content-type": "text/html; charset=utf-8",
     "cache-control": "no-store",
-    "content-security-policy": copyScript === "hero" ? HERO_SCRIPT_CSP : copyScript ? COPY_SCRIPT_CSP : CSP,
+    "content-security-policy": csp,
     "x-content-type-options": "nosniff",
     "referrer-policy": "no-referrer",
     "x-fiangshi-mode": providerMode(),
@@ -400,7 +400,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
   const self = `${https ? "https" : "http"}://${req.headers.host ?? "127.0.0.1"}`;
   try {
     if (req.method !== "GET") return json(res, 405, { error: "GET only" });
-    if (u.pathname === "/") return html(res, 200, renderIndex(c, loadDemoStats(), { tour: !tourDone(req) || u.searchParams.get("tour") === "1" }), "hero");
+    if (u.pathname === "/") return html(res, 200, renderIndex(c, loadDemoStats(), { tour: !tourDone(req) || u.searchParams.get("tour") === "1" }), FX_CSP);
     if (u.pathname === "/tour/done") {
       // Closing the tour sets the one functional cookie, then returns to the page asked for, in the same language.
       let next = safeNext(u.searchParams.get("next"));
@@ -414,8 +414,8 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
       return void res.end(readFileSync(join(ROOT, "assets", ASSETS[u.pathname]!.file)));
     }
     if (u.pathname === "/docs" || u.pathname === "/docs/") return html(res, 200, renderDocsHome(c, loadDemoStats()));
-    if (u.pathname === "/judges" || u.pathname === "/judges/") return html(res, 200, renderJudges(c, loadDemoStats()), true);
-    if (u.pathname === "/graphs" || u.pathname === "/graphs/") return html(res, 200, renderGraphs(c, loadDemoStats()));
+    if (u.pathname === "/judges" || u.pathname === "/judges/") return html(res, 200, renderJudges(c, loadDemoStats()), FX_COPY_CSP);
+    if (u.pathname === "/graphs" || u.pathname === "/graphs/") return html(res, 200, renderGraphs(c, loadDemoStats()), FX_CSP);
     const doc = docByPath(u.pathname);
     if (doc) return html(res, 200, renderDoc(doc.kind, c, loadDemoStats()));
     if (u.pathname === "/check") {
@@ -459,6 +459,11 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
       // raw, not through json(): OpenAPI allows only x- extensions at the root, so no mode/provenance keys here
       res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "max-age=300", "access-control-allow-origin": "*", "x-fiangshi-mode": providerMode() });
       return void res.end(JSON.stringify(openapi(self), null, 2));
+    }
+    if (u.pathname === FX_PATH) {
+      // the motion layer for the home page, /graphs and /judges (CSP script-src 'self'); one fixed file
+      res.writeHead(200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" });
+      return void res.end(readFileSync(join(ROOT, "assets", "fx.js")));
     }
     if (u.pathname.startsWith("/fonts/")) {
       // the site's three self-hosted typefaces (SIL OFL, licences in assets/fonts); a fixed list, never a path from the URL

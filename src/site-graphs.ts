@@ -245,7 +245,7 @@ ${runsSec}
 <ul class="j-look">${GRAPH_LINKS.map(([h, l, s]) => `<li><a href="${esc(h)}" rel="noopener">${esc(l)}</a><span>${esc(s)}</span></li>`).join("")}</ul>
 </div></section>`;
 
-  return page({ title: "Fiangshi · Graph Sharding", description: "How Fiangshi uses SERV Graph Sharding: the Check graph on every paid check, the Funder graph's proposals, a live benchmark and attacks on every seller.", status: censusStatus(c), body, foot: footer(c, stats), css: JUDGES_CSS + GRAPHS_CSS + rp.css });
+  return page({ title: "Fiangshi · Graph Sharding", description: "How Fiangshi uses SERV Graph Sharding: the Check graph on every paid check, the Funder graph's proposals, a live benchmark and attacks on every seller.", status: censusStatus(c), body, foot: footer(c, stats), css: JUDGES_CSS + GRAPHS_CSS + rp.css, fx: true });
 }
 
 const GRAPHS_CSS = `

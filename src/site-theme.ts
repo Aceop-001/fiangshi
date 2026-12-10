@@ -3,10 +3,12 @@
  * Static by construction: no script, no framework, no external request (self-hosted OFL fonts under /fonts, inline SVG, inline CSS).
  * The Content-Security-Policy below forbids scripts outright, so "no JS" is enforced by the browser, not by convention.
  * Two exceptions, each allowed by its own sha256 hash only: /judges runs COPY_SCRIPT (its two Copy prompt buttons),
- * and the home page runs HERO_SCRIPT (the WebGL dial). Every other page has no script-src at all.
+ * and the home page, /graphs and /judges load /fx.js (the motion layer). Every other page has no script-src at all.
  */
 import { createHash } from "node:crypto";
-import { liveApi, providerMode, staticSite } from "./config.js";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { liveApi, providerMode, ROOT, staticSite } from "./config.js";
 import { DOC_PAGES } from "./docs-index.js";
 import { LANGS, lang, t as T } from "./i18n.js";
 
@@ -25,51 +27,14 @@ export const COPY_SCRIPT = `document.querySelectorAll("[data-copy]").forEach(fun
 export const COPY_SCRIPT_CSP = `${CSP}; script-src 'sha256-${createHash("sha256").update(COPY_SCRIPT, "utf8").digest("base64")}'`;
 
 /**
- * The site's second script, on the home page only, allowed by its sha256 hash like COPY_SCRIPT. It draws the dial's
- * bezel as two raymarched gold rings in WebGL (no library), tilts the rings and the SVG face toward the cursor, and
- * pulls the Check button a few pixels toward the pointer. Without WebGL, or with the script blocked, the page is the
- * same static page: the SVG dial and its CSS sweep stay. Reduced motion draws one still frame and nothing follows the
- * cursor. The canvas stops drawing while it is off screen or the tab is hidden.
+ * The motion layer (assets/fx.js, served at /fx.js) runs on the home page, /graphs and /judges only, allowed by
+ * script-src 'self'. It loads nothing else and every page reads the same without it.
  */
-const HERO_FRAG = [
-  "precision highp float;uniform vec2 R;uniform float T;uniform vec2 M;",
-  "mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}",
-  "float tor(vec3 p,vec2 q){return length(vec2(length(p.xz)-q.x,p.y))-q.y;}",
-  "float map(vec3 p){p.yz=rot(1.5708+M.y)*p.yz;p.xy=rot(M.x)*p.xy;float a=tor(p,vec2(1.0,.07));float b=tor(p,vec2(1.16,.018));float c=tor(p,vec2(.9,.008));return min(a,min(b,c));}",
-  "vec3 nor(vec3 p){vec2 e=vec2(.0015,0.);return normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));}",
-  "vec3 env(vec3 d){d.xz=rot(T*.25)*d.xz;vec3 c=mix(vec3(.03,.025,.02),vec3(.32,.26,.17),smoothstep(-.4,1.,d.y));",
-  "c+=vec3(1.,.86,.62)*pow(max(0.,dot(d,normalize(vec3(.5,.7,-.5)))),28.)*9.;",
-  "c+=vec3(.5,.62,1.)*pow(max(0.,dot(d,normalize(vec3(-.8,.1,-.4)))),14.)*1.2;",
-  "c+=vec3(1.,.9,.75)*smoothstep(.985,1.,max(0.,dot(d,normalize(vec3(.1,-.6,-.8)))))*3.;return c;}",
-  "void main(){vec2 uv=(gl_FragCoord.xy-.5*R)/R.y;vec3 ro=vec3(0.,0.,-3.2),rd=normalize(vec3(uv,1.12));",
-  "float t=0.,d=1.,g=1e9;for(int i=0;i<90;i++){vec3 p=ro+rd*t;d=map(p);g=min(g,d);if(d<.0008||t>6.)break;t+=d;}",
-  "vec3 col=vec3(0.);float a=0.;",
-  "if(d<.0008){vec3 p=ro+rd*t,n=nor(p),r=reflect(rd,n);float f=pow(1.-max(dot(n,-rd),0.),5.);",
-  "vec3 F0=vec3(1.,.71,.29);col=env(r)*mix(F0,vec3(1.,.9,.7),f*.6)+F0*.06*max(n.y+.3,0.);col=1.-exp(-col*1.4);a=1.;}",
-  "else{float h=exp(-g*22.)*.35;col=vec3(1.,.8,.5)*h;a=h;}",
-  "gl_FragColor=vec4(pow(col,vec3(.4545))*a,a);}",
-].join("");
-export const HERO_SCRIPT = `(function(){var D=document.querySelector(".dial");if(!D)return;var still=matchMedia("(prefers-reduced-motion: reduce)").matches,fine=matchMedia("(hover: hover) and (pointer: fine)").matches;
-var cv=document.createElement("canvas");cv.setAttribute("aria-hidden","true");var gl=cv.getContext("webgl",{alpha:true,premultipliedAlpha:true,antialias:true});
-var tx=0,ty=0,cx=0,cy=0,on=true,t0=performance.now();
-if(gl){var sh=function(k,src){var o=gl.createShader(k);gl.shaderSource(o,src);gl.compileShader(o);return gl.getShaderParameter(o,gl.COMPILE_STATUS)?o:null};
-var vs=sh(gl.VERTEX_SHADER,"attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"),fs=sh(gl.FRAGMENT_SHADER,${JSON.stringify(HERO_FRAG)});
-if(vs&&fs){var pr=gl.createProgram();gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);
-if(gl.getProgramParameter(pr,gl.LINK_STATUS)){gl.useProgram(pr);var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-var lp=gl.getAttribLocation(pr,"p");gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
-var uR=gl.getUniformLocation(pr,"R"),uT=gl.getUniformLocation(pr,"T"),uM=gl.getUniformLocation(pr,"M");
-D.appendChild(cv);D.classList.add("webgl");
-var size=function(){var r=cv.getBoundingClientRect(),k=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*k);cv.height=Math.round(r.height*k);gl.viewport(0,0,cv.width,cv.height)};size();addEventListener("resize",size);
-var draw=function(now){var s=(now-t0)/1000;cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;var ix=still?0:Math.sin(s*.31)*.06,iy=still?0:Math.cos(s*.23)*.05;
-gl.uniform2f(uR,cv.width,cv.height);gl.uniform1f(uT,still?1.2:s);gl.uniform2f(uM,cx+ix,cy+iy);gl.drawArrays(gl.TRIANGLES,0,3);
-D.style.setProperty("--ry",((cx+ix)*-57.3).toFixed(2)+"deg");D.style.setProperty("--rx",((cy+iy)*57.3).toFixed(2)+"deg");
-if(on&&!still)requestAnimationFrame(draw)};
-if("IntersectionObserver" in window)new IntersectionObserver(function(e){var v=e[0].isIntersecting;if(v&&!on){on=true;requestAnimationFrame(draw)}on=v}).observe(D);
-document.addEventListener("visibilitychange",function(){if(document.hidden)on=false;else if(!on){on=true;requestAnimationFrame(draw)}});
-requestAnimationFrame(draw)}}}
-if(!still&&fine){addEventListener("pointermove",function(e){var r=D.getBoundingClientRect(),x=(e.clientX-(r.left+r.width/2))/innerWidth,y=(e.clientY-(r.top+r.height/2))/innerHeight;tx=Math.max(-.35,Math.min(.35,x*.7));ty=Math.max(-.3,Math.min(.3,y*.6));if(!gl){D.style.setProperty("--ry",(tx*-57.3).toFixed(2)+"deg");D.style.setProperty("--rx",(ty*57.3).toFixed(2)+"deg")}},{passive:true});
-var B=document.querySelector(".hero .probe button");if(B){B.addEventListener("pointermove",function(e){var r=B.getBoundingClientRect();B.style.translate=((e.clientX-r.left-r.width/2)*.18).toFixed(1)+"px "+((e.clientY-r.top-r.height/2)*.28).toFixed(1)+"px"});B.addEventListener("pointerleave",function(){B.style.translate=""})}}})();`;
-export const HERO_SCRIPT_CSP = `${CSP}; script-src 'sha256-${createHash("sha256").update(HERO_SCRIPT, "utf8").digest("base64")}'`;
+/** the file name carries the first 10 hex of the file's sha256, so a changed script is a new URL and the old one can be cached forever */
+export const FX_PATH = `/fx.${createHash("sha256").update(readFileSync(join(ROOT, "assets", "fx.js"))).digest("hex").slice(0, 10)}.js`;
+export const FX_TAG = `<script src="${FX_PATH}" defer></script>`;
+export const FX_CSP = `${CSP}; script-src 'self'`;
+export const FX_COPY_CSP = `${CSP}; script-src 'self' 'sha256-${createHash("sha256").update(COPY_SCRIPT, "utf8").digest("base64")}'`;
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 export const short = (a: string, head = 10, tail = 4) => (a.length > head + tail + 1 ? `${a.slice(0, head)}…${a.slice(-tail)}` : a);
@@ -563,13 +528,6 @@ h1{background:linear-gradient(100deg,var(--fg) 42%,#FFF3D1 50%,var(--fg) 58%) 0 
 @keyframes prog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
 @media(forced-colors:active){h1{background:none;color:CanvasText}}
-/* WebGL dial: the canvas draws the gold rings; the SVG face tilts with them */
-.dial{perspective:900px}
-.dial svg{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d}
-.dial canvas{position:absolute;inset:-26%;width:152%;height:152%;pointer-events:none;z-index:1}
-.dial.webgl::after{display:none}
-.dial.webgl svg{box-shadow:0 50px 120px -30px rgba(0,0,0,.95),0 0 120px -30px rgba(217,181,110,.35)}
-.hero .probe button{transition:transform 140ms var(--ease-out),translate 260ms var(--ease-out),box-shadow 200ms ease,background 200ms ease}
 /* ==== Night console (2026-12-10): Instrument Serif display, Geist text, Geist Mono data ==== */
 html{font-synthesis-weight:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
 body{font:15.5px/1.6 var(--sans);letter-spacing:-.005em;background:radial-gradient(1100px 620px at 72% -8%,rgba(217,181,110,.10),transparent 62%),radial-gradient(900px 700px at -12% 18%,rgba(70,100,170,.10),transparent 60%),var(--bg);background-attachment:fixed}
@@ -661,6 +619,57 @@ footer{margin-top:120px}
 @media(max-width:1000px){.bar .nav{display:none}.bar-in{justify-content:space-between}.brand{margin-right:auto}}
 @media(max-width:860px){.hero-in{padding-top:40px;padding-bottom:56px;gap:24px}.hero h1{font-size:clamp(48px,13vw,72px)}.sec{padding-top:72px}.soc{display:none}}
 @media(max-width:860px){.hero-in{grid-template-columns:minmax(0,1fr)}.dial{max-width:150px;order:-1;justify-self:start}}
+/* ==== Motion layer (fx.js). Every rule is under .fxon (the html class the script sets; .fx is taken by the architecture figures): without it the page is static. ==== */
+.globe{position:relative;aspect-ratio:1;width:100%;max-width:560px;justify-self:center}
+.globe-still{width:72%;margin:14%}
+.globe-still svg{display:block;width:100%;height:auto;border-radius:50%}
+.fxon .globe.fx-planet-on .globe-still{display:none}
+.fx-planet{position:absolute;inset:-12%;width:124%;height:124%;touch-action:pan-y;cursor:grab}
+.fx-planet:active{cursor:grabbing}
+.fxon .globe::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(142,163,200,.16),rgba(217,181,110,.06) 45%,transparent 70%);filter:blur(30px);pointer-events:none}
+.fxon .globe{translate:0 calc(var(--hp,0) * 16vh);scale:calc(1 + var(--hp,0) * .3);opacity:calc(1 - var(--hp,0) * .55)}
+.fxon .globe.ping::after{content:"";position:absolute;inset:20%;border-radius:50%;border:1px solid rgba(242,208,140,.6);pointer-events:none;animation:fx-ping 900ms var(--ease-out) both}
+@keyframes fx-ping{from{scale:.6;opacity:1}to{scale:1.5;opacity:0}}
+.fx-liquid{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;animation:fade 1.4s var(--ease-out) 150ms forwards}
+.fxon .fx-liquid-on>.rain{display:none}
+.fxon .fx-liquid-on{isolation:isolate;overflow-x:clip}
+.hero{overflow-x:clip}
+.fxon .fx-liquid-on>*:not(.fx-liquid){position:relative;z-index:1}
+/* cursor */
+.fx-cursor-on,.fx-cursor-on *{cursor:none!important}
+.fx-cursor-on input,.fx-cursor-on textarea,.fx-cursor-on select{cursor:text!important}
+.fx-dot,.fx-ring{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;opacity:0;transition:opacity 200ms ease}
+.fx-cursor-on .fx-dot,.fx-cursor-on .fx-ring{opacity:1}
+.fx-dot{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--brass2)}
+.fx-ring{width:38px;height:38px;margin:-19px 0 0 -19px}
+.fx-ring::before{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(241,238,230,.55);transition:scale 320ms var(--ease-out),background 220ms ease,border-color 220ms ease}
+.fx-ring.hot::before{scale:1.9;background:rgba(217,181,110,.12);border-color:rgba(242,208,140,.8)}
+.fx-ring.down::before{scale:.8}
+.fx-ring.hot.down::before{scale:1.5}
+.fx-ring.drag::before{scale:2.3;background:rgba(241,238,230,.06)}
+.fx-ring.drag::after{content:"Drag";position:absolute;inset:0;display:grid;place-items:center;font:500 10px/1 var(--sans);letter-spacing:.04em;color:var(--fg)}
+.fx-ring.txt,.fx-dot.txt{opacity:0!important}
+/* magnets */
+.fxon .mag{transition:translate 420ms var(--ease-out),transform 140ms var(--ease-out),background 200ms ease,color 200ms ease,box-shadow 200ms ease,border-color 200ms ease}
+.fxon .mag.on{transition-duration:90ms,140ms,200ms,200ms,200ms,200ms}
+/* kinetic type */
+.fxon .kt{animation:none!important;opacity:1!important;translate:none!important}
+.fxon .hero-copy>h1.kt{background:none;-webkit-text-fill-color:currentColor;color:var(--fg)}
+.fxon .kt .kw{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .04em .1em;margin:0 -.04em -.1em}
+.fxon .kt .ki{display:inline-block;transform:translateY(108%) rotate(5deg);transform-origin:0 100%;transition:transform 1000ms var(--ease-out);transition-delay:calc(var(--k) * 55ms)}
+.fxon .kt.in .ki{transform:none}
+.fxon main h2.kt,.fxon .sec h2.kt{transform:skewY(var(--lean,0deg));transition:transform 120ms linear}
+/* chapters come into focus */
+.fxon #story .ch-in{opacity:calc(.3 + var(--p,1) * .7);translate:0 calc((1 - var(--p,1)) * 50px);scale:calc(.95 + var(--p,1) * .05);transition:opacity 120ms linear}
+.fxon #story .ch-no{translate:0 calc((1 - var(--p,1)) * -80px)}
+/* stamps slam */
+.fxon .stamp.pre{opacity:0}
+.fxon .stamp.slam{opacity:1;animation:fx-slam 560ms cubic-bezier(.2,1.5,.4,1) both;cursor:pointer}
+.fxon .shake{animation:fx-shake 420ms 240ms both}
+@keyframes fx-slam{0%{scale:2.8;rotate:-16deg;opacity:0;filter:blur(6px)}55%{scale:.9;rotate:2deg;opacity:1;filter:none}100%{scale:1;rotate:0deg;opacity:1}}
+@keyframes fx-shake{0%,100%{translate:0 0}20%{translate:-5px 2px}40%{translate:4px -3px}60%{translate:-3px 1px}80%{translate:2px 0}}
+@media(max-width:860px){.globe{max-width:320px;order:-1;justify-self:center;margin:-10px 0 -20px}}
+@media(prefers-reduced-motion:reduce){.fxon .kt .ki{transition:none;transform:none}.fxon .stamp.slam,.fxon .shake{animation:none}.fxon .globe{translate:none;scale:none;opacity:1}.fxon #story .ch-in,.fxon #story .ch-no{opacity:1;translate:none;scale:none}}
 
 @media(max-width:860px){
 .doc-wrap{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:30px}
@@ -729,8 +738,8 @@ export interface Shell {
   css?: string;
   /** /judges only: include the one hash-allowed script (the Copy buttons) */
   copyScript?: boolean;
-  /** home page only: the hash-allowed WebGL dial script */
-  heroScript?: boolean;
+  /** home, /graphs, /judges: load the self-hosted motion layer /fx.js */
+  fx?: boolean;
 }
 
 export function page(s: Shell): string {
@@ -744,7 +753,7 @@ export function page(s: Shell): string {
   const social = SOCIAL_LINKS.map(([h, l]) => `<a href="${esc(h)}" class="soc" rel="noopener">${esc(T(l))}</a>`).join("");
   return `<!doctype html>
 <html lang="${LANGS.find((l) => l.code === lang())!.html}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="${(() => { const base = s.copyScript ? COPY_SCRIPT_CSP : s.heroScript ? HERO_SCRIPT_CSP : CSP; return liveApi() ? base.replace("form-action 'self'", `form-action 'self' ${liveApi()}`) : base; })()}">
+<meta http-equiv="Content-Security-Policy" content="${(() => { const base = s.fx ? (s.copyScript ? FX_COPY_CSP : FX_CSP) : s.copyScript ? COPY_SCRIPT_CSP : CSP; return liveApi() ? base.replace("form-action 'self'", `form-action 'self' ${liveApi()}`) : base; })()}">
 <meta name="description" content="${esc(s.description)}">
 <meta name="theme-color" content="#070C18">
 <title>${esc(s.title)}</title>
@@ -754,7 +763,7 @@ export function page(s: Shell): string {
 <div class="modebar"><p class="wrap"><span class="state"><i class="pulse${mode === "live" ? "" : " off"}"></i>${esc(s.status)} · ${mode === "static" ? esc(T("static edition")) : `${esc(T("providers {mode}", { mode }))} · ${esc(T("settlement dry-run"))}`}</span>${MODE_NOTE[mode] ? `<span class="mnote">${T(MODE_NOTE[mode]!)}</span>` : ""}</p></div>
 ${s.body}
 <footer><div class="wrap foot"><p class="foot-links"><a href="/docs">${esc(T("Docs"))}</a>${FOOT_LINKS.map(([h, l]) => `<a href="${h}">${esc(T(l))}</a>`).join("")}<a href="/v1/index.json">index.json</a>${SOCIAL_LINKS.map(([h, l]) => `<a href="${esc(h)}" rel="noopener">${esc(T(l))}</a>`).join("")}<span>${T("MIT licence")}</span></p>${s.foot}</div></footer>
-${s.copyScript ? `<script>${COPY_SCRIPT}</script>` : ""}${s.heroScript ? `<script>${HERO_SCRIPT}</script>` : ""}
+${s.copyScript ? `<script>${COPY_SCRIPT}</script>` : ""}${s.fx ? FX_TAG : ""}
 </body></html>
 `;
 }

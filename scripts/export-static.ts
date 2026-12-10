@@ -68,7 +68,7 @@ export async function exportStatic(out = OUT, domain = DOMAIN): Promise<{ pages:
         writeFileSync(file, r.body);
         isHtml ? pages++ : files++;
         if (!isHtml) return;
-        for (const m of r.body.toString("utf8").matchAll(/\s(?:href|action)="(\/[^"#]*)(?:#[^"]*)?"/g)) {
+        for (const m of r.body.toString("utf8").matchAll(/\s(?:href|action|src)="(\/[^"#]*)(?:#[^"]*)?"/g)) {
           const link = m[1]!.replace(/&amp;/g, "&") || "/";
           if (!seen.has(link) && !queue.includes(link)) {
             linkedFrom.set(link, path);

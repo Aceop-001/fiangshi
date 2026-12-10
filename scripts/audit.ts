@@ -9,7 +9,8 @@
  *        Staged + checkpointed (fixtures/audit/checkpoint-<sample>.json); re-running resumes.
  *        No SURF_API_KEY: sync calls; first batch is timed and later batches run only if every call took <= gate-ms.
  *                         Each call checks today's remaining free-tier credits first and checkpoints + stops if short.
- *        SURF_API_KEY set : async jobs (onchain-sql-job-create) per batch, same single-branch SQL.
+ *        Keyed (SURF_API_KEY, or a key saved with `surf auth`): async jobs (onchain-sql-job-create) per batch, same
+ *        single-branch SQL. Since 2026-12-10 this is the only path that works: Surf removed the sync onchain-sql command.
  *   npx tsx scripts/audit.ts report [--sample f]           0 credits -> artifacts/audit.md
  *
  * Sample = Base (eip155:8453) payees, deduped, ordered by sha256(payee): reproducible, not biased by catalog order.
@@ -246,7 +247,9 @@ export function checkGate(rows: Record<string, unknown>[], payees = GATE_PAYEES)
 }
 
 async function runGate(): Promise<boolean> {
-  const keyed = Boolean(process.env.SURF_API_KEY);
+  // keyed = an API key in SURF_API_KEY or saved by `surf auth` (keychain). Surf removed the synchronous onchain-sql
+  // command (found 2026-12-10: "unknown command"), so a keyed account must use async jobs, here as in run().
+  const keyed = surfKeyed();
   const at = new Date().toISOString();
   let rows: Record<string, unknown>[] = [];
   let calls: Call[] = [];

@@ -2,6 +2,8 @@
  * ALLOW-only refresh (2026-11-24). The 72 h stale cap only ever changes ALLOW (to REVIEW); REVIEW and BLOCK serve the
  * same band fresh or stale. So between full refreshes, re-collecting just the payees the census issues ALLOW keeps every
  * ALLOW live, at about 2 SQL calls per 50 payees (~35 credits for ~160) instead of ~480 for all 1,922.
+ * 2026-12-10: Surf removed the synchronous onchain-sql command, so each SQL part runs as an async job
+ * (onchain-sql-job-create, then free polls) on the key saved with `surf auth`.
  *
  *   npx tsx scripts/refresh-allow.ts [--budget 60] [--floor 100] [--dry-run] [--commit] [--push]
  *
@@ -61,7 +63,7 @@ if (!existsSync(samplePath))
 
 const run = spawnSync(
   process.execPath,
-  [join(ROOT, "node_modules", "tsx", "dist", "cli.mjs"), join(ROOT, "scripts", "audit.ts"), "run", "--sample", samplePath, "--days", String(CENSUS_DAYS), "--mode", "sync", "--batch", "50", "--split-to", "12", "--bisect-min", "6", "--gate-ms", "40000", "--min-credits", String(stopBelow), "--max-chunk-credits", "20", "--label-chunk", "20", "--seed-from", seedFrom],
+  [join(ROOT, "node_modules", "tsx", "dist", "cli.mjs"), join(ROOT, "scripts", "audit.ts"), "run", "--sample", samplePath, "--days", String(CENSUS_DAYS), "--mode", "async", "--batch", "50", "--split-to", "12", "--bisect-min", "6", "--gate-ms", "40000", "--min-credits", String(stopBelow), "--max-chunk-credits", "20", "--label-chunk", "20", "--seed-from", seedFrom],
   { cwd: ROOT, stdio: "inherit", env: { ...process.env, FIANGSHI_OFFLINE: "0", FIANGSHI_SURF_CALL_TIMEOUT_MS: "40000", FIANGSHI_MAX_SURF_CALLS: process.env.FIANGSHI_MAX_SURF_CALLS ?? "1000" /* lifetime call counter, not per run; the credit budget bounds the spend */ } },
 );
 const endBal = surfBalance();

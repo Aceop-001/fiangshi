@@ -1,7 +1,7 @@
 /*
  * Fiangshi motion layer: the site's one self-hosted script, loaded * on every page (CSP script-src 'self'). No library, no network request, no cookie, no storage. Every page reads and works the same without it.
  *
- *   census planet   the audited payees as points on a WebGL sphere, coloured by band; drag to spin, click to pulse
+ *   census dragon   the audited payees as the scales of a WebGL dragon, coloured by band; it follows the cursor, a click makes it roar
  *   liquid field    a WebGL ink field behind the hero (or behind the whole page) that swirls where the cursor moves
  *   counters        stat numbers count up when they come into view
  *   magnets         buttons and nav links pull toward the pointer (the cursor itself is the system one)
@@ -11,7 +11,7 @@
  *   stamps          verdict stamps slam down and shake their card
  *
  * Reduced motion: one still frame, no smoothing, type, numbers and stamps shown at once.
- * Touch: no magnet, no smoothing; the planet still spins with a drag.
+ * Touch: no magnet, no smoothing; a tap still makes the dragon roar.
  */
 (function () {
   "use strict";
@@ -97,20 +97,7 @@
     });
   }
 
-  /* ---------- census planet ---------- */
-  var PLANET_VS = [
-    "attribute vec3 p;attribute float b;uniform mat3 M;uniform float S,T;uniform vec4 W;",
-    "varying vec3 c;varying float a;",
-    "void main(){vec3 q=p;float wave=0.;",
-    "if(W.w>=0.){float dd=distance(normalize(p),W.xyz);wave=exp(-pow((dd-W.w*1.7)*5.,2.))*exp(-W.w*1.1);}",
-    "q*=1.+wave*.22+(b>2.5?0.:.012*sin(T*1.7+p.y*11.+p.x*7.));",
-    "q=M*q;float z=3.4+q.z;",
-    "gl_Position=vec4(q.xy*2.3,0.,z);",
-    "gl_PointSize=S*(1.+wave*2.2)*(b>2.5?.55:b>1.5?1.35:1.)/z;",
-    "c=b<.5?vec3(.435,.89,.706):b<1.5?vec3(.557,.639,.784):b<2.5?vec3(1.,.302,.239):vec3(.851,.71,.431);",
-    "c=mix(c,vec3(1.,.93,.8),wave*.8);",
-    "a=mix(1.,.16,smoothstep(-.35,.7,q.z))*(b>2.5?.7:1.);}"
-  ].join("\n");
+  /* ---------- glowing point shader (dragon) ---------- */
   var PLANET_FS = [
     "precision mediump float;varying vec3 c;varying float a;",
     "void main(){float r=length(gl_PointCoord-.5);if(r>.5)discard;",
@@ -127,79 +114,219 @@
     return out;
   }
 
-  function planet(host) {
+  /* ---------- census dragon ---------- */
+  /* An original long-bodied guardian drawn as points. Its 1,923 scales are the audited payees, coloured by band
+     (green ALLOW, slate REVIEW, red BLOCK); gold ridge, horns and mane, ivory whiskers. It swims in a slow figure
+     eight, circles the cursor when one is over it, and a click makes it roar: the jaw opens, embers fly and a
+     wave of light runs down the body. Points are placed on the CPU every frame (about 3,300), drawn additively. */
+  var DRAGON_VS = [
+    "attribute vec3 p;attribute vec2 k;uniform float S,A;",
+    "varying vec3 c;varying float a;",
+    "void main(){float z=3.4+p.z;",
+    "gl_Position=vec4(p.x*3.5*A,p.y*3.5,0.,z);",
+    "float b=k.x;",
+    "c=b<.5?vec3(.435,.89,.706):b<1.5?vec3(.557,.639,.784):b<2.5?vec3(1.,.302,.239):b<3.5?vec3(.95,.74,.38):b<4.5?vec3(.96,.94,.88):b<5.5?vec3(1.,.62,.22):vec3(1.,.45,.12);",
+    "float sz=b<2.5?.62:b<3.5?.95:b<4.5?.5:b<5.5?3.2:1.6;",
+    "gl_PointSize=S*sz*k.y/z;",
+    "c*=k.y;",
+    "a=mix(1.,.28,smoothstep(-.6,.8,p.z));}"
+  ].join("\n");
+
+  function dragon(host) {
     var counts = bandCounts(), N = counts[0] + counts[1] + counts[2];
     if (!N) return;
-    var c = d.createElement("canvas"); c.className = "fx-planet"; c.setAttribute("aria-hidden", "true");
+    var c = d.createElement("canvas"); c.className = "fx-dragon"; c.setAttribute("aria-hidden", "true");
     var g = c.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true });
     if (!g) return;
-    var p = program(g, PLANET_VS, PLANET_FS);
+    var p = program(g, DRAGON_VS, PLANET_FS);
     if (!p) return;
-    /* bands shuffled over a Fibonacci sphere with a fixed seed, so every visit draws the same planet */
-    var bands = [], i, seed = 402;
-    for (i = 0; i < 3; i++) for (var j = 0; j < counts[i]; j++) bands.push(i);
+    var seed = 402, i, j;
     var rnd = function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
-    for (i = bands.length - 1; i > 0; i--) { var k = Math.floor(rnd() * (i + 1)), tmp = bands[i]; bands[i] = bands[k]; bands[k] = tmp; }
-    var RING = 260, total = N + RING, data = new Float32Array(total * 4);
-    for (i = 0; i < N; i++) {
-      var y = 1 - (2 * (i + 0.5)) / N, r = Math.sqrt(1 - y * y), th = i * 2.399963, s = 1 + (rnd() - 0.5) * 0.03;
-      data.set([Math.cos(th) * r * s, y * s, Math.sin(th) * r * s, bands[i]], i * 4);
-    }
-    for (i = 0; i < RING; i++) {
-      var an = (i / RING) * Math.PI * 2, rr = 1.28 + (rnd() - 0.5) * 0.04;
-      data.set([Math.cos(an) * rr, (rnd() - 0.5) * 0.02, Math.sin(an) * rr, 3], (N + i) * 4);
-    }
-    g.useProgram(p);
-    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
-    g.bufferData(g.ARRAY_BUFFER, data, g.STATIC_DRAW);
-    var lp = g.getAttribLocation(p, "p"), lb = g.getAttribLocation(p, "b");
-    g.enableVertexAttribArray(lp); g.vertexAttribPointer(lp, 3, g.FLOAT, false, 16, 0);
-    g.enableVertexAttribArray(lb); g.vertexAttribPointer(lb, 1, g.FLOAT, false, 16, 12);
-    g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE);
-    var uM = g.getUniformLocation(p, "M"), uS = g.getUniformLocation(p, "S"), uT = g.getUniformLocation(p, "T"), uW = g.getUniformLocation(p, "W");
-    host.appendChild(c);
-    host.classList.add("fx-planet-on");
+    /* body scales: one per payee, shuffled bands, spread along the body (denser where it is thick) and around it */
+    var bands = [];
+    for (i = 0; i < 3; i++) for (j = 0; j < counts[i]; j++) bands.push(i);
+    for (i = bands.length - 1; i > 0; i--) { var q = Math.floor(rnd() * (i + 1)), tmp = bands[i]; bands[i] = bands[q]; bands[q] = tmp; }
+    var scaleS = new Float32Array(N), scaleA = new Float32Array(N);
+    for (i = 0; i < N; i++) { scaleS[i] = 0.05 + 0.95 * Math.pow((i + rnd()) / N, 1.25); scaleA[i] = i * 2.399963; }
+    var RIDGE = 80, RIDGE_PTS = 5, HEAD = 260, JAW = 90, HORN = 34, WHISK = 46, MANE = 170, LEG = 30, TAIL = 90, FIRE = 90;
+    var total = N + RIDGE * RIDGE_PTS + HEAD + JAW + HORN * 2 + WHISK * 2 + 2 + MANE + LEG * 4 + TAIL + FIRE;
+    var pos = new Float32Array(total * 3), kind = new Float32Array(total * 2);
+    /* fixed random offsets for the head, mane and tail, so the shape does not boil */
+    var R = new Float32Array(total * 3);
+    for (i = 0; i < R.length; i++) R[i] = rnd();
+    var fire = [];
+    for (i = 0; i < FIRE; i++) fire.push({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0 });
 
-    var yaw = 0.6, pitch = 0.32, vyaw = 0, drag = null, pulse = [0, 0, -1, -1], lastT = 0, M = new Float32Array(9);
-    var mat = function () {
-      var cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch);
-      /* M = Rx(pitch) * Ry(yaw), column-major */
-      M[0] = cy; M[1] = sx * sy; M[2] = -cx * sy;
-      M[3] = 0; M[4] = cx; M[5] = sx;
-      M[6] = sy; M[7] = -sx * cy; M[8] = cx * cy;
-    };
-    c.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, y: e.clientY, moved: 0 }; c.setPointerCapture(e.pointerId); vyaw = 0; });
-    c.addEventListener("pointermove", function (e) {
-      if (!drag) return;
-      var dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
-      yaw += dx * 0.008; vyaw = dx * 0.008; pitch = clamp(pitch + dy * 0.005, -0.9, 0.9);
-      if (still) draw(lastT);
-    });
-    c.addEventListener("pointerup", function (e) {
-      if (drag && drag.moved < 5) {
-        /* a click: send a pulse out from the point under the cursor (front of the sphere), in object space */
-        var rc = c.getBoundingClientRect(), vx = ((e.clientX - rc.left) / rc.width - 0.5) * 2 * 1.25, vy = -((e.clientY - rc.top) / rc.height - 0.5) * 2 * 1.25;
-        var l = vx * vx + vy * vy; if (l > 1) { vx /= Math.sqrt(l); vy /= Math.sqrt(l); l = 1; }
-        var vz = -Math.sqrt(1 - l); mat();
-        pulse = [M[0] * vx + M[1] * vy + M[2] * vz, M[3] * vx + M[4] * vy + M[5] * vz, M[6] * vx + M[7] * vy + M[8] * vz, 0];
-        host.classList.remove("ping"); void host.offsetWidth; host.classList.add("ping");
+    g.useProgram(p);
+    var bp = g.createBuffer(), bk = g.createBuffer();
+    var lp = g.getAttribLocation(p, "p"), lk = g.getAttribLocation(p, "k");
+    g.bindBuffer(g.ARRAY_BUFFER, bp); g.bufferData(g.ARRAY_BUFFER, pos.byteLength, g.DYNAMIC_DRAW);
+    g.enableVertexAttribArray(lp); g.vertexAttribPointer(lp, 3, g.FLOAT, false, 0, 0);
+    g.bindBuffer(g.ARRAY_BUFFER, bk); g.bufferData(g.ARRAY_BUFFER, kind.byteLength, g.DYNAMIC_DRAW);
+    g.enableVertexAttribArray(lk); g.vertexAttribPointer(lk, 2, g.FLOAT, false, 0, 0);
+    g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE);
+    var uS = g.getUniformLocation(p, "S"), uA = g.getUniformLocation(p, "A");
+    host.appendChild(c);
+    host.classList.add("fx-dragon-on");
+
+    /* the head leaves a trail; the body is that trail resampled by arc length, so it follows the head exactly */
+    var LEN = 2.2, STEP = 0.01, MAXH = Math.ceil(LEN / STEP) + 8;
+    var hist = [], head = [0.6, 0.1, 0], clock = 0, roar = -1, lastT = 0, hover = 0;
+    var target = function (tt) {
+      var lx = 0.62 * Math.sin(tt * 0.37), ly = 0.32 * Math.sin(tt * 0.74 + 0.6), lz = 0.5 * Math.cos(tt * 0.37);
+      if (hover > 0.01) {
+        var rc = c.getBoundingClientRect(), A = rc.width ? rc.height / rc.width : 1;
+        var mx = clamp(((mouse.x - rc.left) / rc.width - 0.5) * 2 * 0.97 / A, -0.95, 0.95), my = clamp(-((mouse.y - rc.top) / rc.height - 0.5) * 2 * 0.97, -0.6, 0.6);
+        var ox = mx + 0.32 * Math.cos(tt * 1.3), oy = my + 0.22 * Math.sin(tt * 1.3), oz = 0.3 * Math.sin(tt * 1.3);
+        lx += (ox - lx) * hover; ly += (oy - ly) * hover; lz += (oz - lz) * hover;
       }
-      drag = null;
-    });
+      return [lx, ly, lz];
+    };
+    var advance = function (dt) {
+      clock += dt;
+      var tg = target(clock), f = Math.min(1, dt * 1.7);
+      head[0] += (tg[0] - head[0]) * f; head[1] += (tg[1] - head[1]) * f; head[2] += (tg[2] - head[2]) * f;
+      var l = hist[0];
+      if (!l || Math.hypot(head[0] - l[0], head[1] - l[1], head[2] - l[2]) >= STEP) {
+        hist.unshift([head[0], head[1], head[2]]);
+        if (hist.length > MAXH) hist.length = MAXH;
+      }
+    };
+    for (i = 0; i < 900; i++) advance(1 / 60);
+    /* spine sample at arc length s (0 = head, 1 = tail tip) */
+    var sp = [0, 0, 0];
+    var spine = function (s) {
+      var x = s * LEN / STEP, n = Math.floor(x), fr = x - n, a = hist[Math.min(n, hist.length - 1)], b = hist[Math.min(n + 1, hist.length - 1)];
+      sp[0] = a[0] + (b[0] - a[0]) * fr; sp[1] = a[1] + (b[1] - a[1]) * fr; sp[2] = a[2] + (b[2] - a[2]) * fr;
+      return sp;
+    };
+    /* frame at s: T along the body (head to tail), U local up, V side */
+    var fr = { o: [0, 0, 0], T: [0, 0, 0], U: [0, 0, 0], V: [0, 0, 0] };
+    var frame = function (s) {
+      var a = spine(Math.max(0, s - 0.01)).slice(), b = spine(Math.min(1, s + 0.01)).slice(), o = spine(s);
+      fr.o[0] = o[0]; fr.o[1] = o[1]; fr.o[2] = o[2];
+      var tx = b[0] - a[0], ty = b[1] - a[1], tz = b[2] - a[2], tl = Math.hypot(tx, ty, tz) || 1;
+      tx /= tl; ty /= tl; tz /= tl;
+      var ux = -ty * tx, uy = 1 - ty * ty, uz = -ty * tz, ul = Math.hypot(ux, uy, uz) || 1;
+      ux /= ul; uy /= ul; uz /= ul;
+      fr.T[0] = tx; fr.T[1] = ty; fr.T[2] = tz; fr.U[0] = ux; fr.U[1] = uy; fr.U[2] = uz;
+      fr.V[0] = ty * uz - tz * uy; fr.V[1] = tz * ux - tx * uz; fr.V[2] = tx * uy - ty * ux;
+      return fr;
+    };
+    var radius = function (s) { return 0.1 * Math.min(1, s / 0.07 + 0.55) * Math.pow(1 - s, 0.85) + 0.006; };
+    var n = 0;
+    var put = function (x, y, z, kd, br) { pos[n * 3] = x; pos[n * 3 + 1] = y; pos[n * 3 + 2] = z; kind[n * 2] = kd; kind[n * 2 + 1] = br; n++; };
+    /* point in a frame: along T (a), U (u), V (v) */
+    var at = function (F, a, u, v, kd, br) {
+      put(F.o[0] + F.T[0] * a + F.U[0] * u + F.V[0] * v, F.o[1] + F.T[1] * a + F.U[1] * u + F.V[1] * v, F.o[2] + F.T[2] * a + F.U[2] * u + F.V[2] * v, kd, br);
+    };
+
     var draw = function (t) {
       var dt = Math.min(0.05, t - lastT || 0.016); lastT = t;
-      fit(c, g, 1);
-      if (!drag && !still) {
-        yaw += vyaw + dt * 0.12; vyaw *= 0.94;
-        var r = host.getBoundingClientRect(), ty = 0.32 + clamp((mouse.y - (r.top + r.height / 2)) / w.innerHeight, -0.5, 0.5) * 0.5;
-        pitch += (ty - pitch) * 0.04;
+      var rc = c.getBoundingClientRect(), inside = mouse.x > rc.left && mouse.x < rc.right && mouse.y > rc.top && mouse.y < rc.bottom;
+      hover += ((inside && fine ? 0.6 : 0) - hover) * Math.min(1, dt * 1.5);
+      if (!still) advance(dt);
+      if (roar >= 0) { roar += dt; if (roar > 2.4) roar = -1; }
+      var jaw = roar >= 0 ? Math.sin(Math.min(1, roar / 0.25) * Math.PI / 2) * (roar < 1.4 ? 1 : Math.max(0, 1 - (roar - 1.4) / 0.4)) : 0;
+      var wave = roar >= 0 ? roar * 0.75 : -9;
+      n = 0;
+      /* body */
+      for (i = 0; i < N; i++) {
+        var s = scaleS[i], F = frame(s), r = radius(s), an = scaleA[i] + s * 3;
+        var lift = 1 + 0.08 * Math.sin(s * 60 - clock * 5 + an);
+        var gl = 0.75 + 0.35 * Math.max(0, Math.sin(an)) + 1.6 * Math.exp(-Math.pow((s - wave) * 9, 2));
+        at(F, 0, Math.sin(an) * r * lift, Math.cos(an) * r * lift, bands[i], gl);
       }
-      if (pulse[3] >= 0) { pulse[3] += dt; if (pulse[3] > 2.2) pulse[3] = -1; }
-      mat();
+      /* dorsal ridge: gold spikes along the back */
+      for (i = 0; i < RIDGE; i++) {
+        var s2 = 0.07 + (i / RIDGE) * 0.86, F2 = frame(s2), r2 = radius(s2), h = r2 * (1.1 + 0.25 * Math.sin(i * 1.7)), sw = 0.02 * Math.sin(clock * 3 + i * 0.5);
+        for (j = 0; j < RIDGE_PTS; j++) at(F2, (j / RIDGE_PTS) * 0.018, r2 + (j / (RIDGE_PTS - 1)) * h, sw * j / RIDGE_PTS, 3, 1 - j * 0.12 + 1.2 * Math.exp(-Math.pow((s2 - wave) * 9, 2)));
+      }
+      /* head frame: forward = -T at the neck */
+      var H = frame(0), fx = -H.T[0], fy = -H.T[1], fz = -H.T[2], o = H.o;
+      var hp = function (a, u, v, kd, br) { a *= 1.3; u *= 1.3; v *= 1.3; put(o[0] + fx * a + H.U[0] * u + H.V[0] * v, o[1] + fy * a + H.U[1] * u + H.V[1] * v, o[2] + fz * a + H.U[2] * u + H.V[2] * v, kd, br); };
+      var base = N + RIDGE * RIDGE_PTS;
+      /* skull and snout: an ellipsoid that tapers toward the nose */
+      for (i = 0; i < HEAD; i++) {
+        var ra = R[(base + i) * 3], rb = R[(base + i) * 3 + 1], rcn = R[(base + i) * 3 + 2];
+        var aa = -0.04 + ra * 0.32, tap = 1 - 0.55 * clamp((aa - 0.04) / 0.24, 0, 1), th2 = rb * Math.PI * 2;
+        var uu = Math.sin(th2) * 0.07 * tap, vv = Math.cos(th2) * 0.08 * tap;
+        if (uu < 0) uu *= 0.5;
+        hp(aa, uu + 0.01, vv, rcn < 0.2 ? 3 : rcn < 0.6 ? 2 : 4, 0.8 + rcn * 0.4);
+      }
+      /* lower jaw, hinged at the back of the head */
+      var ja = 0.08 + jaw * 0.5;
+      for (i = 0; i < JAW; i++) {
+        var rj = R[(base + HEAD + i) * 3], rj2 = R[(base + HEAD + i) * 3 + 1];
+        var la = rj * 0.26, lu = -0.02 - 0.012 * Math.sin(rj2 * Math.PI), lv = (rj2 - 0.5) * 0.12 * (1 - rj * 0.5);
+        hp(la * Math.cos(ja) - lu * Math.sin(ja) - 0.01, -la * Math.sin(ja) + lu * Math.cos(ja) - 0.01, lv, rj2 < 0.3 ? 3 : 4, 0.8);
+      }
+      /* horns: two antlers sweeping back and up, each with a tine */
+      for (var side = -1; side <= 1; side += 2) {
+        for (i = 0; i < HORN; i++) {
+          var v = i / (HORN - 1);
+          if (i < HORN - 8) { var vv2 = v / ((HORN - 8) / (HORN - 1)); hp(0.02 - 0.24 * vv2, 0.07 + 0.17 * vv2 - 0.05 * vv2 * vv2, side * (0.04 + 0.06 * vv2), 3, 1.1 - vv2 * 0.3); }
+          else { var tv = (i - (HORN - 8)) / 7; hp(-0.1 - 0.02 * tv, 0.16 + 0.08 * tv, side * (0.075 + 0.02 * tv), 3, 1); }
+        }
+      }
+      /* whiskers: long ivory barbels from the snout, trailing and waving */
+      for (side = -1; side <= 1; side += 2) {
+        for (i = 0; i < WHISK; i++) {
+          var wv = i / (WHISK - 1);
+          hp(0.26 - 0.5 * wv, -0.02 - 0.06 * wv + 0.07 * wv * Math.sin(wv * 7 - clock * 3.2 + side), side * (0.035 + 0.22 * wv + 0.04 * Math.sin(wv * 5 - clock * 2.4)), 4, 1 - wv * 0.55);
+        }
+      }
+      /* eyes */
+      hp(0.075, 0.06, -0.05, 5, 1.2 + jaw * 0.6); hp(0.075, 0.06, 0.05, 5, 1.2 + jaw * 0.6);
+      /* mane: flickering gold tufts behind the head */
+      var mb = base + HEAD + JAW + HORN * 2 + WHISK * 2 + 2;
+      for (i = 0; i < MANE; i++) {
+        var m1 = R[(mb + i) * 3], m2 = R[(mb + i) * 3 + 1], m3 = R[(mb + i) * 3 + 2];
+        var sm = m1 * 0.11, FM = frame(sm), rm = radius(sm), am = (m2 - 0.5) * Math.PI * 1.3 + Math.PI / 2;
+        var lm = rm * (1.2 + m3 * 1.6) * (0.85 + 0.15 * Math.sin(clock * 6 + i));
+        at(FM, 0.04 * m3, Math.sin(am) * lm, Math.cos(am) * lm, m3 < 0.5 ? 3 : 6, 0.55 + 0.5 * (1 - m3));
+      }
+      /* four legs, three toes each, paddling */
+      var legs = [[0.2, -1], [0.22, 1], [0.56, -1], [0.58, 1]];
+      for (j = 0; j < 4; j++) {
+        var FL = frame(legs[j][0]), sd = legs[j][1], rl = radius(legs[j][0]), sw2 = Math.sin(clock * 2.4 + j * 1.6) * 0.06;
+        for (i = 0; i < LEG; i++) {
+          var lv2 = i / LEG;
+          if (i < 18) { var e = lv2 / 0.6; at(FL, sw2 * e + 0.02 * e, -rl * 0.5 - 0.09 * e, sd * (rl + 0.05 * e), 3, 0.9); }
+          else { var toe = (i - 18) % 3, te = Math.floor((i - 18) / 3) / 4; at(FL, sw2 + 0.02 - 0.03 * te + (toe - 1) * 0.02 * te * 2, -rl * 0.5 - 0.09 - 0.03 * te, sd * (rl + 0.05 + (toe - 1) * 0.015 * te), 4, 0.9); }
+        }
+      }
+      /* tail: a flame fan at the tip */
+      var tb = mb + MANE + LEG * 4;
+      for (i = 0; i < TAIL; i++) {
+        var t1 = R[(tb + i) * 3], t2 = R[(tb + i) * 3 + 1], t3 = R[(tb + i) * 3 + 2];
+        var st = 0.9 + t1 * 0.1, FT = frame(st), ft = (t2 - 0.5) * 0.24 * (0.4 + t1) * (0.9 + 0.1 * Math.sin(clock * 5 + i));
+        at(FT, 0.05 * t3, ft, ft * 0.3, t3 < 0.5 ? 3 : 6, 0.5 + t1 * 0.5);
+      }
+      /* fire: embers from the mouth while it roars */
+      var mx = o[0] + fx * 0.28, my = o[1] + fy * 0.28, mz = o[2] + fz * 0.28;
+      for (i = 0; i < FIRE; i++) {
+        var fp = fire[i];
+        if (fp.life <= 0 && roar >= 0.1 && roar < 1.3 && rnd() < 0.35) {
+          var spd = 0.9 + rnd() * 0.8;
+          fp.x = mx; fp.y = my; fp.z = mz; fp.life = 0.6 + rnd() * 0.5;
+          fp.vx = (fx + (rnd() - 0.5) * 0.5) * spd; fp.vy = (fy + (rnd() - 0.3) * 0.5) * spd; fp.vz = (fz + (rnd() - 0.5) * 0.5) * spd;
+        }
+        if (fp.life > 0) { fp.life -= dt; fp.x += fp.vx * dt; fp.y += fp.vy * dt; fp.z += fp.vz * dt; fp.vx *= 0.97; fp.vy = fp.vy * 0.97 + dt * 0.4; fp.vz *= 0.97; }
+        put(fp.x, fp.y, fp.z, 6, fp.life > 0 ? Math.min(1.4, fp.life * 2.2) : 0);
+      }
+      fit(c, g, 1);
       g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
-      g.uniformMatrix3fv(uM, false, M); g.uniform1f(uS, c.width * 0.085); g.uniform1f(uT, t); g.uniform4fv(uW, pulse);
-      g.drawArrays(g.POINTS, 0, total);
+      g.bindBuffer(g.ARRAY_BUFFER, bp); g.bufferSubData(g.ARRAY_BUFFER, 0, pos.subarray(0, n * 3));
+      g.bindBuffer(g.ARRAY_BUFFER, bk); g.bufferSubData(g.ARRAY_BUFFER, 0, kind.subarray(0, n * 2));
+      g.uniform1f(uS, c.height * 0.06); g.uniform1f(uA, c.width ? c.height / c.width : 1);
+      g.drawArrays(g.POINTS, 0, n);
     };
+    c.addEventListener("click", function () {
+      roar = 0;
+      host.classList.remove("ping"); void host.offsetWidth; host.classList.add("ping");
+      if (still) { roar = 0.6; draw(lastT); roar = -1; }
+    });
     loop(host, draw);
   }
 
@@ -357,7 +484,7 @@
   var start = function () {
     liquid(d.querySelector(".hero,.g-hero") || d.body);
     var globe = d.querySelector(".globe");
-    if (globe) planet(globe);
+    if (globe) dragon(globe);
     kinetic();
     counters();
     stamps();

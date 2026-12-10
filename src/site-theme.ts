@@ -623,9 +623,8 @@ footer{margin-top:120px}
 .globe{position:relative;aspect-ratio:1;width:100%;max-width:560px;justify-self:center}
 .globe-still{width:72%;margin:14%}
 .globe-still svg{display:block;width:100%;height:auto;border-radius:50%}
-.fxon .globe.fx-planet-on .globe-still{display:none}
-.fx-planet{position:absolute;inset:-12%;width:124%;height:124%;touch-action:pan-y;cursor:grab}
-.fx-planet:active{cursor:grabbing}
+.fxon .globe.fx-dragon-on .globe-still{display:none}
+.fx-dragon{position:absolute;inset:-14% -22%;width:144%;height:128%;touch-action:pan-y}
 .fxon .globe::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(142,163,200,.16),rgba(217,181,110,.06) 45%,transparent 70%);filter:blur(30px);pointer-events:none}
 .fxon .globe{translate:0 calc(var(--hp,0) * 16vh);scale:calc(1 + var(--hp,0) * .3);opacity:calc(1 - var(--hp,0) * .55)}
 .fxon .globe.ping::after{content:"";position:absolute;inset:20%;border-radius:50%;border:1px solid rgba(242,208,140,.6);pointer-events:none;animation:fx-ping 900ms var(--ease-out) both}

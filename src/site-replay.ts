@@ -169,7 +169,7 @@ export function replay(f: ReplayFacts): { html: string; css: string } {
 .rp-t b{font:600 14px/1.3 var(--sans);color:inherit}
 .rp-t span{font-size:12.5px}
 .rp-t:hover{color:var(--fg)}
-.rp-ind{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 16px)/3);border-radius:12px;background:linear-gradient(180deg,rgba(217,181,110,.18),rgba(217,181,110,.07));box-shadow:inset 0 0 0 1px rgba(217,181,110,.45),0 10px 30px -12px rgba(217,181,110,.45);transition:transform .5s var(--ease)}
+.rp-ind{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 16px)/3);border-radius:12px;background:linear-gradient(180deg,rgba(217,181,110,.18),rgba(217,181,110,.07));box-shadow:inset 0 0 0 1px rgba(217,181,110,.45),0 10px 30px -12px rgba(217,181,110,.45);transition:transform 250ms var(--ease-out)}
 #rp-challenge:checked~.rp-tabs .rp-ind{transform:translateX(calc(100% + 4px))}
 #rp-read:checked~.rp-tabs .rp-ind{transform:translateX(calc(200% + 8px))}
 #rp-settled:checked~.rp-tabs .rp-t-settled,#rp-challenge:checked~.rp-tabs .rp-t-challenge,#rp-read:checked~.rp-tabs .rp-t-read{color:var(--fg)}

@@ -36,9 +36,9 @@ const NUMERALS = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX",
  * in Chinese (菲昂诗) at the centre. `bezel` adds the minute ticks and the stepping seconds marker used in the hero (decoration only).
  */
 export function logoSvg(o: { bezel?: boolean; label?: string } = {}): string {
-  const numerals = NUMERALS.map((n, i) => `<text transform="rotate(${i * 30} 200 200) translate(200 42) scale(.84 1)">${n}</text>`).join("");
+  const numerals = NUMERALS.map((n, i) => `<text${o.bezel ? ` class="nu" style="--i:${i}"` : ""} transform="rotate(${i * 30} 200 200) translate(200 42) scale(.84 1)">${n}</text>`).join("");
   const ticks = o.bezel
-    ? `<g stroke="#f2f2f2">${Array.from({ length: 60 }, (_, k) => `<line x1="200" y1="${k % 5 ? 5 : 2}" x2="200" y2="9" stroke-opacity="${k % 5 ? 0.35 : 0.8}" transform="rotate(${k * 6} 200 200)"/>`).join("")}</g><rect class="sec" x="198.5" y="0" width="3" height="11" fill="${RED}"/>`
+    ? `<g class="ticks" stroke="#D9B56E">${Array.from({ length: 60 }, (_, k) => `<line x1="200" y1="${k % 5 ? 5 : 2}" x2="200" y2="9" stroke-opacity="${k % 5 ? 0.35 : 0.8}" transform="rotate(${k * 6} 200 200)"/>`).join("")}</g><rect class="sec" x="198.5" y="0" width="3" height="11" fill="${RED}"/>`
     : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="${esc(o.label ?? "Fiangshi")}"><circle cx="200" cy="200" r="${o.bezel ? 188 : 200}" fill="#000"/>${ticks}<g fill="${RED}" font-family="'Times New Roman',Times,serif" font-size="39" text-anchor="middle">${numerals}</g><g fill="#fff" font-family="'Songti SC','Noto Serif CJK SC','Source Han Serif SC','Noto Serif SC',SimSun,serif" font-size="62" text-anchor="middle" lang="zh-Hans"><text x="200" y="190" letter-spacing="10">菲昂</text><text x="200" y="262">诗</text></g></svg>`;
 }
@@ -102,7 +102,7 @@ export const HERO_CSS = `
 `;
 
 const CSS = `
-:root{color-scheme:dark;--bg:#070C18;--panel:#0E1526;--panel2:#121C33;--fg:#EDE8DD;--fg2:#C9CCD4;--mut:#8E9AB2;--dim:#7D89A1;--line:#18223A;--line2:#24314F;--hud:rgba(217,181,110,.45);--brass:#D9B56E;--brass2:#F2D08C;--ease:cubic-bezier(.2,.8,.2,1);
+:root{color-scheme:dark;--bg:#070C18;--panel:#0E1526;--panel2:#121C33;--fg:#EDE8DD;--fg2:#C9CCD4;--mut:#8E9AB2;--dim:#7D89A1;--line:#18223A;--line2:#24314F;--hud:rgba(217,181,110,.45);--brass:#D9B56E;--brass2:#F2D08C;--ease:cubic-bezier(.23,1,.32,1);--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);
 --red:#FF4D3D;--red-text:#FF6B5E;--allow:#EDE8DD;--review:#8E9AB2;--block:#FF4D3D;
 --paper:#f1ede4;--ink:#111;--ink2:#5a564e;--paper-red:#b3120f;
 --serif:"Palatino Linotype",Palatino,"Book Antiqua","Iowan Old Style","URW Palladio L",Georgia,serif;--sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
@@ -305,7 +305,7 @@ details.led>.scroll{border-top:1px solid var(--line2);max-height:560px;overflow:
 .case h1{font-size:clamp(26px,4.2vw,44px);overflow-wrap:anywhere;margin:0 0 26px}
 .verdict{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;border:1px solid var(--line2);border-left:4px solid var(--c);padding:22px 22px 22px 26px;margin-bottom:26px}
 .verdict .stamp{font-size:34px;padding:11px 12px 8px 18px;transform:rotate(-6deg)}
-.verdict h2{font:600 16px/1.45 var(--mono);letter-spacing:0;margin-bottom:6px}
+.verdict h2{font:600 17px/1.45 var(--sans);letter-spacing:0;margin-bottom:6px}
 .verdict>div{min-width:0}
 .verdict p{color:var(--mut);max-width:70ch;overflow-wrap:anywhere}
 .kvs{display:grid;gap:2px}
@@ -347,7 +347,7 @@ details.led>.scroll{border-top:1px solid var(--line2);max-height:560px;overflow:
 .rc .hash{overflow-wrap:anywhere;font-size:11.5px}
 .rc .bars{display:block;width:100%;height:44px;margin-top:14px}
 .rc .fine{text-align:center;margin-top:10px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
-.proof .big{display:flex;align-items:flex-start;font:600 15px/1.4 var(--mono);margin-bottom:8px}
+.proof .big{display:flex;align-items:flex-start;font:600 16px/1.4 var(--sans);margin-bottom:8px}
 .proof .big .st{margin-top:5px}
 
 /* documents: the guide and the legal page, rendered from Markdown */
@@ -422,11 +422,11 @@ a:hover{color:var(--brass2);text-decoration-color:var(--brass2)}
 .eyebrow::after{background:linear-gradient(90deg,rgba(217,181,110,.4),transparent)}
 .probe label,.probe-l{font-size:13px;color:var(--mut)}
 /* buttons: gilt pill, sheen on hover, press */
-.probe button,.tour-f,.j-copybtn,.btn{position:relative;overflow:hidden;isolation:isolate;border:0;border-radius:999px;padding:0 24px;min-height:44px;background:linear-gradient(180deg,#F2D08C,#C99A4A);color:#1A1406;font:600 14px/1 var(--sans);letter-spacing:.01em;text-transform:none;cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 -1px 0 rgba(0,0,0,.2) inset,0 10px 28px -10px rgba(217,181,110,.7);transition:transform .25s var(--ease),box-shadow .35s var(--ease),filter .25s}
-.probe button::after,.tour-f::after,.j-copybtn::after,.btn::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);transition:left .7s var(--ease)}
-.probe button:hover,.tour-f:hover,.j-copybtn:hover,.btn:hover{color:#1A1406;background:linear-gradient(180deg,#F7DDA4,#D2A657);transform:translateY(-1px);box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 16px 36px -10px rgba(217,181,110,.85)}
-.probe button:hover::after,.tour-f:hover::after,.j-copybtn:hover::after,.btn:hover::after{left:120%}
-.probe button:active,.tour-f:active,.j-copybtn:active,.btn:active{transform:translateY(0) scale(.97);filter:brightness(.95)}
+.probe button,.tour-f,.j-copybtn,.btn{position:relative;overflow:hidden;isolation:isolate;border:0;border-radius:999px;padding:0 24px;min-height:44px;background:linear-gradient(180deg,#F2D08C,#C99A4A);color:#1A1406;font:600 14px/1 var(--sans);letter-spacing:.01em;text-transform:none;cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 -1px 0 rgba(0,0,0,.2) inset,0 10px 28px -10px rgba(217,181,110,.7);transition:transform 140ms var(--ease-out),box-shadow 200ms ease,background 200ms ease,filter 140ms ease}
+.probe button::after,.tour-f::after,.j-copybtn::after,.btn::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);transition:left .6s var(--ease-out)}
+.probe button:hover,.tour-f:hover,.j-copybtn:hover,.btn:hover{color:#1A1406;background:linear-gradient(180deg,#F7DDA4,#D2A657)}
+@media(hover:hover) and (pointer:fine){.probe button:hover,.tour-f:hover,.j-copybtn:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 16px 36px -10px rgba(217,181,110,.85)}.probe button:hover::after,.tour-f:hover::after,.j-copybtn:hover::after,.btn:hover::after{left:120%}}
+.probe button:active,.tour-f:active,.j-copybtn:active,.btn:active{transform:scale(.97);filter:brightness(.95)}
 .tour-f,.j-copybtn{display:inline-flex;align-items:center;justify-content:center;padding:0 20px;min-height:40px}
 .btn-ghost{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(217,181,110,.4);color:var(--fg);text-decoration:none;transition:background .3s var(--ease),border-color .3s var(--ease)}
 .btn-ghost:hover{background:rgba(217,181,110,.1);border-color:var(--brass);color:var(--fg)}
@@ -455,6 +455,35 @@ details.led[open]>summary::after{transform:rotate(180deg)}
 .tip{border-radius:10px;box-shadow:0 20px 50px -10px rgba(0,0,0,.8)}
 footer{border-top-color:rgba(217,181,110,.16)}
 @media(max-width:700px){.bar{position:static}}
+/* ---- one orchestrated entrance (first view only), the dial, the stamp, the receipt ---- */
+.hero-in{grid-template-columns:minmax(0,700px) minmax(0,340px);gap:56px;align-items:center}
+.dial{position:relative;aspect-ratio:1;max-width:340px;width:100%;justify-self:center}
+.dial svg{display:block;width:100%;height:auto;border-radius:50%;box-shadow:0 0 0 1px rgba(217,181,110,.35),0 0 0 10px rgba(14,21,38,.9),0 0 0 11px rgba(217,181,110,.18),0 50px 120px -30px rgba(0,0,0,.9),0 0 90px -20px rgba(217,181,110,.35)}
+.dial::after{content:"";position:absolute;inset:-6%;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 80%,rgba(242,208,140,.22) 92%,transparent 100%);-webkit-mask:radial-gradient(closest-side,transparent 88%,#000 89%,#000 100%);mask:radial-gradient(closest-side,transparent 88%,#000 89%,#000 100%)}
+.dial .sec{transform-origin:200px 200px;transform-box:view-box}
+.dial-cap{margin-top:14px;text-align:center;font-size:13px;color:var(--dim)}
+@media(prefers-reduced-motion:no-preference){
+.hero .hud{animation:rise 640ms var(--ease-out) both}
+.hero .hud-b>*{animation:rise 560ms var(--ease-out) both}
+.hero .hud-b>:nth-child(1){animation-delay:120ms}.hero .hud-b>:nth-child(2){animation-delay:180ms}.hero .hud-b>:nth-child(3){animation-delay:240ms}.hero .hud-b>:nth-child(4){animation-delay:300ms}.hero .hud-b>:nth-child(5){animation-delay:360ms}.hero .hud-b>:nth-child(6){animation-delay:420ms}
+.dial{animation:dial-in 900ms var(--ease-out) 200ms both}
+.dial .nu{animation:fade 420ms var(--ease-out) both;animation-delay:calc(500ms + var(--i) * 50ms)}
+.dial .ticks{animation:fade 700ms var(--ease-out) 350ms both}
+.dial .sec{animation:tick 60s steps(60,end) infinite}
+.dial::after{animation:sweep 6s linear infinite}
+.verdict .stamp,.rc-band .stamp{animation:stamp 300ms var(--ease-out) 250ms both}
+.verdict{animation:rise 480ms var(--ease-out) both}
+.rc{animation:print 900ms var(--ease-out) 150ms both}
+}
+@media(prefers-reduced-motion:reduce){.hero .hud,.dial,.verdict .stamp,.rc{animation:fade 400ms ease both}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes dial-in{from{opacity:0;scale:.95}}
+@keyframes tick{to{transform:rotate(360deg)}}
+@keyframes stamp{0%{opacity:0;scale:1.25}70%{opacity:1;scale:.97}100%{opacity:1;scale:1}}
+@keyframes print{from{clip-path:inset(0 0 100% 0);translate:0 -14px}to{clip-path:inset(0 0 -12px 0);translate:0 0}}
+@media(max-width:860px){.hero-in{grid-template-columns:minmax(0,1fr);gap:28px}.dial{max-width:150px;order:-1}}
+
 @media(max-width:860px){
 .doc-wrap{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:30px}
 .toc{position:static;border:1px solid var(--line2);padding:14px 16px}

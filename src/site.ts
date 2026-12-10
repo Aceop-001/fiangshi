@@ -19,7 +19,7 @@ import { renderMarkdown } from "./md.js";
 import { FIGURE_CSS, figureHtml } from "./arch-visuals.js";
 import { DOC_GROUPS, DOC_PAGES, docByKind, type DocPage } from "./docs-index.js";
 import { lang, t as T } from "./i18n.js";
-import { HERO_CSS, SITE_LINKS, SOCIAL, bareUrl, esc, logoSvg, page, probeForm, short, usd } from "./site-theme.js";
+import { HERO_CSS, SITE_LINKS, SOCIAL, DRAGON_SVG, bareUrl, esc, page, probeForm, short, usd } from "./site-theme.js";
 
 const ZERO = "0x0000000000000000000000000000000000000000";
 const BANDS = ["ALLOW", "REVIEW", "BLOCK"] as const;
@@ -489,7 +489,7 @@ ${(() => {
 })()}
 <a class="cue" href="#story">${T("Scroll: how a check works")} ↓</a>
 </div>
-<div class="globe" aria-hidden="true"><div class="globe-still">${logoSvg({ bezel: true })}</div></div>
+<div class="globe" aria-hidden="true"><span class="drg">${DRAGON_SVG}</span></div>
 </div></section>
 ${alphaStrip(c)}
 ${story(c)}

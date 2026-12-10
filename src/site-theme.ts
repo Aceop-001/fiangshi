@@ -32,6 +32,66 @@ export const COPY_SCRIPT_CSP = `${CSP}; script-src 'sha256-${createHash("sha256"
  */
 /** the file name carries the first 10 hex of the file's sha256, so a changed script is a new URL and the old one can be cached forever */
 export const FX_PATH = `/fx.${createHash("sha256").update(readFileSync(join(ROOT, "assets", "fx.js"))).digest("hex").slice(0, 10)}.js`;
+/** The hero dragon: an original drawing in inline SVG (no image file). Pupils, lids and the arm are separate so the
+ * motion layer can make it look at the cursor, blink and wave; without the script it is a still drawing. */
+export const DRAGON_SVG = `<svg class="drg-svg" viewBox="0 0 400 470" width="400" height="470" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<filter id="drg-ink" x="-12%" y="-12%" width="124%" height="124%">
+<feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="w"/>
+<feMorphology in="w" operator="dilate" radius="7" result="d"/>
+<feFlood flood-color="#F1EEE6"/>
+<feComposite in2="d" operator="in" result="o"/>
+<feMerge><feMergeNode in="o"/><feMergeNode in="w"/></feMerge>
+</filter>
+</defs>
+<g filter="url(#drg-ink)" stroke-linecap="round" stroke-linejoin="round">
+<g class="drg-tail">
+<path d="M186 388C232 400 268 386 296 352L306 360C282 412 236 440 182 438Z" fill="#E8432F" stroke="#1C1414" stroke-width="6"/>
+<path d="M300 356c6-18 22-26 34-24-10 6-12 14-8 22 8-10 20-12 30-6-14 4-20 12-20 22 8-4 16-2 20 4-18 2-36 0-56-18z" fill="#F2C15B" stroke="#1C1414" stroke-width="5"/>
+</g>
+<path d="M232 196C304 226 312 304 218 322C140 338 118 398 188 412" fill="none" stroke="#1C1414" stroke-width="72"/>
+<path d="M232 196C304 226 312 304 218 322C140 338 118 398 188 412" fill="none" stroke="#E8432F" stroke-width="60"/>
+<path d="M232 196C304 226 312 304 218 322C140 338 118 398 188 412" fill="none" stroke="#FFD9A8" stroke-width="30" stroke-dasharray="7 15" opacity=".75"/>
+<g fill="#F2C15B" stroke="#1C1414" stroke-width="5">
+<path d="M318 236l26-6-14 22z"/><path d="M332 272l26 4-20 16z"/><path d="M322 310l22 14-24 6z"/><path d="M128 352l-24-10 6 24z"/><path d="M118 390l-24 4 16 18z"/>
+</g>
+<g class="drg-arm-r"><path d="M296 276C318 268 336 256 346 238" fill="none" stroke="#1C1414" stroke-width="20"/><path d="M296 276C318 268 336 256 346 238" fill="none" stroke="#E8432F" stroke-width="9"/>
+<circle cx="350" cy="230" r="14" fill="#E8432F" stroke="#1C1414" stroke-width="6"/><path d="M342 218l-3-9M352 216l1-10M362 222l6-7" stroke="#1C1414" stroke-width="5"/></g>
+<g><path d="M196 316C176 314 160 318 146 310" fill="none" stroke="#1C1414" stroke-width="20"/><path d="M196 316C176 314 160 318 146 310" fill="none" stroke="#E8432F" stroke-width="9"/>
+<circle cx="138" cy="306" r="13" fill="#E8432F" stroke="#1C1414" stroke-width="6"/><path d="M128 298l-8-5M126 308l-10 1M130 318l-7 6" stroke="#1C1414" stroke-width="5"/></g>
+<g><path d="M166 402C150 412 140 424 132 434" fill="none" stroke="#1C1414" stroke-width="20"/><path d="M166 402C150 412 140 424 132 434" fill="none" stroke="#E8432F" stroke-width="9"/>
+<circle cx="128" cy="440" r="13" fill="#E8432F" stroke="#1C1414" stroke-width="6"/><path d="M118 446l-6 6M127 452v9M137 449l6 6" stroke="#1C1414" stroke-width="5"/></g>
+<g><path d="M232 420C238 430 240 440 238 448" fill="none" stroke="#1C1414" stroke-width="20"/><path d="M232 420C238 430 240 440 238 448" fill="none" stroke="#E8432F" stroke-width="9"/>
+<circle cx="238" cy="452" r="12" fill="#E8432F" stroke="#1C1414" stroke-width="6"/><path d="M228 460l-5 6M238 463v8M248 460l5 6" stroke="#1C1414" stroke-width="5"/></g>
+<g fill="#F2C15B" stroke="#1C1414" stroke-width="5">
+<path d="M268 108c22-10 40-4 48 10-12-2-18 2-20 8 14-2 26 6 28 18-12-6-22-4-26 4 12 2 20 12 18 24-10-8-22-10-34-6z"/>
+<path d="M262 186c20 4 30 16 30 30-8-8-16-8-22-4 8 6 10 16 4 24-4-10-14-16-26-16z"/>
+</g>
+<g class="drg-horns" fill="none">
+<path d="M176 104C168 82 150 66 138 44M156 76C148 74 140 68 134 60" stroke="#1C1414" stroke-width="20"/>
+<path d="M176 104C168 82 150 66 138 44M156 76C148 74 140 68 134 60" stroke="#FBEFD2" stroke-width="9"/>
+<path d="M232 100C244 76 262 62 270 38M252 72C262 70 270 64 276 56" stroke="#1C1414" stroke-width="20"/>
+<path d="M232 100C244 76 262 62 270 38M252 72C262 70 270 64 276 56" stroke="#FBEFD2" stroke-width="9"/>
+</g>
+<path d="M204 94C258 90 286 128 280 170C276 206 246 226 214 228L172 232C128 236 96 214 96 184C96 150 116 130 136 116C156 102 178 96 204 94Z" fill="#E8432F" stroke="#1C1414" stroke-width="6"/>
+<path d="M144 176C176 172 200 186 200 206C200 228 176 238 146 238C114 238 92 226 92 206C92 188 114 178 144 176Z" fill="#FF9F86" stroke="#1C1414" stroke-width="6"/>
+<path d="M120 196c3 4 3 9 0 12M158 194c-3 4-3 9 0 12" stroke="#1C1414" stroke-width="6" fill="none"/>
+<path d="M112 222C132 232 156 232 176 220" stroke="#1C1414" stroke-width="5" fill="none"/>
+<path d="M160 226l6 10 5-12z" fill="#FFFFFF" stroke="#1C1414" stroke-width="3.5"/>
+<ellipse cx="230" cy="198" rx="14" ry="8" fill="#FF7A66" opacity=".9"/>
+<path d="M96 206C70 200 56 212 44 224C34 234 22 232 20 222C18 212 28 208 34 214" fill="none" stroke="#1C1414" stroke-width="5"/>
+<path d="M196 214C222 222 232 240 246 252C258 262 270 258 270 248C270 238 260 236 256 242" fill="none" stroke="#1C1414" stroke-width="5"/>
+<g class="drg-eyes">
+<ellipse class="drg-ew l" cx="168" cy="148" rx="30" ry="32" fill="#FFFFFF" stroke="#1C1414" stroke-width="7"/>
+<ellipse class="drg-ew r" cx="234" cy="144" rx="34" ry="35" fill="#FFFFFF" stroke="#1C1414" stroke-width="7"/>
+</g>
+</g>
+<g class="drg-pu l" transform="translate(-6 6)"><circle cx="168" cy="148" r="13" fill="#1C1414"/><circle cx="172" cy="143" r="4" fill="#FFFFFF"/></g>
+<g class="drg-pu r" transform="translate(6 8)"><circle cx="234" cy="144" r="14" fill="#1C1414"/><circle cx="238" cy="139" r="4.5" fill="#FFFFFF"/></g>
+<ellipse class="drg-lid l" cx="168" cy="148" rx="31" ry="33" fill="#E8432F" stroke="#1C1414" stroke-width="7"/>
+<ellipse class="drg-lid r" cx="234" cy="144" rx="35" ry="36" fill="#E8432F" stroke="#1C1414" stroke-width="7"/>
+</svg>`;
 export const FX_TAG = `<script src="${FX_PATH}" defer></script>`;
 export const FX_CSP = `${CSP}; script-src 'self'`;
 export const FX_COPY_CSP = `${CSP}; script-src 'self' 'sha256-${createHash("sha256").update(COPY_SCRIPT, "utf8").digest("base64")}'`;
@@ -620,15 +680,19 @@ footer{margin-top:120px}
 @media(max-width:860px){.hero-in{padding-top:40px;padding-bottom:56px;gap:24px}.hero h1{font-size:clamp(48px,13vw,72px)}.sec{padding-top:72px}.soc{display:none}}
 @media(max-width:860px){.hero-in{grid-template-columns:minmax(0,1fr)}.dial{max-width:150px;order:-1;justify-self:start}}
 /* ==== Motion layer (fx.js). Every rule is under .fxon (the html class the script sets; .fx is taken by the architecture figures): without it the page is static. ==== */
-.globe{position:relative;aspect-ratio:1;width:100%;max-width:560px;justify-self:center}
-.globe-still{width:72%;margin:14%}
-.globe-still svg{display:block;width:100%;height:auto;border-radius:50%}
-.fxon .globe.fx-dragon-on .globe-still{display:none}
-.fx-dragon{position:absolute;inset:-14% -22%;width:144%;height:128%;touch-action:pan-y}
-.fxon .globe::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(142,163,200,.16),rgba(217,181,110,.06) 45%,transparent 70%);filter:blur(30px);pointer-events:none}
+.globe{position:relative;width:100%;max-width:440px;justify-self:center}
+/* the dragon: pupils sit where the drawing has them; with the script they look at the cursor */
+.drg{position:relative;display:block;width:100%;transform-origin:50% 60%;animation:drg-float 5.5s ease-in-out infinite;cursor:var(--cur-hot)}
+.drg svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 18px 40px rgba(255,77,61,.28)) drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.drg .drg-lid{transform:scaleY(0);transform-box:fill-box;transform-origin:50% 0;transition:transform .08s}
+.drg.blink .drg-lid{transform:scaleY(1)}
+.drg .drg-arm-r{transform-box:fill-box;transform-origin:0% 100%;animation:drg-wave 2.6s ease-in-out infinite}
+@keyframes drg-wave{0%,60%,100%{rotate:0deg}70%{rotate:-14deg}80%{rotate:6deg}90%{rotate:-10deg}}
+.drg.hop{animation:drg-hop .9s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes drg-float{0%,100%{translate:0 0;rotate:-2.5deg}50%{translate:0 -14px;rotate:2.5deg}}
+@keyframes drg-hop{0%{scale:1 1}18%{scale:1.12 .86;translate:0 10px}45%{scale:.92 1.1;translate:0 -46px;rotate:-12deg}70%{scale:1.04 .96;translate:0 0;rotate:8deg}100%{scale:1;rotate:0deg}}
+.globe::before{content:"";position:absolute;inset:10%;border-radius:50%;background:radial-gradient(circle,rgba(255,77,61,.22),rgba(217,181,110,.07) 50%,transparent 70%);filter:blur(36px);pointer-events:none}
 .fxon .globe{translate:0 calc(var(--hp,0) * 16vh);scale:calc(1 + var(--hp,0) * .3);opacity:calc(1 - var(--hp,0) * .55)}
-.fxon .globe.ping::after{content:"";position:absolute;inset:20%;border-radius:50%;border:1px solid rgba(242,208,140,.6);pointer-events:none;animation:fx-ping 900ms var(--ease-out) both}
-@keyframes fx-ping{from{scale:.6;opacity:1}to{scale:1.5;opacity:0}}
 .fx-liquid{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;animation:fade 1.4s var(--ease-out) 150ms forwards}
 .fxon .fx-liquid-on>.rain{display:none}
 .fxon .hero.fx-liquid-on,.fxon .g-hero.fx-liquid-on{isolation:isolate;overflow-x:clip}
@@ -656,14 +720,14 @@ footer{margin-top:120px}
 .fxon .shake{animation:fx-shake 420ms 240ms both}
 @keyframes fx-slam{0%{scale:2.8;rotate:-16deg;opacity:0;filter:blur(6px)}55%{scale:.9;rotate:2deg;opacity:1;filter:none}100%{scale:1;rotate:0deg;opacity:1}}
 @keyframes fx-shake{0%,100%{translate:0 0}20%{translate:-5px 2px}40%{translate:4px -3px}60%{translate:-3px 1px}80%{translate:2px 0}}
-@media(max-width:860px){.globe{max-width:320px;order:-1;justify-self:center;margin:-10px 0 -20px}}
+@media(max-width:860px){.globe{max-width:240px;order:-1;justify-self:center;margin:0 0 8px}}
 /* the pointer: an ivory arrow with a gilt edge and a spark; over anything clickable it turns gold and grows a small red heart. Plain CSS cursors (img-src data:), drawn by the system, so nothing follows the mouse and it works without the script. */
 :root{--cur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M5 3.5V22.6l5.3-4.9 3.4 7.7 3.5-1.5-3.4-7.5 7-.2z' fill='%23F1EEE6' stroke='%2305080F' stroke-width='3.2' stroke-linejoin='round' paint-order='stroke'/%3E%3Cpath d='M5 3.5V22.6l5.3-4.9 3.4 7.7 3.5-1.5-3.4-7.5 7-.2z' fill='%23F1EEE6' stroke='%23D9B56E' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M25 3.5c.4 2.2 1.1 2.9 3.3 3.3-2.2.4-2.9 1.1-3.3 3.3-.4-2.2-1.1-2.9-3.3-3.3 2.2-.4 2.9-1.1 3.3-3.3z' fill='%23F2D08C' stroke='%2305080F' stroke-width='.9'/%3E%3C/svg%3E") 5 3,auto;--cur-hot:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M5 3.5V22.6l5.3-4.9 3.4 7.7 3.5-1.5-3.4-7.5 7-.2z' fill='%23F2D08C' stroke='%2305080F' stroke-width='3.2' stroke-linejoin='round' paint-order='stroke'/%3E%3Cpath d='M5 3.5V22.6l5.3-4.9 3.4 7.7 3.5-1.5-3.4-7.5 7-.2z' fill='%23F2D08C' stroke='%23FFF6E0' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M25.2 11.2c-2.6-1.7-4.2-3.1-4.2-4.9 0-1.2.9-2 2-2 .9 0 1.6.5 2.2 1.3.6-.8 1.3-1.3 2.2-1.3 1.1 0 2 .8 2 2 0 1.8-1.6 3.2-4.2 4.9z' fill='%23FF4D3D' stroke='%2305080F' stroke-width='.9'/%3E%3C/svg%3E") 5 3,pointer}
 html{cursor:var(--cur)}
 a,a *,button,button *,summary,summary *,label,select,[role=button],.mag,.stamp.slam,input[type=submit],input[type=radio]+label{cursor:var(--cur-hot)!important}
 input:not([type=submit]):not([type=radio]):not([type=checkbox]),textarea,pre,code{cursor:text!important}
 @media(hover:none){html{cursor:auto}}
-@media(prefers-reduced-motion:reduce){.fxon .kt .ki{transition:none;transform:none}.fxon .stamp.slam,.fxon .shake{animation:none}.fxon .globe{translate:none;scale:none;opacity:1}.fxon #story .ch-in,.fxon #story .ch-no{opacity:1;translate:none;scale:none}}
+@media(prefers-reduced-motion:reduce){.fxon .kt .ki{transition:none;transform:none}.fxon .stamp.slam,.fxon .shake{animation:none}.fxon .globe{translate:none;scale:none;opacity:1}.drg,.drg.hop,.drg .drg-arm-r{animation:none}.fxon #story .ch-in,.fxon #story .ch-no{opacity:1;translate:none;scale:none}}
 
 @media(max-width:860px){
 .doc-wrap{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:30px}

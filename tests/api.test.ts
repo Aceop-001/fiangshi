@@ -7,7 +7,7 @@ import { demoXPayment, paymentRequired, verifyXPayment } from "../src/adapters/x
 import { startServer } from "../src/api/server.js";
 import { modelCalls } from "../src/adapters/serv.js";
 import { tmp } from "./helpers.js";
-import { FX_CSP, FX_PATH, FX_TAG, OUTBOUND_LINKS } from "../src/site-theme.js";
+import { DRAGON_SVG, FX_CSP, FX_PATH, FX_TAG, OUTBOUND_LINKS } from "../src/site-theme.js";
 
 const PAYTO = "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed"; // EIP-55 example vector (dry-run demo only)
 const FROM = "0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359";
@@ -178,7 +178,7 @@ describe("HTTP API", () => {
       // no external asset, link or form target, except plain <a> links to the project's own pages (GitHub, X)
       const own = OUTBOUND_LINKS.reduce((b, u) => b.split(`<a href="${u}"`).join("<a href=\"OWN\""), r.body);
       expect(own).not.toMatch(/(src|href|action)="https?:/i);
-      expect(r.body).not.toMatch(/@import|url\((?!"data:|\/fonts\/)/i); // inline data, or the site's own fonts on the same origin
+      expect(r.body).not.toMatch(/@import|url\((?!"data:|\/fonts\/|#)/i); // inline data, the site's own fonts on the same origin, or a #fragment inside the page (the dragon's SVG filter)
     }
   });
   it("/ lists every census payee with a receipt link, and the six vows", async () => {
@@ -279,14 +279,16 @@ describe("HTTP API", () => {
     expect(cli).toContain('class="nx" href="/pricing"'); // reading order: CLI, then Pricing (2026-11-24), then Architecture
     expect(cli.replace(FX_TAG, "")).not.toMatch(/<script/i);
   });
-  it("the hero is the check panel alone: no clock, no poster, no dragon, no images", async () => {
+  it("the hero is the check panel and an inline SVG dragon: no image file, no clock, no poster", async () => {
     const home = (await get("/")).body;
     expect(home.replace(FX_TAG, "")).not.toMatch(/<script/i); // nothing but the self-hosted motion layer
     expect(home).not.toContain('class="clock"');
     expect(home).toContain('<form class="probe"');
-    expect(home).not.toMatch(/(src|href)="\/assets\//); // no image or asset link (an endpoint URL may contain /assets/)
-    expect(home).not.toMatch(/<img/i);
-    for (const a of ["/assets/guardian-poster.webp", "/assets/dragon.webp", "/assets/ticket.webp"]) expect((await get(a)).status).toBe(404);
+    expect(home).not.toMatch(/(src|href)="\/assets\//); // no raw asset link (an endpoint URL may contain /assets/)
+    expect(home).not.toMatch(/<img/i); // the dragon is drawn in the page, not loaded
+    expect(home).toContain(DRAGON_SVG);
+    expect(DRAGON_SVG).not.toMatch(/href=|url\((?!#)/); // no external reference inside the drawing
+    for (const a of ["/assets/guardian-poster.webp", "/assets/dragon.webp", "/assets/ticket.webp", "/dragon.webp"]) expect((await get(a)).status).toBe(404);
   });
   it("/report computes the lab history from fixtures/lab and lists every run", async () => {
     const body = (await get("/report")).body;

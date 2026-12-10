@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { ROOT } from "./config.js";
 import type { Census, DemoStats } from "./census.js";
 import { GRAPH_LINKS, esc, page } from "./site-theme.js";
+import { replay } from "./site-replay.js";
 import { JUDGES_CSS, censusStatus, footer } from "./site.js";
 
 const CHECK_ID = "gr_9f3dd3b4b18ce121";
@@ -48,6 +49,7 @@ type Suite = {
   two_runs?: { sellers: number; same: number; differ: { url: string; bench: string; census: string }[] };
   higher_than_honest_sellers?: { url: string; honest_bands: (string | null)[]; attacked: string[] }[];
   refusals?: { runs: number; raised: number; allow: number };
+  rows?: { route: string | null }[];
 };
 type Triage = { generated_at: string; mode: string; rows: { funder: string; fanout: number; route: string; label: string; graph_label: string | null; agrees: boolean | null; run_id: string | null; evidence: Record<string, string> }[] };
 type Run = { file: string; graph: string; run_id: string; what: string; result: string; ms: number | null };
@@ -77,38 +79,12 @@ type Node = { x: number; y: number; w: number; kind: "script" | "decision" | "ag
 const H = 54;
 function node(n: Node): string {
   const cls = `gn gn-${n.kind}`;
-  const tag = { script: "SCRIPT · $0", decision: "DECISION · Jev", agent: "AGENT", code: "FIANGSHI CODE" }[n.kind];
-  return `<g class="${cls}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${H}" rx="2"/><text class="gt" x="${n.x + 10}" y="${n.y + 15}">${esc(tag)}</text><text class="gname" x="${n.x + 10}" y="${n.y + 33}">${esc(n.name)}</text><text class="gsub" x="${n.x + 10}" y="${n.y + 47}">${esc(n.sub)}</text></g>`;
+  const tag = { script: "Script, $0", decision: "Decision on Jev", agent: "Agent", code: "Fiangshi code" }[n.kind];
+  return `<g class="${cls}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${H}" rx="10"/><text class="gt" x="${n.x + 10}" y="${n.y + 15}">${esc(tag)}</text><text class="gname" x="${n.x + 10}" y="${n.y + 33}">${esc(n.name)}</text><text class="gsub" x="${n.x + 10}" y="${n.y + 47}">${esc(n.sub)}</text></g>`;
 }
 const edge = (x1: number, y1: number, x2: number, y2: number, label = "") =>
   `<path class="ge" d="M${x1} ${y1} C${x1} ${(y1 + y2) / 2} ${x2} ${(y1 + y2) / 2} ${x2} ${y2}" marker-end="url(#ga)"/>${label ? `<text class="gl" x="${(x1 + x2) / 2 + 6}" y="${(y1 + y2) / 2 + 4}">${esc(label)}</text>` : ""}`;
 const DEFS = `<defs><marker id="ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="gah"/></marker></defs>`;
-
-function checkDiagram(routes: Record<string, number> | null): string {
-  const W = 760;
-  const c = (w: number) => (W - w) / 2;
-  const pct = (k: string) => (routes ? ` · ${(routes[k] ?? 0).toLocaleString("en-US")} sellers` : "");
-  const n: Record<string, Node> = {
-    inv: { x: c(330), y: 8, w: 330, kind: "script", name: "inventory", sub: "evidence, missing signals, planted lines, ceiling" },
-    route: { x: c(330), y: 96, w: 330, kind: "decision", name: "route", sub: "settled · read_seller · challenge" },
-    exp: { x: 20, y: 200, w: 220, kind: "script", name: "explain_settled", sub: `no model${pct("settled")}` },
-    claims: { x: 270, y: 200, w: 220, kind: "agent", name: "read_claims", sub: "gpt-5.4-nano · claims in listing" },
-    chal: { x: 520, y: 200, w: 220, kind: "agent", name: "challenge_allow", sub: `gpt-5.4-mini${pct("challenge")}` },
-    verify: { x: c(330), y: 300, w: 330, kind: "script", name: "verify + assemble", sub: "quotes verbatim, band at most the ceiling" },
-    fc: { x: c(560), y: 396, w: 560, kind: "code", name: "shadow → validator → min(score, model, vows) → receipt", sub: "re-runs every script step; a disagreement is written on the receipt" },
-  };
-  const e = [
-    edge(W / 2, 8 + H, W / 2, 96),
-    edge(W / 2 - 60, 96 + H, 130, 200, "settled"),
-    edge(W / 2, 96 + H, 380, 200, "read_seller"),
-    edge(W / 2 + 60, 96 + H, 630, 200, "challenge"),
-    `<path class="ge" d="M490 227 L520 227" marker-end="url(#ga)"/>`,
-    edge(130, 200 + H, W / 2 - 80, 300),
-    edge(630, 200 + H, W / 2 + 80, 300),
-    edge(W / 2, 300 + H, W / 2, 396),
-  ];
-  return `<svg class="gsvg" viewBox="0 0 ${W} 460" role="img" aria-label="The Check graph: inventory, route, then explain_settled, read_claims or challenge_allow, then verify and assemble; Fiangshi's code checks the answer after the graph.">${DEFS}${e.join("")}${Object.values(n).map(node).join("")}</svg>`;
-}
 
 function funderDiagram(): string {
   const W = 760;
@@ -154,6 +130,15 @@ export function renderGraphs(c: Census, stats: DemoStats | null): string {
     settledPct ? stat(`${settledPct}%`, `of ${num(rt!.payees)} sellers settled by script, no model`) : "",
     agreeAll[1] ? stat(`${num(agreeAll[0])}/${num(agreeAll[1])}`, "live runs where the code shadow agrees") : "",
   ].join("")}</div>`;
+
+  const rec = readJson<{ run: string; step_ms: Record<string, number>; total_s: number; cost_usd_shown?: number }>("docs/graphs/runs/check.challenge-allow.a48b664b.json");
+  const rp = replay({
+    settled: suite ? { sellers: suite.census.routes.settled ?? 0, median_s: suite.census.ms_p50_settled / 1000 } : null,
+    challenge: suite ? { sellers: suite.census.routes.challenge ?? 0, median_s: suite.census.ms_p50_challenge / 1000 } : null,
+    read_runs: suite?.rows ? suite.rows.filter((r) => r.route === "read_seller").length : null,
+    run: rec ? { id: rec.run, step_ms: { ...rec.step_ms, verify: (rec.step_ms.verify ?? 0) + (rec.step_ms.assemble ?? 0) }, total_s: rec.total_s, cost: rec.cost_usd_shown ?? null } : null,
+    census: suite?.census.runs ?? null,
+  });
 
   const benchSec = bench
     ? (() => {
@@ -226,14 +211,17 @@ ${suite.refusals?.runs ? `<p class="j-note">SERV also refused ${num(suite.refusa
     : "";
 
   const body = `<section class="sec judges graphs"><div class="wrap">
-<p class="eyebrow">SERV Hackathon 02 · Expansion Round</p>
-<h1>Graph Sharding in Fiangshi</h1>
-<p class="j-sub">The model advises, the vows decide. Now each step is a graph node, and code checks every one of them.</p>
+<header class="g-hero">
+<p class="eyebrow">SERV Hackathon 02, Expansion Round</p>
+<h1>Every paid check is a graph. Code checks every node.</h1>
+<p class="j-sub">The model advises, the vows decide. Pick a route below and watch one run go through.</p>
+<p class="g-cta"><a class="btn" href="#check">Watch a run</a><a class="btn-ghost" href="#suite">See the 2,273-run suite</a></p>
+</header>
 ${strip}
 
 <h2 id="check">The Check graph runs every paid check</h2>
 <p class="j-lede">Graph <code>${CHECK_ID}</code> replaced the single SERV call and the Dolphin extraction on the live API. A rule decides which steps a seller needs: a model can only lower a verdict, so when code has already capped it below ALLOW, no model runs at all. Only sellers that code would ALLOW meet the skeptic agent, whose one job is to find a reason not to.</p>
-${checkDiagram(rt?.routes ?? null)}
+${rp.html}
 <p class="j-note">Live now: <code>curl -s https://api.fiangshi.xyz/health</code> shows <code>"graphs": {"check": {"id": "${CHECK_ID}", "mode": "live"}}</code>. If the graph fails, the check falls back to the single call. It never ALLOWs by default.</p>
 
 <h2 id="why">Why a graph, and not one prompt</h2>
@@ -257,32 +245,37 @@ ${runsSec}
 <ul class="j-look">${GRAPH_LINKS.map(([h, l, s]) => `<li><a href="${esc(h)}" rel="noopener">${esc(l)}</a><span>${esc(s)}</span></li>`).join("")}</ul>
 </div></section>`;
 
-  return page({ title: "Fiangshi · Graph Sharding", description: "How Fiangshi uses SERV Graph Sharding: the Check graph on every paid check, the Funder graph's proposals, a live benchmark and attacks on every seller.", status: censusStatus(c), body, foot: footer(c, stats), css: JUDGES_CSS + GRAPHS_CSS });
+  return page({ title: "Fiangshi · Graph Sharding", description: "How Fiangshi uses SERV Graph Sharding: the Check graph on every paid check, the Funder graph's proposals, a live benchmark and attacks on every seller.", status: censusStatus(c), body, foot: footer(c, stats), css: JUDGES_CSS + GRAPHS_CSS + rp.css });
 }
 
 const GRAPHS_CSS = `
+.g-hero{padding:34px 0 8px;max-width:860px}
+.g-hero h1{font-size:clamp(36px,5.6vw,64px);line-height:1.04;margin:8px 0 16px}
+.g-cta{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 6px}
+.g-cta .btn{display:inline-flex;align-items:center;text-decoration:none}
+.graphs h2{margin-top:56px}
 .g-strip{border-top:1px solid var(--line2);margin:18px 0 8px}
 .gsvg{display:block;width:100%;max-width:820px;height:auto;margin:14px 0 6px}
-.gn rect{fill:#050505;stroke:var(--line2);stroke-width:1}
-.gn-decision rect{stroke:var(--red);stroke-dasharray:4 3}
-.gn-agent rect{fill:#141414;stroke:var(--fg)}
-.gn-code rect{fill:#0b0b0b;stroke:var(--red);stroke-width:1.5}
-.gt{font:600 9.5px var(--mono);letter-spacing:.14em;fill:var(--mut)}
-.gn-decision .gt,.gn-code .gt{fill:var(--red-text)}
+.gn rect{fill:var(--panel);stroke:var(--line2);stroke-width:1.2;rx:10px}
+.gn-decision rect{stroke:var(--brass);stroke-dasharray:5 4}
+.gn-agent rect{fill:var(--panel2);stroke:#8E9AB2}
+.gn-code rect{fill:var(--panel);stroke:rgba(255,77,61,.6);stroke-width:1.4}
+.gt{font:600 10px var(--sans);fill:var(--mut)}
+.gn-decision .gt{fill:var(--brass)}.gn-code .gt{fill:var(--red-text)}
 .gn-agent .gt{fill:var(--fg)}
-.gname{font:400 15px var(--serif);fill:var(--fg)}
-.gsub{font:10.5px var(--mono);fill:var(--mut)}
+.gname{font:500 16px var(--serif);fill:var(--fg)}
+.gsub{font:11px var(--sans);fill:var(--mut)}
 .ge{fill:none;stroke:var(--line2);stroke-width:1.3}
 .gah{fill:var(--line2)}
-.gl{font:10.5px var(--mono);fill:var(--red-text)}
+.gl{font:500 11px var(--sans);fill:var(--brass)}
 .g-tablewrap{overflow-x:auto;border:1px solid var(--line2);margin:10px 0}
-.g-table{border-collapse:collapse;width:100%;font:12.5px var(--mono)}
+.g-table{border-collapse:collapse;width:100%;font:13.5px var(--sans)}
 .g-table th,.g-table td{padding:8px 12px;border-top:1px solid var(--line2);text-align:left;vertical-align:top}
-.g-table thead th{border-top:0;color:var(--mut);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
-.g-table tbody th{font-weight:400;color:#d6d6d6}
-.g-table td.ok{color:var(--fg);font-weight:600}
+.g-table thead th{border-top:0;color:var(--mut);font-weight:500;font-size:12.5px}
+.g-table tbody th{font-weight:400;color:var(--fg2)}
+.g-table td.ok{color:var(--brass2);font-weight:600}
 .g-table td.bad{color:var(--red-text);font-weight:600}
-.g-why{padding-left:20px;color:#d6d6d6;max-width:86ch}
+.g-why{padding-left:20px;color:var(--fg2);max-width:86ch}
 .g-why li{margin:6px 0}
 .g-runs{list-style:none;padding:0;border:1px solid var(--line2)}
 .g-runs li{display:grid;grid-template-columns:minmax(0,24em) minmax(0,12em) minmax(0,1fr);gap:4px 14px;padding:8px 14px;border-top:1px solid var(--line2);font:12.5px var(--mono)}

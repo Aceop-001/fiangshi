@@ -7,13 +7,14 @@
  */
 
 const FG = "#f2f2f2";
-const MUT = "#9c9c9c";
-const DIM = "#3d3d3d";
-const RED = "#e5191c";
-const REDT = "#ff4b41";
-const GREY = "#8a8a8a";
+const MUT = "#8E9AB2";
+const DIM = "#2B3A5C";
+const RED = "#FF4D3D";
+const GILT = "#D9B56E";
+const REDT = "#FF6B5E";
+const GREY = "#8E9AB2";
 const MONO = `font-family="ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace"`;
-const SERIF = `font-family="'Times New Roman',Times,serif"`;
+const SERIF = `font-family="'Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif"`;
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const f = (n: number) => Number(n.toFixed(4)).toString();
@@ -36,7 +37,7 @@ function mark(band: "ALLOW" | "REVIEW" | "BLOCK", x: number, y: number, s = 10):
 function stamp(band: "ALLOW" | "REVIEW" | "BLOCK", x: number, y: number, label: string): string {
   const col = band === "BLOCK" ? RED : band === "REVIEW" ? GREY : FG;
   const w = 32 + label.length * 8.6;
-  return `<rect x="${x}" y="${y - 13}" width="${f(w)}" height="26" fill="#000" stroke="${col}" stroke-width="1.5"/>${mark(band, x + 13, y)}<text x="${x + 24}" y="${y + 4.5}" fill="${col}" font-size="12" font-weight="700" letter-spacing="1.2" ${MONO}>${esc(label)}</text>`;
+  return `<rect x="${x}" y="${y - 13}" width="${f(w)}" height="26" fill="#0B1222" stroke="${col}" stroke-width="1.5"/>${mark(band, x + 13, y)}<text x="${x + 24}" y="${y + 4.5}" fill="${col}" font-size="12" font-weight="700" letter-spacing="1.2" ${MONO}>${esc(label)}</text>`;
 }
 
 /* ---------------------------------------------------------------- 0. the map ----------------------------------- */
@@ -67,14 +68,14 @@ function mapFigure(): string {
   out += `<path d="M120 72 L120 102" stroke="${DIM}" stroke-width="1.5"/><path d="M120 152 L120 ${sy(0)} L${X} ${sy(0)}" stroke="${DIM}" stroke-width="1.5" fill="none"/>`;
   out += `<path d="M380 72 L380 176" stroke="${DIM}" stroke-width="1.5"/><path d="M640 72 L640 140 Q640 160 620 160 L400 160 Q380 160 380 176" stroke="${DIM}" stroke-width="1.5" fill="none"/>`;
   // the server frame
-  out += `<rect x="${X - 22}" y="176" width="${W + 44}" height="${ys[7]! + H + 18 - 176}" fill="none" stroke="${RED}" stroke-width="1.5"/><rect x="${X - 6}" y="168" width="226" height="16" fill="#000"/><text x="${X}" y="180" fill="${REDT}" font-size="11" letter-spacing="1.2" ${MONO}>FIANGSHI · src/api/server.ts</text>`;
+  out += `<rect x="${X - 22}" y="176" width="${W + 44}" height="${ys[7]! + H + 18 - 176}" fill="none" stroke="${GILT}" stroke-width="1.5"/><rect x="${X - 6}" y="168" width="226" height="16" fill="#0B1222"/><text x="${X}" y="180" fill="${GILT}" font-size="11" letter-spacing="1.2" ${MONO}>FIANGSHI · src/api/server.ts</text>`;
   // step boxes, lit as the request passes
   steps.forEach(([name, file, what], k) => {
     const y = ys[k]!;
     const a = tk(k);
     const b = a + 0.075;
-    const lit = k === 1 ? RED : FG;
-    out += `<rect x="${X}" y="${y}" width="${W}" height="${H}" fill="#000" stroke="${DIM}" stroke-width="1.5"><animate attributeName="stroke" values="${DIM};${DIM};${lit};${lit};${DIM};${DIM}" keyTimes="0;${f(a - 0.001)};${f(a)};${f(b)};${f(b + 0.001)};1" dur="${dur}s" repeatCount="indefinite"/></rect>`;
+    const lit = k === 1 ? RED : GILT;
+    out += `<rect x="${X}" y="${y}" width="${W}" height="${H}" fill="#0B1222" stroke="${DIM}" stroke-width="1.5"><animate attributeName="stroke" values="${DIM};${DIM};${lit};${lit};${DIM};${DIM}" keyTimes="0;${f(a - 0.001)};${f(a)};${f(b)};${f(b + 0.001)};1" dur="${dur}s" repeatCount="indefinite"/></rect>`;
     out += `<text x="${X + 12}" y="${y + 20}" fill="${REDT}" font-size="11" ${MONO}>${k + 1}</text><text x="${X + 28}" y="${y + 20}" fill="${FG}" font-size="15.5" ${SERIF}>${esc(name)}</text><text x="${X + W - 10}" y="${y + 19}" text-anchor="end" fill="${MUT}" font-size="9.5" ${MONO}>${esc(file)}</text><text x="${X + 28}" y="${y + 37}" fill="${MUT}" font-size="10.5" ${MONO}>${esc(what)}</text>`;
     if (k < 7) out += `<path d="M${cx} ${y + H} L${cx} ${y + H + G}" stroke="${DIM}" stroke-width="1.5"/>`;
   });
@@ -85,14 +86,14 @@ function mapFigure(): string {
   out += box(590, ys[4]! + 22, 150, 46, "Dolphin", "reads names");
   out += box(590, ys[7]! - 4, 150, 54, "Ledger", "data/ledger.jsonl");
   out += box(20, ys[2]! - 4, 150, 54, "Census", "1,923 payees, free");
-  out += `<rect x="20" y="${ys[1]! - 4}" width="150" height="54" fill="#000" stroke="${RED}" stroke-width="1.2" stroke-dasharray="4 3"/><text x="95" y="${ys[1]! + 17}" text-anchor="middle" fill="${REDT}" font-size="12" font-weight="700" ${MONO}>BLOCK · $0.00</text><text x="95" y="${ys[1]! + 35}" text-anchor="middle" fill="${MUT}" font-size="10" ${MONO}>no data, no model</text>`;
+  out += `<rect x="20" y="${ys[1]! - 4}" width="150" height="54" fill="#0B1222" stroke="${RED}" stroke-width="1.2" stroke-dasharray="4 3"/><text x="95" y="${ys[1]! + 17}" text-anchor="middle" fill="${REDT}" font-size="12" font-weight="700" ${MONO}>BLOCK · $0.00</text><text x="95" y="${ys[1]! + 35}" text-anchor="middle" fill="${MUT}" font-size="10" ${MONO}>no data, no model</text>`;
   const wire = (x1: number, y1: number, x2: number, y2: number, c = DIM, dash = "4 4") => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${c}" stroke-width="1.5" stroke-dasharray="${dash}" fill="none"/>`;
   out += wire(X + W, sy(0), 590, sy(0)) + wire(X + W, sy(2), 590, sy(2)) + wire(X + W, sy(4) - 8, 590, sy(4) - 9) + wire(X + W, sy(4) + 8, 590, sy(4) + 45) + wire(X + W, sy(7), 590, sy(7));
   out += wire(170, sy(2), X, sy(2)) + wire(X, sy(1), 170, sy(1), RED, "3 3");
   // output
   const oy = ys[7]! + H + 46;
   out += `<path d="M${cx} ${ys[7]! + H} L${cx} ${oy}" stroke="${DIM}" stroke-width="1.5"/>`;
-  out += `<rect x="${X - 40}" y="${oy}" width="${W + 80}" height="54" fill="#000" stroke="${FG}" stroke-width="1.2"><animate attributeName="stroke-width" values="1.2;1.2;3;3;1.2" keyTimes="0;0.86;0.87;0.98;1" dur="${dur}s" repeatCount="indefinite"/></rect>`;
+  out += `<rect x="${X - 40}" y="${oy}" width="${W + 80}" height="54" fill="#0B1222" stroke="${FG}" stroke-width="1.2"><animate attributeName="stroke-width" values="1.2;1.2;3;3;1.2" keyTimes="0;0.86;0.87;0.98;1" dur="${dur}s" repeatCount="indefinite"/></rect>`;
   out += `${mark("ALLOW", X - 22, oy + 21, 10)}${mark("REVIEW", X - 6, oy + 21, 10)}${mark("BLOCK", X + 10, oy + 21, 10)}<text x="${X + 24}" y="${oy + 25}" fill="${FG}" font-size="14" ${SERIF}>verdict + quoted evidence + receipt id</text><text x="${X - 28}" y="${oy + 43}" fill="${MUT}" font-size="10.5" ${MONO}>back to the agent; its own wallet pays, or not</text>`;
   // the moving request
   const pk = (d: string, a: number, b: number, c = FG) => packet(d, a, b, c, dur);
@@ -151,12 +152,12 @@ function checksFigure(): string {
     // station dots: lit when the token reaches them; dim beyond the stop
     xs.forEach((x, i) => {
       if (i > L.stop) {
-        out += `<circle cx="${x}" cy="${L.y}" r="4.5" fill="#000" stroke="${DIM}" stroke-width="1.5"/>`;
+        out += `<circle cx="${x}" cy="${L.y}" r="4.5" fill="#0B1222" stroke="${DIM}" stroke-width="1.5"/>`;
         return;
       }
       const ti = t0 + ((L.tEnd - t0) * i) / Math.max(1, L.stop);
       const lit = i === L.stop ? col : FG;
-      out += `<circle cx="${x}" cy="${L.y}" r="5" fill="#000" stroke="${MUT}" stroke-width="1.5"><animate attributeName="fill" values="#000;#000;${lit};${lit};#000" keyTimes="0;${f(Math.max(0.0001, ti - 0.001))};${f(ti)};0.97;1" dur="${dur}s" repeatCount="indefinite"/></circle>`;
+      out += `<circle cx="${x}" cy="${L.y}" r="5" fill="#0B1222" stroke="${MUT}" stroke-width="1.5"><animate attributeName="fill" values="#0B1222;#0B1222;${lit};${lit};#000" keyTimes="0;${f(Math.max(0.0001, ti - 0.001))};${f(ti)};0.97;1" dur="${dur}s" repeatCount="indefinite"/></circle>`;
     });
     // the moving request
     out += `<g class="fx-move"><circle r="8" cy="${L.y}" cx="${x0}" fill="${col}" opacity=".25"><animate attributeName="cx" values="${x0};${x0};${end};${end}" keyTimes="0;${t0};${f(L.tEnd)};1" dur="${dur}s" repeatCount="indefinite"/></circle><circle r="4" cy="${L.y}" cx="${x0}" fill="${col}"><animate attributeName="cx" values="${x0};${x0};${end};${end}" keyTimes="0;${t0};${f(L.tEnd)};1" dur="${dur}s" repeatCount="indefinite"/></circle></g>`;
@@ -172,7 +173,7 @@ function checksFigure(): string {
 /* ---------------------------------------------------------------- 2. who talks to whom ---------------------------- */
 
 function box(x: number, y: number, w: number, h: number, title: string, sub: string, hot = false): string {
-  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#000" stroke="${hot ? RED : FG}" stroke-width="${hot ? 2 : 1.2}"/><text x="${x + w / 2}" y="${y + h / 2 - 3}" text-anchor="middle" fill="${FG}" font-size="${hot ? 19 : 16}" ${SERIF}>${esc(title)}</text><text x="${x + w / 2}" y="${y + h / 2 + 15}" text-anchor="middle" fill="${MUT}" font-size="10.5" letter-spacing=".8" ${MONO}>${esc(sub)}</text>`;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#0B1222" stroke="${hot ? RED : FG}" stroke-width="${hot ? 2 : 1.2}"/><text x="${x + w / 2}" y="${y + h / 2 - 3}" text-anchor="middle" fill="${FG}" font-size="${hot ? 19 : 16}" ${SERIF}>${esc(title)}</text><text x="${x + w / 2}" y="${y + h / 2 + 15}" text-anchor="middle" fill="${MUT}" font-size="10.5" letter-spacing=".8" ${MONO}>${esc(sub)}</text>`;
 }
 
 function packet(path: string, a: number, b: number, colour: string, dur: number, label?: string, lx?: number, ly?: number): string {
@@ -218,7 +219,7 @@ function flowFigure(): string {
   ];
   out += steps.map((s) => packet(s[0], s[1], s[2], s[3], dur, s[4], s[5], s[6])).join("");
   // the payment, only after the verdict
-  out += `<g class="fx-move" opacity="0">${show(0.74, 0.9, dur)}<g><animateMotion dur="${dur}s" repeatCount="indefinite" path="M90 220 Q90 340 300 340 L590 340 Q670 340 670 318" keyPoints="0;0;1;1" keyTimes="0;0.74;0.9;1" calcMode="linear"/><circle r="10" fill="${RED}"/><text y="4" text-anchor="middle" fill="#000" font-size="11" font-weight="700" ${MONO}>$</text></g></g>`;
+  out += `<g class="fx-move" opacity="0">${show(0.74, 0.9, dur)}<g><animateMotion dur="${dur}s" repeatCount="indefinite" path="M90 220 Q90 340 300 340 L590 340 Q670 340 670 318" keyPoints="0;0;1;1" keyTimes="0;0.74;0.9;1" calcMode="linear"/><circle r="10" fill="${RED}"/><text y="4" text-anchor="middle" fill="#0B1222" font-size="11" font-weight="700" ${MONO}>$</text></g></g>`;
   // Fiangshi works inside: three ticks while waiting on the others
   out += `<g opacity="0" class="fx-end">${show(0.62, 0.97, dur)}${mark("ALLOW", 330, 216, 9)}<text x="342" y="220" fill="${FG}" font-size="10.5" letter-spacing=".8" ${MONO}>VERDICT SEALED</text></g>`;
   // narration
@@ -269,7 +270,7 @@ function chainFigure(): string {
   const bands = ["ALLOW", "BLOCK", "REVIEW", "ALLOW"];
   let out = "";
   xs.forEach((x, i) => {
-    out += `<rect x="${x}" y="40" width="150" height="112" fill="#000" stroke="${FG}" stroke-width="1.2"/>`;
+    out += `<rect x="${x}" y="40" width="150" height="112" fill="#0B1222" stroke="${FG}" stroke-width="1.2"/>`;
     out += `<text x="${x + 12}" y="62" fill="${MUT}" font-size="10.5" letter-spacing="1" ${MONO}>RECEIPT ${i + 1}</text>`;
     out += `<text x="${x + 12}" y="84" fill="${FG}" font-size="11.5" ${MONO}>prev ${i ? hashes[i - 1] : "0000…00"}</text>`;
     out += `<text x="${x + 12}" y="104" fill="${FG}" font-size="11.5" ${MONO}>band ${i === 2 ? "" : bands[i]}</text>`;
@@ -342,9 +343,9 @@ export function figureHtml(key: string, n: number): string | null {
 }
 
 export const FIGURE_CSS = `
-.fxfig{margin:22px 0 30px;border:1px solid var(--line2);padding:16px 16px 14px;background:#000}
+.fxfig{margin:22px 0 30px;border:1px solid var(--line2);border-radius:20px;padding:20px 20px 16px;background:radial-gradient(120% 80% at 20% 0%,rgba(217,181,110,.06),transparent 60%),rgba(14,21,38,.6);box-shadow:0 40px 120px -40px rgba(0,0,0,.85)}
 .fxfig figcaption{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
-.fxfig figcaption .eyebrow{color:var(--red-text)}
+.fxfig figcaption .eyebrow{color:var(--brass)}
 .fxfig figcaption b{font:400 21px/1.2 var(--serif)}
 .fxwrap{overflow-x:auto}
 .fx{display:block;width:100%;min-width:620px;height:auto}

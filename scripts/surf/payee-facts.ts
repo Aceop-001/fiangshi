@@ -106,8 +106,14 @@ export async function runAsync(payees: string[], days: number, template: Templat
     calls.push({ label: "onchain-sql-job-get", ms: Date.now() - t, credits: e.meta?.credits_used ?? null, envelope: e });
     status = (e.data as { status?: string } | undefined)?.status ?? `error:${e.error?.code}`;
     if (e.error) break;
+    if (status === "failed" || status === "canceled") {
+      // 2026-12-10: a failed job used to come back as "no rows", which read as "no activity" for every payee in it.
+      // A failed job is an error: the caller bisects on a scan-limit failure and stops on anything else.
+      const err = (e.data as { error?: { code?: string; message?: string } }).error;
+      throw new Error(`async job ${job.job_id} ${status}: ${err?.code ?? "no code"}: ${err?.message ?? ""}`);
+    }
   }
-  if (status !== "succeeded") return { calls, rows: [] };
+  if (status !== "succeeded") throw new Error(`async job ${job.job_id} did not finish (${status})`);
   const t = Date.now();
   const res = surf(["onchain-sql-job-results", job.job_id]);
   calls.push({ label: "onchain-sql-job-results", ms: Date.now() - t, credits: res.meta?.credits_used ?? null, envelope: res });

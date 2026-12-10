@@ -414,7 +414,7 @@ async function runAudit(sample: Sample, samplePath: string, opts: RunOpts): Prom
       const msg = (e as Error).message;
       // scan-size refusals are billed but deterministic: the caller bisects instead of stopping (never re-sends the same set)
       // a call killed at the per-call timeout (spawnSync status null) is treated the same way: billed, no rows, never re-sent
-      if (opts.bisectMin !== undefined && /SYNC_QUERY_REQUIRES_ASYNC|scans too many rows|exit_null/.test(msg)) throw new ScanRefused(/exit_null/.test(msg) ? `killed at the ${process.env.FIANGSHI_SURF_CALL_TIMEOUT_MS ?? "60000"} ms per-call limit (billed, no rows)` : msg);
+      if (opts.bisectMin !== undefined && /SYNC_QUERY_REQUIRES_ASYNC|SCAN_LIMIT_EXCEEDED|scans too many rows|exit_null/.test(msg)) throw new ScanRefused(/exit_null/.test(msg) ? `killed at the ${process.env.FIANGSHI_SURF_CALL_TIMEOUT_MS ?? "60000"} ms per-call limit (billed, no rows)` : msg);
       if (isStopError(msg)) throw new StopRun(`Surf refused ${t} (${addrs.length} addresses): ${msg}. Checkpoint saved; not retried.`);
       throw e;
     }

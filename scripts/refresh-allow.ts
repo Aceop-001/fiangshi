@@ -43,7 +43,7 @@ const base = JSON.parse(readFileSync(refreshSample, "utf8")) as { method: string
 const payees = base.payees.filter((p) => targets.has(p.payee));
 const prior = applicableOverlays(refreshSample, Date.now());
 const seedFrom = prior.length ? prior[prior.length - 1]!.checkpoint : checkpointPath(refreshSample, CENSUS_DAYS);
-const estimate = Math.ceil(payees.length / 50) * 2 * 4 + 8; // 2 SQL calls per 50 payees at 4 credits each, plus labels
+const estimate = Math.ceil(payees.length / 12) * 2 * 4 + 8; // 2 async jobs per 12 payees at 4 credits each, plus labels (50 hit SCAN_LIMIT_EXCEEDED on 10 Dec)
 
 console.log(`ALLOW-only refresh: ${payees.length} payees issued ALLOW in the served census (${basename(refreshSample)}${prior.length ? ` + ${prior.length} overlay(s)` : ""}); estimate ~${estimate} credits; budget ${BUDGET}, floor ${FLOOR}`);
 if (has("--dry-run")) process.exit(0);
@@ -63,7 +63,7 @@ if (!existsSync(samplePath))
 
 const run = spawnSync(
   process.execPath,
-  [join(ROOT, "node_modules", "tsx", "dist", "cli.mjs"), join(ROOT, "scripts", "audit.ts"), "run", "--sample", samplePath, "--days", String(CENSUS_DAYS), "--mode", "async", "--batch", "50", "--split-to", "12", "--bisect-min", "6", "--gate-ms", "40000", "--min-credits", String(stopBelow), "--max-chunk-credits", "20", "--label-chunk", "20", "--seed-from", seedFrom],
+  [join(ROOT, "node_modules", "tsx", "dist", "cli.mjs"), join(ROOT, "scripts", "audit.ts"), "run", "--sample", samplePath, "--days", String(CENSUS_DAYS), "--mode", "async", "--batch", "12", "--split-to", "12", "--bisect-min", "6", "--gate-ms", "40000", "--min-credits", String(stopBelow), "--max-chunk-credits", "20", "--label-chunk", "20", "--seed-from", seedFrom],
   { cwd: ROOT, stdio: "inherit", env: { ...process.env, FIANGSHI_OFFLINE: "0", FIANGSHI_SURF_CALL_TIMEOUT_MS: "40000", FIANGSHI_MAX_SURF_CALLS: process.env.FIANGSHI_MAX_SURF_CALLS ?? "1000" /* lifetime call counter, not per run; the credit budget bounds the spend */ } },
 );
 const endBal = surfBalance();

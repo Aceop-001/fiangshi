@@ -315,7 +315,7 @@
     };
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); var m = e.target._fx; run(e.target, m[0], m[1], m[2], m[3]); } });
-    }, { rootMargin: "0px 0px -10% 0px" });
+    });
     d.querySelectorAll(".alpha b,.j-money b,.bandbar b,main b,.sec b").forEach(function (el) {
       if (el.children.length || el._fx) return;
       var txt = el.textContent.trim(), m = NUM.exec(txt);
@@ -324,7 +324,7 @@
       if (!isFinite(end) || end === 0 || (end > 1900 && end < 2100 && !dec && m[2].indexOf(",") < 0)) return; /* leave zeros and years alone */
       el._fx = [m[1], end, dec, m[3]];
       el.style.fontVariantNumeric = "tabular-nums";
-      if (!still) { el.textContent = m[1] + (0).toFixed(dec) + m[3]; io.observe(el); }
+      if (!still) io.observe(el); /* the real number stays on screen until its count-up starts */
     });
   }
 

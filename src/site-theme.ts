@@ -2,7 +2,8 @@
  * Shared look of the HTML pages: tokens, the Fiangshi mark, the "?" rain and the page shell.
  * Static by construction: no script, no framework, no external request (self-hosted OFL fonts under /fonts, inline SVG, inline CSS).
  * The Content-Security-Policy below forbids scripts outright, so "no JS" is enforced by the browser, not by convention.
- * One exception: /judges runs COPY_SCRIPT (its two Copy prompt buttons), allowed by that script's sha256 hash only.
+ * Two exceptions, each allowed by its own sha256 hash only: /judges runs COPY_SCRIPT (its two Copy prompt buttons),
+ * and the home page runs HERO_SCRIPT (the WebGL dial). Every other page has no script-src at all.
  */
 import { createHash } from "node:crypto";
 import { liveApi, providerMode, staticSite } from "./config.js";
@@ -22,6 +23,53 @@ export const CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self
  */
 export const COPY_SCRIPT = `document.querySelectorAll("[data-copy]").forEach(function(b){b.hidden=false;b.addEventListener("click",function(){var t=document.getElementById(b.getAttribute("data-copy"));var done=function(){b.textContent="Copied ✓";setTimeout(function(){b.textContent="Copy prompt"},1800)};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(done,function(){t.select();document.execCommand("copy");done()})}else{t.select();document.execCommand("copy");done()}})})`;
 export const COPY_SCRIPT_CSP = `${CSP}; script-src 'sha256-${createHash("sha256").update(COPY_SCRIPT, "utf8").digest("base64")}'`;
+
+/**
+ * The site's second script, on the home page only, allowed by its sha256 hash like COPY_SCRIPT. It draws the dial's
+ * bezel as two raymarched gold rings in WebGL (no library), tilts the rings and the SVG face toward the cursor, and
+ * pulls the Check button a few pixels toward the pointer. Without WebGL, or with the script blocked, the page is the
+ * same static page: the SVG dial and its CSS sweep stay. Reduced motion draws one still frame and nothing follows the
+ * cursor. The canvas stops drawing while it is off screen or the tab is hidden.
+ */
+const HERO_FRAG = [
+  "precision highp float;uniform vec2 R;uniform float T;uniform vec2 M;",
+  "mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}",
+  "float tor(vec3 p,vec2 q){return length(vec2(length(p.xz)-q.x,p.y))-q.y;}",
+  "float map(vec3 p){p.yz=rot(1.5708+M.y)*p.yz;p.xy=rot(M.x)*p.xy;float a=tor(p,vec2(1.0,.07));float b=tor(p,vec2(1.16,.018));float c=tor(p,vec2(.9,.008));return min(a,min(b,c));}",
+  "vec3 nor(vec3 p){vec2 e=vec2(.0015,0.);return normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));}",
+  "vec3 env(vec3 d){d.xz=rot(T*.25)*d.xz;vec3 c=mix(vec3(.03,.025,.02),vec3(.32,.26,.17),smoothstep(-.4,1.,d.y));",
+  "c+=vec3(1.,.86,.62)*pow(max(0.,dot(d,normalize(vec3(.5,.7,-.5)))),28.)*9.;",
+  "c+=vec3(.5,.62,1.)*pow(max(0.,dot(d,normalize(vec3(-.8,.1,-.4)))),14.)*1.2;",
+  "c+=vec3(1.,.9,.75)*smoothstep(.985,1.,max(0.,dot(d,normalize(vec3(.1,-.6,-.8)))))*3.;return c;}",
+  "void main(){vec2 uv=(gl_FragCoord.xy-.5*R)/R.y;vec3 ro=vec3(0.,0.,-3.2),rd=normalize(vec3(uv,1.12));",
+  "float t=0.,d=1.,g=1e9;for(int i=0;i<90;i++){vec3 p=ro+rd*t;d=map(p);g=min(g,d);if(d<.0008||t>6.)break;t+=d;}",
+  "vec3 col=vec3(0.);float a=0.;",
+  "if(d<.0008){vec3 p=ro+rd*t,n=nor(p),r=reflect(rd,n);float f=pow(1.-max(dot(n,-rd),0.),5.);",
+  "vec3 F0=vec3(1.,.71,.29);col=env(r)*mix(F0,vec3(1.,.9,.7),f*.6)+F0*.06*max(n.y+.3,0.);col=1.-exp(-col*1.4);a=1.;}",
+  "else{float h=exp(-g*22.)*.35;col=vec3(1.,.8,.5)*h;a=h;}",
+  "gl_FragColor=vec4(pow(col,vec3(.4545))*a,a);}",
+].join("");
+export const HERO_SCRIPT = `(function(){var D=document.querySelector(".dial");if(!D)return;var still=matchMedia("(prefers-reduced-motion: reduce)").matches,fine=matchMedia("(hover: hover) and (pointer: fine)").matches;
+var cv=document.createElement("canvas");cv.setAttribute("aria-hidden","true");var gl=cv.getContext("webgl",{alpha:true,premultipliedAlpha:true,antialias:true});
+var tx=0,ty=0,cx=0,cy=0,on=true,t0=performance.now();
+if(gl){var sh=function(k,src){var o=gl.createShader(k);gl.shaderSource(o,src);gl.compileShader(o);return gl.getShaderParameter(o,gl.COMPILE_STATUS)?o:null};
+var vs=sh(gl.VERTEX_SHADER,"attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"),fs=sh(gl.FRAGMENT_SHADER,${JSON.stringify(HERO_FRAG)});
+if(vs&&fs){var pr=gl.createProgram();gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);
+if(gl.getProgramParameter(pr,gl.LINK_STATUS)){gl.useProgram(pr);var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+var lp=gl.getAttribLocation(pr,"p");gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
+var uR=gl.getUniformLocation(pr,"R"),uT=gl.getUniformLocation(pr,"T"),uM=gl.getUniformLocation(pr,"M");
+D.appendChild(cv);D.classList.add("webgl");
+var size=function(){var r=cv.getBoundingClientRect(),k=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*k);cv.height=Math.round(r.height*k);gl.viewport(0,0,cv.width,cv.height)};size();addEventListener("resize",size);
+var draw=function(now){var s=(now-t0)/1000;cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;var ix=still?0:Math.sin(s*.31)*.06,iy=still?0:Math.cos(s*.23)*.05;
+gl.uniform2f(uR,cv.width,cv.height);gl.uniform1f(uT,still?1.2:s);gl.uniform2f(uM,cx+ix,cy+iy);gl.drawArrays(gl.TRIANGLES,0,3);
+D.style.setProperty("--ry",((cx+ix)*-57.3).toFixed(2)+"deg");D.style.setProperty("--rx",((cy+iy)*57.3).toFixed(2)+"deg");
+if(on&&!still)requestAnimationFrame(draw)};
+if("IntersectionObserver" in window)new IntersectionObserver(function(e){var v=e[0].isIntersecting;if(v&&!on){on=true;requestAnimationFrame(draw)}on=v}).observe(D);
+document.addEventListener("visibilitychange",function(){if(document.hidden)on=false;else if(!on){on=true;requestAnimationFrame(draw)}});
+requestAnimationFrame(draw)}}}
+if(!still&&fine){addEventListener("pointermove",function(e){var r=D.getBoundingClientRect(),x=(e.clientX-(r.left+r.width/2))/innerWidth,y=(e.clientY-(r.top+r.height/2))/innerHeight;tx=Math.max(-.35,Math.min(.35,x*.7));ty=Math.max(-.3,Math.min(.3,y*.6));if(!gl){D.style.setProperty("--ry",(tx*-57.3).toFixed(2)+"deg");D.style.setProperty("--rx",(ty*57.3).toFixed(2)+"deg")}},{passive:true});
+var B=document.querySelector(".hero .probe button");if(B){B.addEventListener("pointermove",function(e){var r=B.getBoundingClientRect();B.style.translate=((e.clientX-r.left-r.width/2)*.18).toFixed(1)+"px "+((e.clientY-r.top-r.height/2)*.28).toFixed(1)+"px"});B.addEventListener("pointerleave",function(){B.style.translate=""})}}})();`;
+export const HERO_SCRIPT_CSP = `${CSP}; script-src 'sha256-${createHash("sha256").update(HERO_SCRIPT, "utf8").digest("base64")}'`;
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 export const short = (a: string, head = 10, tail = 4) => (a.length > head + tail + 1 ? `${a.slice(0, head)}…${a.slice(-tail)}` : a);
@@ -515,6 +563,13 @@ h1{background:linear-gradient(100deg,var(--fg) 42%,#FFF3D1 50%,var(--fg) 58%) 0 
 @keyframes prog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
 @media(forced-colors:active){h1{background:none;color:CanvasText}}
+/* WebGL dial: the canvas draws the gold rings; the SVG face tilts with them */
+.dial{perspective:900px}
+.dial svg{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d}
+.dial canvas{position:absolute;inset:-26%;width:152%;height:152%;pointer-events:none;z-index:1}
+.dial.webgl::after{display:none}
+.dial.webgl svg{box-shadow:0 50px 120px -30px rgba(0,0,0,.95),0 0 120px -30px rgba(217,181,110,.35)}
+.hero .probe button{transition:transform 140ms var(--ease-out),translate 260ms var(--ease-out),box-shadow 200ms ease,background 200ms ease}
 /* ==== Night console (2026-12-10): Instrument Serif display, Geist text, Geist Mono data ==== */
 html{font-synthesis-weight:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
 body{font:15.5px/1.6 var(--sans);letter-spacing:-.005em;background:radial-gradient(1100px 620px at 72% -8%,rgba(217,181,110,.10),transparent 62%),radial-gradient(900px 700px at -12% 18%,rgba(70,100,170,.10),transparent 60%),var(--bg);background-attachment:fixed}
@@ -674,6 +729,8 @@ export interface Shell {
   css?: string;
   /** /judges only: include the one hash-allowed script (the Copy buttons) */
   copyScript?: boolean;
+  /** home page only: the hash-allowed WebGL dial script */
+  heroScript?: boolean;
 }
 
 export function page(s: Shell): string {
@@ -687,7 +744,7 @@ export function page(s: Shell): string {
   const social = SOCIAL_LINKS.map(([h, l]) => `<a href="${esc(h)}" class="soc" rel="noopener">${esc(T(l))}</a>`).join("");
   return `<!doctype html>
 <html lang="${LANGS.find((l) => l.code === lang())!.html}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="${(() => { const base = s.copyScript ? COPY_SCRIPT_CSP : CSP; return liveApi() ? base.replace("form-action 'self'", `form-action 'self' ${liveApi()}`) : base; })()}">
+<meta http-equiv="Content-Security-Policy" content="${(() => { const base = s.copyScript ? COPY_SCRIPT_CSP : s.heroScript ? HERO_SCRIPT_CSP : CSP; return liveApi() ? base.replace("form-action 'self'", `form-action 'self' ${liveApi()}`) : base; })()}">
 <meta name="description" content="${esc(s.description)}">
 <meta name="theme-color" content="#070C18">
 <title>${esc(s.title)}</title>
@@ -697,7 +754,7 @@ export function page(s: Shell): string {
 <div class="modebar"><p class="wrap"><span class="state"><i class="pulse${mode === "live" ? "" : " off"}"></i>${esc(s.status)} · ${mode === "static" ? esc(T("static edition")) : `${esc(T("providers {mode}", { mode }))} · ${esc(T("settlement dry-run"))}`}</span>${MODE_NOTE[mode] ? `<span class="mnote">${T(MODE_NOTE[mode]!)}</span>` : ""}</p></div>
 ${s.body}
 <footer><div class="wrap foot"><p class="foot-links"><a href="/docs">${esc(T("Docs"))}</a>${FOOT_LINKS.map(([h, l]) => `<a href="${h}">${esc(T(l))}</a>`).join("")}<a href="/v1/index.json">index.json</a>${SOCIAL_LINKS.map(([h, l]) => `<a href="${esc(h)}" rel="noopener">${esc(T(l))}</a>`).join("")}<span>${T("MIT licence")}</span></p>${s.foot}</div></footer>
-${s.copyScript ? `<script>${COPY_SCRIPT}</script>` : ""}
+${s.copyScript ? `<script>${COPY_SCRIPT}</script>` : ""}${s.heroScript ? `<script>${HERO_SCRIPT}</script>` : ""}
 </body></html>
 `;
 }

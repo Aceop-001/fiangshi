@@ -29,7 +29,7 @@ import { join } from "node:path";
 import { ROOT, loadDotEnv, nowMs, num, providerMode, staleHours } from "../config.js";
 import { legacyCensus, loadCensus, loadDemoStats, type Census } from "../census.js";
 import { badgeSvg, renderCheck, renderDoc, renderDocsHome, renderIndex, renderJudges, renderNotFound, renderReceipt } from "../site.js";
-import { COPY_SCRIPT_CSP, CSP, setPagePath } from "../site-theme.js";
+import { COPY_SCRIPT_CSP, CSP, HERO_SCRIPT_CSP, setPagePath } from "../site-theme.js";
 import { docByPath } from "../docs-index.js";
 import { lang, setLang, type Lang } from "../i18n.js";
 import { probe } from "../adapters/probe.js";
@@ -80,12 +80,12 @@ const json = (res: ServerResponse, status: number, body: unknown, headers: Recor
   res.end(JSON.stringify(out, null, 2));
 };
 
-/** HTML pages are static documents: the CSP forbids every script and every external request. */
-const html = (res: ServerResponse, status: number, body: string, copyScript = false) => {
+/** HTML pages are static documents: the CSP forbids every script and every external request, except one hash-pinned script on /judges ("copy") and on the home page ("hero"). */
+const html = (res: ServerResponse, status: number, body: string, copyScript: boolean | "hero" = false) => {
   res.writeHead(status, {
     "content-type": "text/html; charset=utf-8",
     "cache-control": "no-store",
-    "content-security-policy": copyScript ? COPY_SCRIPT_CSP : CSP,
+    "content-security-policy": copyScript === "hero" ? HERO_SCRIPT_CSP : copyScript ? COPY_SCRIPT_CSP : CSP,
     "x-content-type-options": "nosniff",
     "referrer-policy": "no-referrer",
     "x-fiangshi-mode": providerMode(),
@@ -400,7 +400,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
   const self = `${https ? "https" : "http"}://${req.headers.host ?? "127.0.0.1"}`;
   try {
     if (req.method !== "GET") return json(res, 405, { error: "GET only" });
-    if (u.pathname === "/") return html(res, 200, renderIndex(c, loadDemoStats(), { tour: !tourDone(req) || u.searchParams.get("tour") === "1" }));
+    if (u.pathname === "/") return html(res, 200, renderIndex(c, loadDemoStats(), { tour: !tourDone(req) || u.searchParams.get("tour") === "1" }), "hero");
     if (u.pathname === "/tour/done") {
       // Closing the tour sets the one functional cookie, then returns to the page asked for, in the same language.
       let next = safeNext(u.searchParams.get("next"));
@@ -415,7 +415,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
     }
     if (u.pathname === "/docs" || u.pathname === "/docs/") return html(res, 200, renderDocsHome(c, loadDemoStats()));
     if (u.pathname === "/judges" || u.pathname === "/judges/") return html(res, 200, renderJudges(c, loadDemoStats()), true);
-    if (u.pathname === "/graphs" || u.pathname === "/graphs/") return html(res, 200, renderGraphs(c, loadDemoStats()), true);
+    if (u.pathname === "/graphs" || u.pathname === "/graphs/") return html(res, 200, renderGraphs(c, loadDemoStats()));
     const doc = docByPath(u.pathname);
     if (doc) return html(res, 200, renderDoc(doc.kind, c, loadDemoStats()));
     if (u.pathname === "/check") {

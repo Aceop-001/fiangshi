@@ -207,7 +207,7 @@ Cost basis (`npx tsx scripts/pricing.ts`, details in `artifacts/costs.md`): a ca
 
 ## Website and API
 
-The same process serves the website and the API. Pages contain no JavaScript and load nothing from other sites; a Content-Security-Policy of `default-src 'none'` enforces it (`tests/api.test.ts`). The one exception is `/judges`: its two Copy prompt buttons run a single inline script, allowed by its sha256 hash and nothing else. The site is available in English, Chinese, Japanese and Korean (`/zh`, `/ja`, `/ko`).
+The same process serves the website and the API. Pages load nothing from other sites, and a Content-Security-Policy of `default-src 'none'` enforces it (`tests/api.test.ts`); the only fonts are three open-licence typefaces served from the site itself (`assets/fonts`, `font-src 'self'`). Two pages run one inline script each, allowed by its sha256 hash and nothing else: `/judges` (its two Copy prompt buttons) and the home page (the WebGL gold bezel around the dial, which tilts toward the cursor). Checks, receipts and every other page run no script; with the script blocked the home page is the same static page. The site is available in English, Chinese, Japanese and Korean (`/zh`, `/ja`, `/ko`).
 
 | page | what it shows |
 |---|---|

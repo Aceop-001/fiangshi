@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { request, type Server } from "node:http";
 import { startServer, safeNext, TOUR_COOKIE } from "../src/api/server.js";
 import { tmp } from "./helpers.js";
-import { OUTBOUND_LINKS } from "../src/site-theme.js";
+import { HERO_SCRIPT, OUTBOUND_LINKS } from "../src/site-theme.js";
 
 let server: Server;
 let base = "";
@@ -33,7 +33,7 @@ describe("first-visit tour", () => {
     expect((html.match(/class="tour-r"/g) ?? []).length).toBe(5);
     expect(html).toContain('id="ts1" checked');
     expect(html).toContain('href="/tour/done?next=/"');
-    expect(html).not.toMatch(/<script/i);
+    expect(html.replace(`<script>${HERO_SCRIPT}</script>`, "")).not.toMatch(/<script/i); // the tour itself runs no script; the page's one script is the WebGL dial
     expect(r.headers["set-cookie"]).toBeUndefined();
   });
   it("closing it sets one functional cookie and redirects; the next visit has no tour", async () => {

@@ -562,6 +562,7 @@ ${followSection()}`;
     body,
     foot: footer(c, stats),
     css: HERO_CSS + FIGURE_CSS + STORY_CSS,
+    heroScript: true,
   });
 }
 

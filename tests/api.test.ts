@@ -7,7 +7,7 @@ import { demoXPayment, paymentRequired, verifyXPayment } from "../src/adapters/x
 import { startServer } from "../src/api/server.js";
 import { modelCalls } from "../src/adapters/serv.js";
 import { tmp } from "./helpers.js";
-import { OUTBOUND_LINKS } from "../src/site-theme.js";
+import { HERO_SCRIPT, HERO_SCRIPT_CSP, OUTBOUND_LINKS } from "../src/site-theme.js";
 
 const PAYTO = "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed"; // EIP-55 example vector (dry-run demo only)
 const FROM = "0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359";
@@ -90,10 +90,15 @@ describe("HTTP API", () => {
       for (const [k, v] of [["FIANGSHI_GRAPH_CHECK_ID", saved.id], ["SERV_REASONING_API_KEY", saved.key]] as const) v === undefined ? delete process.env[k] : (process.env[k] = v);
     }
   });
-  it("/ is static HTML with no script, headline and both cards", async () => {
+  it("/ is static HTML with one hash-pinned script (the WebGL dial), headline and both cards", async () => {
     const r = await get("/");
     expect(r.status).toBe(200);
-    expect(r.body).not.toMatch(/<script/i);
+    // exactly one inline script, the hero, allowed by its sha256 and nothing else; no src, no external script
+    expect(r.body.match(/<script/gi)?.length).toBe(1);
+    expect(r.body).toContain(`<script>${HERO_SCRIPT}</script>`);
+    expect(r.body).not.toMatch(/<script[^>]+src=/i);
+    expect(r.headers["content-security-policy"]).toBe(HERO_SCRIPT_CSP);
+    expect(HERO_SCRIPT_CSP).toMatch(/script-src 'sha256-[A-Za-z0-9+/=]+'$/);
     expect(r.body).toContain("1,923 of 1,923 Base payees, 90-day window");
     expect(r.body).toContain("cleave.fi");
     expect(r.body).toContain("Featured · ALLOW");
@@ -160,9 +165,14 @@ describe("HTTP API", () => {
       expect(r.status).toBe(200);
       const csp = r.headers["content-security-policy"] ?? "";
       expect(csp).toContain("default-src 'none'");
-      expect(csp).not.toMatch(/script-src|connect-src/); // no script, no fetch: inline styles, data: images and the site's own fonts only
+      expect(csp).not.toMatch(/connect-src/); // no fetch: inline styles, data: images and the site's own fonts only
       expect(csp).toContain("font-src 'self'");
-      expect(r.body).not.toMatch(/<script/i);
+      // the home page allows its one hash-pinned script; every other page allows none
+      if (path === "/") expect(csp).toBe(HERO_SCRIPT_CSP);
+      else {
+        expect(csp).not.toMatch(/script-src/);
+        expect(r.body).not.toMatch(/<script/i);
+      }
       // no external asset, link or form target, except plain <a> links to the project's own pages (GitHub, X)
       const own = OUTBOUND_LINKS.reduce((b, u) => b.split(`<a href="${u}"`).join("<a href=\"OWN\""), r.body);
       expect(own).not.toMatch(/(src|href|action)="https?:/i);
@@ -269,7 +279,7 @@ describe("HTTP API", () => {
   });
   it("the hero is the check panel alone: no clock, no poster, no dragon, no images", async () => {
     const home = (await get("/")).body;
-    expect(home).not.toMatch(/<script/i);
+    expect(home.replace(`<script>${HERO_SCRIPT}</script>`, "")).not.toMatch(/<script/i); // nothing but the hash-pinned WebGL dial script
     expect(home).not.toContain('class="clock"');
     expect(home).toContain('<form class="probe"');
     expect(home).not.toMatch(/(src|href)="\/assets\//); // no image or asset link (an endpoint URL may contain /assets/)

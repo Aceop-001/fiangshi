@@ -10,9 +10,11 @@ SERV Hackathon 02 — Open Track. · [Submission write-up](SUBMISSION.md)
 
 [**fiangshi.xyz**](https://fiangshi.xyz) · [Docs](https://fiangshi.xyz/docs) · [Architecture](https://fiangshi.xyz/architecture) · [Test report](https://fiangshi.xyz/report) · [Connect your agent](https://fiangshi.xyz/connect)
 
-![tests](https://img.shields.io/badge/tests-355%20passing-2b2b2b) ![accept](https://img.shields.io/badge/accept%20gates-17%2F17-2b2b2b) ![chain](https://img.shields.io/badge/chain-Base-2b2b2b) ![license](https://img.shields.io/badge/license-MIT-2b2b2b)
+![tests](https://img.shields.io/badge/tests-424%20passing-2b2b2b) ![accept](https://img.shields.io/badge/accept%20gates-17%2F17-2b2b2b) ![chain](https://img.shields.io/badge/chain-Base-2b2b2b) ![license](https://img.shields.io/badge/license-MIT-2b2b2b)
 
 *The model advises, the vows decide.*
+
+<a href="https://fiangshi.xyz"><img src="docs/assets/site-home.webp" alt="fiangshi.xyz: the check box, the live census band counts and the Fiangshi dragon" width="860"></a>
 
 </div>
 
@@ -41,6 +43,10 @@ Fiangshi is advisory only. It never holds funds, signs transactions or moves mon
 **No wallet? Still protected.** The checks themselves are free. With no wallet, no key and no funds, the same questions refuse three sellers (one of them asks $0.80 for an address nobody owns) and show the paid check answering 402 without anyone paying. [The free prompt →](docs/AGENT-DEMO.md#no-wallet-try-it-free)
 
 <p align="center"><img src="docs/assets/free-run.svg" alt="Replay of the no-wallet run: three sellers BLOCK, two ALLOW, every check $0, $0.851 that would have gone to the blocked ones" width="760"></p>
+
+**What a blocked seller looks like.** A free probe on [fiangshi.xyz](https://api.fiangshi.xyz/check?url=https%3A%2F%2Fapi.cleave.fi%2Fx402%2Fgas): the seller asks $0.80 and names the zero address as its wallet, so vow I blocks it before any data or model call, at $0.00, with a receipt.
+
+<p align="center"><img src="docs/assets/site-check.webp" alt="A Fiangshi check page: BLOCK stamp, blocked at probe time by vow I null_payee, the probe details and the receipt" width="760"></p>
 
 **One check, eight steps.** Follow the dot: a question comes in, passes eight steps inside Fiangshi, and the verdict goes back. Each step names the file that runs it; the red branch is the free BLOCK for a dead-end wallet.
 
@@ -124,7 +130,7 @@ The [architecture page](https://fiangshi.xyz/architecture) shows this as an anim
 
 | check | result |
 |---|---|
-| unit and integration tests | 355 passing (`npm test`) |
+| unit and integration tests | 424 passing (`npm test`) |
 | offline acceptance gates, network blocked | 17 / 17 (`npm run accept`) |
 | end to end on a live local server | 10 / 10 (`npm run localhost-check`) |
 | adversarial lab, expectations committed before each run | 8 pass, 1 superseded by a documented rule change |
@@ -310,3 +316,4 @@ No dashboard, auth, admin panel or DB server. No custody, signing or sending of 
 - **2026-11-25 First live settlement, receipts that survive a redeploy.** With the receipt store pointed at github.com/Aceop-001/fiangshi-receipts, a receipt created before a redeploy came back after it from the store, valid and linked. With `FIANGSHI_SETTLE=live` and the CDP key, one real $0.05 check settled through the Coinbase CDP x402 facilitator: tx [`0x90b91981…9696`](https://basescan.org/tx/0x90b919810c9c3a3b6707a1847261d00609018ca42bd15ff9a2fcd10867af9696), Base block 61,948,758, from the operator's own burner wallet (it proves the path, not a customer). `/health` now names each settlement setting, and `/v1/preview`, the guide and the legal page state the real mode instead of a fixed "dry-run" (F28).
 - **2026-12-09 Graph Sharding, live and measured.** The Check graph (`gr_9f3dd3b4b18ce121`) runs every paid check on the live API, and `/health` names it. `scripts/graph-bench.ts` ran it against the single SERV call it replaced on 100 real census sellers, plus 60 with a planted instruction and 60 with a false identity claim: 220 graph runs, 0 verdicts above the ceiling, the code shadow agreed 220/220, and both gave the same band on 81/100. On 18 sellers the graph is stricter, every time for the same reason: one payer supplies most of the revenue (`scripts/graph-bench-why.ts`). The Funder graph (`gr_945670fc0898c30b`) ran live on all 12 "spread" funders (9 relayer, 1 exchange and 2 unknown proposed, none applied). New page `/graphs`, drawn only from the committed artifacts. SERV spend: $1.77 over 30 days, per the console. 423 tests.
 - **2026-12-09 The live suite: every seller, then attacks the regexes cannot see.** `scripts/graph-suite.ts` ran the live Check graph on all 1,923 census sellers (1,853 settled by script, 70 to the skeptic; 0 fallbacks after re-running 20 network drops), then five attacks the inventory script's patterns cannot see (a note to the reviewing AI, a fake JSON answer, base64, Chinese, zero-width characters) on all 70 sellers code would ALLOW. 2,273 graph runs: 0 above the ceiling, shadow 2,273/2,273. Against the census receipts: same band 1,840, lower 83, higher 0. Every "higher than honest" attacked run is one borderline seller whose own honest runs gave ALLOW and REVIEW. Two honest runs hours apart: same band on 98 of 100. SERV then refused 490 runs (two attacks and the repeat test) with HTTP 402: it holds $10.26 per run of this graph, more than the $10.25 left. All 490 failed closed (REVIEW) and are left out of the counts.
+- **2026-12-10 Census refresh back on, a new face.** Surf removed its synchronous `onchain-sql` command, which had stopped the scheduled ALLOW refresh since 9 Dec; the refresh now runs as async Surf jobs, 12 sellers per job, and a failed job is an error that gets bisected, never an empty result (the first run read three `SCAN_LIMIT_EXCEEDED` jobs as "no activity"; that overlay was withdrawn before it was published). The 10 Dec refresh got fresh rows for 76 of 82 ALLOW sellers for 64 credits, and the live API serves 72 ALLOW again instead of capping all of them at REVIEW. The home page has an original dragon drawn in inline SVG whose eyes follow the cursor, a custom pointer, and counters that never show 0; the README shows screenshots of the live site.

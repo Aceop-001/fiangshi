@@ -93,9 +93,9 @@ export function checkDocs(n: Numbers): string[] {
       if (name === "artifacts/refresh.md" && line.includes("served once the newest record is past")) return;
       // a dated archive (e.g. artifacts/refresh-2026-11-13.md) records an earlier census as it was: history throughout
       if (/-\d{4}-\d{2}-\d{2}\.md$/.test(name)) return;
-      // an earlier census's figure is allowed only where the line says which census it is (9 Nov v4, or the 13 Nov
+      // an earlier census's figure is allowed only where the line says which census it is ("census of 2026-12-05", 9 Nov v4, or the 13 Nov
       // refresh, the 17 Nov refresh), or in a dated build-log entry: those lines are history, not claims about today's census
-      const historic = /9 Nov|2026-11-09|13 Nov|2026-11-13T|17 Nov|2026-11-17T|v4|policy 2026-11-09\.4|first census/.test(line) || /^- \*\*2026-11-\d\d /.test(line);
+      const historic = /census of \d{4}-\d{2}-\d{2}|9 Nov|2026-11-09|13 Nov|2026-11-13T|17 Nov|2026-11-17T|v4|policy 2026-11-09\.4|first census/.test(line) || /^- \*\*2026-11-\d\d /.test(line);
       if (historic) return;
       for (const m of line.matchAll(triple)) {
         const [a, b, c] = [int(m[1]!), int(m[2]!), int(m[3]!)];

@@ -25,7 +25,7 @@ const names: Record<string, string> = {
   "the receipt chain": "fig-5-receipt-chain",
 };
 for (const [key, file] of Object.entries(names)) {
-  const svg = FIGURES[key]!.svg().replace(/^<svg([^>]*)>/, (_m, attrs: string) => `<svg${attrs}>${EMBED}<rect x="-20" y="-20" width="2000" height="2000" fill="#000"/>`);
+  const svg = FIGURES[key]!.svg().replace(/^<svg([^>]*)>/, (_m, attrs: string) => `<svg${attrs}>${EMBED}<rect x="-20" y="-20" width="2000" height="2000" fill="#05080F"/>`);
   writeFileSync(join(OUT, `${file}.svg`), svg + "\n");
 }
 

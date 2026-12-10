@@ -70,8 +70,8 @@
     "payee": 0.02
   },
   "quality": {
-    "tests": 355,
+    "tests": 424,
     "accept_gates": "17/17",
-    "measured_at": "2026-11-14T09:29:52.335Z"
+    "measured_at": "2026-12-10T05:46:50.743Z"
   }
 }

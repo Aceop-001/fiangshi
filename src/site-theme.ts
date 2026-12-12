@@ -531,7 +531,7 @@ details.led[open]>summary::after{transform:rotate(180deg)}
 .stamp{border-radius:6px}
 .tip{border-radius:10px;box-shadow:0 20px 50px -10px rgba(0,0,0,.8)}
 footer{border-top-color:rgba(217,181,110,.16)}
-@media(max-width:700px){.bar{position:static}}
+@media(max-width:700px){.bar{position:relative;z-index:40}}
 /* ---- one orchestrated entrance (first view only), the dial, the stamp, the receipt ---- */
 .hero-in{grid-template-columns:minmax(0,700px) minmax(0,340px);gap:56px;align-items:center}
 .dial{position:relative;aspect-ratio:1;max-width:340px;width:100%;justify-self:center}
@@ -568,7 +568,7 @@ footer{border-top-color:rgba(217,181,110,.16)}
 .tile{animation:reveal linear both;animation-timeline:view();animation-range:entry 0% cover 24%}
 .tile:nth-child(2){animation-range:entry 6% cover 30%}.tile:nth-child(3){animation-range:entry 12% cover 36%}
 .eyebrow::after{transform-origin:left;animation:draw linear both;animation-timeline:view();animation-range:entry 10% cover 40%}
-.tbl tbody tr,.g-table tbody tr{animation:row linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+@media(pointer:fine){.tbl tbody tr,.g-table tbody tr{animation:row linear both;animation-timeline:view();animation-range:entry 0% entry 100%}} /* ~2,000 rows: one scroll timeline each is fine on a desktop, wasted work on a phone */
 body::before{content:"";position:fixed;z-index:60;top:0;left:0;right:0;height:2px;pointer-events:none;background:linear-gradient(90deg,rgba(217,181,110,.2),var(--brass) 70%,var(--brass2));box-shadow:0 0 10px rgba(242,208,140,.6);transform-origin:left;animation:prog linear both;animation-timeline:scroll(root)}
 }
 h1{background:linear-gradient(100deg,var(--fg) 42%,#FFF3D1 50%,var(--fg) 58%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2s var(--ease-out) 600ms both}

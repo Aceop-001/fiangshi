@@ -11,7 +11,8 @@
  *   stamps          verdict stamps slam down and shake their card
  *
  * Reduced motion: one still frame, no smoothing, type, numbers and stamps shown at once.
- * Touch: no magnet, no smoothing; a tap still makes the dragon hop.
+ * Touch: no magnet, no smoothing, no word-by-word headings, a lighter ink field (30 fps, a third of the pixels); a tap
+ * still makes the dragon hop. Wide figures and tables say "swipe" and fade at the edge until you reach the end.
  */
 (function () {
   "use strict";
@@ -81,9 +82,10 @@
     if (host === d.body) { c.classList.add("fx-liquid-page"); root.classList.add("fx-page-liquid"); }
     host.insertBefore(c, host.firstChild);
     host.classList.add("fx-liquid-on");
-    var trail = new Float32Array(24), head = 0, last = 0;
+    var trail = new Float32Array(24), head = 0, last = 0, odd = false;
     loop(host, function (t) {
-      fit(c, g, 0.5);
+      if (!fine && (odd = !odd)) return; /* touch screens: 30 fps at a third of the resolution, the field moves slowly anyway */
+      fit(c, g, fine ? 0.5 : 0.34);
       var r = c.getBoundingClientRect();
       if (mouse.moved > last + 6 && r.height) {
         var s = clamp((mouse.moved - last) / 260, 0.05, 0.4);
@@ -125,11 +127,13 @@
         var l = Math.hypot(dx, dy) || 1, k = Math.min(1, l / 200);
         var tx = awake ? (dx / l) * e.reach * k : e.rest[0], ty = awake ? (dy / l) * e.reach * k : e.rest[1];
         e.cur[0] += (tx - e.cur[0]) * 0.2; e.cur[1] += (ty - e.cur[1]) * 0.2;
-        e.pu.setAttribute("transform", "translate(" + e.cur[0].toFixed(2) + " " + e.cur[1].toFixed(2) + ")");
+        var tr = "translate(" + e.cur[0].toFixed(1) + " " + e.cur[1].toFixed(1) + ")";
+        if (tr !== e.shown) { e.shown = tr; e.pu.setAttribute("transform", tr); }
       });
       var want = awake ? clamp((mouse.x - (r.left + r.width / 2)) / w.innerWidth, -0.5, 0.5) * 14 : 0;
       lean += (want - lean) * 0.06;
-      host.style.rotate = lean.toFixed(2) + "deg";
+      var rot = lean.toFixed(1) + "deg";
+      if (rot !== host.dataset.rot) { host.dataset.rot = rot; host.style.rotate = rot; }
     });
   }
 
@@ -207,6 +211,7 @@
     el.classList.add("kt");
   }
   function kinetic() {
+    if (!fine) return; /* phones and tablets: headings are there from the first paint */
     var els = d.querySelectorAll(".hero-copy h1,.g-hero h1,main h1,.sec.judges h1,main h2,.sec h2,.ch-t h2");
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
@@ -272,16 +277,37 @@
         el.style.setProperty("--p", p.toFixed(3));
       });
     };
+    /* the heading lean runs only while the page moves, and sleeps once it settles (no page-wide style write every frame) */
+    var ticking = false, shown = "";
     var tick = function () {
       var y = w.scrollY, v = y - lastY; lastY = y;
       lean += (clamp(v * 0.06, -3, 3) - lean) * 0.12;
-      root.style.setProperty("--lean", lean.toFixed(2) + "deg");
-      w.requestAnimationFrame(tick);
+      if (Math.abs(lean) < 0.01 && v === 0) { lean = 0; ticking = false; }
+      var s = lean.toFixed(2) + "deg";
+      if (s !== shown) { shown = s; root.style.setProperty("--lean", s); }
+      if (ticking) w.requestAnimationFrame(tick);
     };
-    w.addEventListener("scroll", function () { if (!queued) { queued = true; w.requestAnimationFrame(upd); } }, { passive: true });
+    w.addEventListener("scroll", function () {
+      if (!queued) { queued = true; w.requestAnimationFrame(upd); }
+      if (fine && !still && !ticking) { ticking = true; w.requestAnimationFrame(tick); }
+    }, { passive: true });
     w.addEventListener("resize", upd);
     upd();
-    if (!still) tick();
+  }
+
+  /* ---------- swipe hints: a box wider than the screen says so, and fades at the edge until you reach the end ---------- */
+  function swipes() {
+    d.querySelectorAll(".fxwrap,.scroll").forEach(function (el) {
+      var upd = function () {
+        var can = el.scrollWidth > el.clientWidth + 4;
+        el.classList.toggle("can-scroll", can);
+        el.classList.toggle("at-end", !can || el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+      };
+      el.addEventListener("scroll", upd, { passive: true });
+      w.addEventListener("resize", upd);
+      if (el.closest("details")) el.closest("details").addEventListener("toggle", upd);
+      upd();
+    });
   }
 
   var start = function () {
@@ -292,6 +318,7 @@
     counters();
     stamps();
     scrolly();
+    swipes();
     if (fine && !still) { magnets(); smooth(); }
   };
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", start); else start();

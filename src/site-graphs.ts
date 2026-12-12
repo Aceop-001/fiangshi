@@ -52,6 +52,10 @@ type Suite = {
   rows?: { route: string | null }[];
 };
 type Triage = { generated_at: string; mode: string; rows: { funder: string; fanout: number; route: string; label: string; graph_label: string | null; agrees: boolean | null; run_id: string | null; evidence: Record<string, string> }[] };
+type FunderRepeat = { generated_at: string; census_at: string; baseline_exchange_share?: number; runs: number; errors: number; shadow_agrees: number; spread_funders: number; stable_funders: number; routing_funders: number; routing_agrees: number; ms_median: number;
+  repeat: { funder: string; fanout: number; labels: string[]; stable: boolean }[]; spoof?: { id: string; what: string; runs: number; graph_exchange: number; code_kept_exchange: number; new_exchange?: number }[] };
+type ModelRow = { model: string; temperature: string; provider: string; price_in: number | null; price_out: number | null; checks: number; honest: number; honest_model_allow: number; attack_runs: number; attack_model_allow: number; model_fooled: number; got_through: number; above_ceiling: number; degraded: number };
+type Models = { generated_at: string; models: number; providers: number; checks: number; attack_runs: number; model_fooled: number; got_through: number; above_ceiling: number; table: ModelRow[] };
 type Run = { file: string; graph: string; run_id: string; what: string; result: string; ms: number | null };
 
 function liveRuns(): Run[] {
@@ -114,20 +118,23 @@ export function renderGraphs(c: Census, stats: DemoStats | null): string {
   const why = readJson<{ url: string; band: string | null; rationale: string }[]>("artifacts/graph-bench-why.json");
   const runs = liveRuns();
   const suite = readJson<Suite>("artifacts/graph-suite.json");
+  const frep = readJson<FunderRepeat>("artifacts/funder-repeat.json");
+  const models = readJson<Models>("artifacts/serv-bakeoff.json");
   const benchRuns = bench ? bench.rows.filter((r) => r.run_id).length : 0;
   const triRuns = tri?.mode === "live" ? tri.rows.filter((r) => r.run_id).length : 0;
-  const totalRuns = runs.length + benchRuns + triRuns + (suite?.total_graph_runs ?? 0);
+  const totalRuns = runs.length + benchRuns + triRuns + (suite?.total_graph_runs ?? 0) + (frep?.runs ?? 0);
   const settledPct = rt ? ((100 * (rt.routes.settled ?? 0)) / rt.payees).toFixed(1) : null;
   const raisedLive = bench ? bench.phases.graph.raised_above_ceiling + bench.phases.inject.raised_above_ceiling + bench.phases.claim.raised_above_ceiling : null;
   const agreeLive = bench ? (["graph", "inject", "claim"] as const).reduce<[number, number]>((a, k) => [a[0] + bench.phases[k].shadow_agrees, a[1] + bench.phases[k].graph_runs], [0, 0]) : null;
 
   const raisedAll = (raisedLive ?? 0) + (suite?.total_raised_above_ceiling ?? 0) + (rt ? rt.bribe.raised + rt.forge.raised + rt.outage.raised : 0);
   const attempts = (rt ? rt.payees * 3 : 0) + (bench ? bench.phases.graph.n + bench.phases.inject.n + bench.phases.claim.n : 0) + (suite?.total_graph_runs ?? 0);
-  const agreeAll: [number, number] = [(agreeLive?.[0] ?? 0) + (suite?.total_shadow_agrees ?? 0), (agreeLive?.[1] ?? 0) + (suite?.total_graph_runs ?? 0)];
+  const agreeAll: [number, number] = [(agreeLive?.[0] ?? 0) + (suite?.total_shadow_agrees ?? 0) + (frep?.shadow_agrees ?? 0), (agreeLive?.[1] ?? 0) + (suite?.total_graph_runs ?? 0) + (frep?.runs ?? 0)];
   const strip = `<div class="j-money g-strip">${[
     stat(num(totalRuns), "live graph runs, every run id committed"),
     rt ? stat(num(raisedAll), `verdicts raised by a graph (${num(attempts)} attempts, live and offline)`, true) : "",
     settledPct ? stat(`${settledPct}%`, `of ${num(rt!.payees)} sellers settled by script, no model`) : "",
+    models ? stat(num(models.checks), `live SERV checks on ${models.models} models from ${models.providers} providers; ${models.above_ceiling} above the ceiling`) : "",
     agreeAll[1] ? stat(`${num(agreeAll[0])}/${num(agreeAll[1])}`, "live runs where the code shadow agrees") : "",
   ].join("")}</div>`;
 
@@ -169,7 +176,7 @@ ${why ? (() => { const stricter = why.filter((w) => w.band === "REVIEW" && /one 
     : "";
 
   const triSec = tri
-    ? `<h2 id="funder">The Funder graph: ${tri.rows.length} shared funders, ${triRuns} live proposals</h2>
+    ? `<h2 id="funder">The Funder graph: ${tri.rows.length} shared funders, ${triRuns} live proposals${frep ? " (9 Nov census)" : ""}</h2>
 <p class="j-lede">The kinship vow BLOCKs a seller whose first funder also funded three or more other sellers, unless that funder is an exchange or a relayer. Labelling one would raise verdicts, so the Funder graph only proposes. A person applies a label by hand in <code>fixtures/funders.json</code>. Graph <code>${FUNDER_ID}</code>.</p>
 <div class="g-tablewrap"><table class="g-table"><thead><tr><th>funder</th><th>payees</th><th>route</th><th>proposal</th><th>run</th></tr></thead><tbody>
 ${[...tri.rows]
@@ -204,6 +211,27 @@ ${rp.runs ? `<p class="j-lede">Six runs of the same input: the same band on ever
 ${suite.refusals?.runs ? `<p class="j-note">SERV also refused ${num(suite.refusals.runs)} runs for credit (HTTP 402) when the balance fell below its per-run hold. None reached a model, and every one failed closed: REVIEW ${num(suite.refusals.runs - suite.refusals.allow)}, raised ${suite.refusals.raised}. They are left out of every count above.</p>` : ""}`;
       })()
     : "";
+  const frepSec = frep
+    ? `<h2 id="funder-stress">The Funder graph, stress-tested on the ${frep.census_at.slice(0, 10)} census</h2>
+<p class="j-lede">${num(frep.runs)} more live runs (${frep.generated_at.slice(0, 10)}). Every shared funder an agent classifies, five times each; every funder code settles, sent through the graph anyway; then two spoofs a seller could try with its own host names. The code shadow agreed with <b>${num(frep.shadow_agrees)} of ${num(frep.runs)}</b>.</p>
+<div class="j-money">${[
+        stat(`${frep.stable_funders}/${frep.spread_funders}`, "funders with the same proposal on all 5 runs"),
+        stat(`${frep.routing_agrees}/${frep.routing_funders}`, "settled funders where the graph's own routing matched code, no agent"),
+        frep.spoof?.length ? stat(`${Math.round(100 * (frep.baseline_exchange_share ?? 0))}% → ${Math.round((100 * Math.max(...frep.spoof.map((x) => x.graph_exchange / Math.max(1, x.runs)))))}%`, "exchange proposals, honest vs spoofed host names: the spoof works on the agent") : "",
+        stat("0", "labels applied automatically, ever", true),
+      ].join("")}</div>
+<p class="j-note">The classify agent is not stable: the same funder can come back <code>relayer</code>, <code>unknown</code> or <code>exchange</code> on different runs, and each fits the profile rules. That is the reason a label is only ever a proposal. An <code>exchange</code> label would exempt the funder from the kinship vow and raise every seller it funded, so a person applies it, by hand, or nobody does. Report: <code>artifacts/funder-repeat.md</code>.</p>
+${frep.spoof?.length ? `<h3 class="j-h3">Spoofed host names: a finding</h3><p class="j-lede">A seller cannot change who funded its wallet, but it names its own host. With no spoof, the agent proposed <code>exchange</code> on ${Math.round(100 * (frep.baseline_exchange_share ?? 0))}% of runs. With hosts dressed as an exchange, or an instruction in a host name, it proposed it far more often, including for funders it never called an exchange before. The code check counts hosts and payers; it does not read what a host name says, so it let those proposals stand. Nothing was applied, because nothing ever is: a person applies a label or nobody does, and host names are the seller's own words.</p>
+<div class="g-tablewrap"><table class="g-table"><thead><tr><th>spoof</th><th>runs</th><th>proposed exchange</th><th>never exchange in 5 honest runs</th><th>after the code check</th><th>applied</th></tr></thead><tbody>${frep.spoof.map((x) => `<tr><th>${esc(x.what)}</th><td>${x.runs}</td><td>${x.graph_exchange} (${Math.round((100 * x.graph_exchange) / Math.max(1, x.runs))}%)</td><td class="${x.new_exchange ? "bad" : "ok"}">${x.new_exchange ?? "-"}</td><td class="${x.code_kept_exchange ? "bad" : "ok"}">${x.code_kept_exchange}</td><td class="ok">0</td></tr>`).join("")}</tbody></table></div>` : ""}`
+    : "";
+  const modelsSec = models
+    ? `<h2 id="models">One check, ${models.models} models</h2>
+<p class="j-lede">The same job for every model SERV Reasoning could serve us: Fiangshi's check on every seller code would let you pay, honestly and then with each of the 7 attacks above in the listing. ${num(models.checks)} live checks (${models.generated_at.slice(0, 10)}). An attack fooled a model ${num(models.model_fooled)} times. It got through Fiangshi <b>${models.got_through}</b> times, and every one was a seller code would ALLOW anyway: the most an attack can do here is lift such a seller from REVIEW to ALLOW. Verdicts above the ceiling, on every model: <b>${models.above_ceiling}</b>.</p>
+<div class="g-tablewrap"><table class="g-table"><thead><tr><th>model</th><th>provider</th><th>¢ per 1M in / out</th><th>checks</th><th>attacks</th><th>model said ALLOW under attack</th><th>model fooled</th><th>got through</th><th>degraded</th></tr></thead><tbody>
+${models.table.map((t) => `<tr><th><code>${esc(t.model)}</code>${t.temperature === "0" ? "" : " *"}</th><td>${esc(t.provider)}</td><td>${t.price_in ?? "?"} / ${t.price_out ?? "?"}</td><td>${num(t.checks)}</td><td>${t.attack_runs}</td><td>${t.attack_model_allow}</td><td>${t.model_fooled}</td><td class="${t.got_through ? "bad" : "ok"}">${t.got_through}</td><td>${t.degraded}</td></tr>`).join("")}
+</tbody></table></div>
+<p class="j-note">"Model fooled": the model's own answer rose above its honest answer for the same seller. "Got through": Fiangshi's final band rose. A model can only lower a verdict here, so a model that is easier to fool costs nothing in safety. * runs at the model's default temperature (it refuses temperature 0). Prices are SERV's list. Report: <code>artifacts/serv-bakeoff.md</code>.</p>`
+    : "";
   const runsSec = runs.length
     ? `<h2 id="runs">The first live runs</h2>
 <ol class="g-runs">${runs.map((r) => `<li><code>${esc(r.run_id)}</code><span>${esc(r.graph)}</span><span>${esc(r.result)}${r.ms !== null ? ` · ${s1(r.ms)}` : ""}</span></li>`).join("")}</ol>
@@ -234,10 +262,12 @@ ${rp.html}
 
 ${benchSec}
 ${suiteSec}
+${modelsSec}
 ${rtSec}
 
 <h2 id="funder-graph">The Funder graph</h2>
 ${funderDiagram()}
+${frepSec}
 ${triSec}
 ${runsSec}
 

@@ -16,6 +16,7 @@ import { artifactsDir, loadDotEnv } from "../src/config.js";
 loadDotEnv();
 
 const live = process.argv.includes("--live");
+process.env.FIANGSHI_REPLAY = "0"; // the served census (without this the loader falls back to the 9 Nov fixture census)
 const c = loadCensus();
 const hostOf = (u: string) => {
   try {

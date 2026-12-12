@@ -159,8 +159,10 @@ async function liveText(i: AdjudicationInput, strict: boolean): Promise<string> 
   return guarded("serv", `adjudicate ${i.signals.payee.slice(0, 10)}`, async () => {
     const { text, meta } = await chatCompletion("serv", base, key, {
       model,
-      temperature: 0,
-      max_completion_tokens: 600,
+      // FIANGSHI_SERV_TEMPERATURE=omit: some newer models reject temperature 0 (HTTP 400) and only run at their default
+      ...(env("FIANGSHI_SERV_TEMPERATURE", "0") === "omit" ? {} : { temperature: 0 }),
+      // FIANGSHI_SERV_MAX_TOKENS: reasoning models spend tokens thinking before the JSON; 600 truncates some of them
+      max_completion_tokens: num("FIANGSHI_SERV_MAX_TOKENS", 600),
       response_format: VERDICT_SCHEMA,
       messages: [
         { role: "system", content: system },
@@ -195,7 +197,8 @@ export async function adjudicate(i: AdjudicationInput): Promise<ModelAdvice> {
   const model = useMock ? `mock:${mode || "broken"}` : env("SERV_MODEL", "unset");
   const cacheKey = hashOf({ payee: i.signals.payee, terms_hash: i.terms?.terms_hash ?? null, evidence: i.signals.evidence, model });
   const cachePath = join(dataDir(), "cache", "serv", `${cacheKey}.json`);
-  if (!useMock && existsSync(cachePath)) {
+  // FIANGSHI_SERV_CACHE=off: always ask the model (live stress tests: a repeat run must be a new call, not a replay)
+  if (!useMock && env("FIANGSHI_SERV_CACHE", "on") !== "off" && existsSync(cachePath)) {
     const text = (JSON.parse(readFileSync(cachePath, "utf8")) as { text: string }).text;
     return { model, validation: validateModelOutput(text, i.signals), attempts: 0 };
   }

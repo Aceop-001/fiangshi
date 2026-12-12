@@ -250,6 +250,8 @@ const ROWS: [string, string, string, string][] = [
   ["relayer", "中继服务", "中継サービス", "중계 서비스"],
   ["shared unnamed funder", "未命名的共同出资方", "名前のない共通の資金元", "이름 없는 공통 자금 출처"],
   ["exempt", "豁免", "対象外", "예외"],
+  ["The {k} highest scores in each band. Each one links to its sealed receipt.", "每个结论组中分数最高的 {k} 个。每一条都链接到它封存的收据。", "各判定でスコアが最も高い {k} 件です。それぞれ封印されたレシートにリンクしています。", "각 판정에서 점수가 가장 높은 {k}개입니다. 각각 봉인된 영수증으로 연결됩니다."],
+  ["See all {n} payees", "查看全部 {n} 个收款方", "受取人 {n} 件をすべて見る", "수취인 {n}명 모두 보기"],
   ["Every payee, every receipt", "每个收款方，每张收据", "すべての受取人、すべてのレシート", "모든 수취인, 모든 영수증"],
   ["All {n} census verdicts, highest score first. Each one links to its sealed receipt.", "全部 {n} 个普查结论，按分数从高到低排列。每一条都链接到它封存的收据。", "調査の判定 {n} 件すべてを、スコアの高い順に並べています。それぞれが封印されたレシートにつながっています。", "조사 판정 {n}건 전체를 점수 높은 순으로 보여 줍니다. 각각 봉인된 영수증으로 연결됩니다."],
   ["seller", "卖家", "販売者", "판매자"],

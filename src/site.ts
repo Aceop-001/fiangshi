@@ -212,7 +212,7 @@ function caseFiles(c: Census): string {
 </div></section>`;
 }
 
-function ledger(c: Census): string {
+function ledger(c: Census, limit?: number): string {
   const row = (p: CensusPayee) => {
     const u = bareUrl(p.url);
     const slash = u.indexOf("/");
@@ -220,8 +220,11 @@ function ledger(c: Census): string {
     return `<tr><td class="n">${p.score.toFixed(2)}</td><td>${who}</td><td><code>${esc(short(p.payee))}</code></td><td>${p.vows.length ? esc(p.vows.join(", ")) : "–"}</td><td><a href="/receipt/${p.receipt_id}">${T("receipt")}</a></td></tr>`;
   };
   return BANDS.map((b) => {
-    const rows = c.payees.filter((p) => p.band === b).sort((x, y) => y.score - x.score || x.payee.localeCompare(y.payee));
-    return `<details class="led"><summary><i class="st ${b}"></i>${b}<span>${T(rows.length === 1 ? "{n} payee" : "{n} payees", { n: rows.length })}</span></summary><div class="scroll"><table class="tbl"><tr><th class="n">${T("score")}</th><th>${T("seller")}</th><th>${T("payee")}</th><th>${T("vows fired")}</th><th>${T("receipt")}</th></tr>${rows.map(row).join("")}</table></div></details>`;
+    const all = c.payees.filter((p) => p.band === b).sort((x, y) => y.score - x.score || x.payee.localeCompare(y.payee));
+    // the home page carries the top of each band; /payees carries all of them (1,923 rows were 70% of the home page)
+    const rows = limit === undefined ? all : all.slice(0, limit);
+    const more = rows.length < all.length ? `<p class="j-note led-more"><a href="/payees#${b.toLowerCase()}">${T("See all {n} payees", { n: all.length.toLocaleString("en-US") })} →</a></p>` : "";
+    return `<details class="led" id="${limit === undefined ? b.toLowerCase() : `led-${b.toLowerCase()}`}"${limit === undefined ? " open" : ""}><summary><i class="st ${b}"></i>${b}<span>${T(all.length === 1 ? "{n} payee" : "{n} payees", { n: all.length })}</span></summary><div class="scroll"><table class="tbl"><tr><th class="n">${T("score")}</th><th>${T("seller")}</th><th>${T("payee")}</th><th>${T("vows fired")}</th><th>${T("receipt")}</th></tr>${rows.map(row).join("")}</table></div>${more}</details>`;
   }).join("");
 }
 
@@ -535,8 +538,8 @@ ${caseFiles(c)}
 <section class="sec" id="ledger"><div class="wrap">
 <p class="eyebrow">${T("Ledger")}</p>
 <h2>${T("Every payee, every receipt")}</h2>
-<p class="lede">${T("All {n} census verdicts, highest score first. Each one links to its sealed receipt.", { n })}</p>
-${ledger(c)}
+<p class="lede">${T("The {k} highest scores in each band. Each one links to its sealed receipt.", { k: LEDGER_PREVIEW })} <a href="/payees">${T("See all {n} payees", { n: n.toLocaleString("en-US") })} →</a></p>
+${ledger(c, LEDGER_PREVIEW)}
 </div></section>
 
 <section class="sec" id="api"><div class="wrap">
@@ -576,6 +579,20 @@ const BITREFILL_PAYEE = "0x480cd46e6fade651a0437deadda53d5c8e7d846a";
  * The expected results are copied from live runs against api.fiangshi.xyz on 14 Nov 2026; every other number on the
  * page comes from the census (the same values as data/numbers.json). English only, like the documents.
  */
+const LEDGER_PREVIEW = 10;
+
+/** /payees: every census verdict, by band, each with its receipt (the home page shows the top of each band). */
+export function renderPayees(c: Census, stats: DemoStats | null): string {
+  const n = c.payees.length;
+  const body = `<section class="sec" id="ledger"><div class="wrap">
+<p class="eyebrow">${T("Ledger")}</p>
+<h1>${T("Every payee, every receipt")}</h1>
+<p class="lede">${T("All {n} census verdicts, highest score first. Each one links to its sealed receipt.", { n })}</p>
+${ledger(c)}
+</div></section>`;
+  return page({ title: "Every payee · Fiangshi", description: `All ${n.toLocaleString("en-US")} census verdicts, highest score first, each with its sealed receipt.`, status: censusStatus(c), body, foot: footer(c, stats) });
+}
+
 export function renderJudges(c: Census, stats: DemoStats | null): string {
   const n = c.payees.length;
   const bitrefill = c.payees.find((p) => p.payee === BITREFILL_PAYEE) ?? featured(c)?.payee ?? null;

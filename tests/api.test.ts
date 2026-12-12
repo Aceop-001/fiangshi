@@ -181,11 +181,16 @@ describe("HTTP API", () => {
       expect(r.body).not.toMatch(/@import|url\((?!"data:|\/fonts\/|#)/i); // inline data, the site's own fonts on the same origin, or a #fragment inside the page (the dragon's SVG filter)
     }
   });
-  it("/ lists every census payee with a receipt link, and the six vows", async () => {
+  it("/ shows the top of each band and links /payees, which lists every census payee with a receipt link", async () => {
     const body = (await get("/")).body;
-    expect(new Set(body.match(/\/receipt\/[0-9a-f]{64}/g)).size).toBeGreaterThanOrEqual(1923);
     for (const v of ["null_payee", "age", "kinship", "history", "identity", "silence"]) expect(body).toContain(v);
     expect(body).toContain('action="/check"');
+    expect(body).toContain('href="/payees"');
+    expect(new Set(body.match(/\/receipt\/[0-9a-f]{64}/g)).size).toBeLessThanOrEqual(60); // the preview, not the whole census
+    expect(body.length).toBeLessThan(400_000); // the full ledger made the home page ~740 KB
+    const all = await get("/payees");
+    expect(all.status).toBe(200);
+    expect(new Set(all.body.match(/\/receipt\/[0-9a-f]{64}/g)).size).toBeGreaterThanOrEqual(1923);
   });
   it("/check (free page): a null payee is BLOCKed with a sealed receipt and no model call", async () => {
     const before = modelCalls.length;

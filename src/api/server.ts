@@ -28,7 +28,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, loadDotEnv, nowMs, num, providerMode, staleHours } from "../config.js";
 import { legacyCensus, loadCensus, loadDemoStats, type Census } from "../census.js";
-import { badgeSvg, renderCheck, renderDoc, renderDocsHome, renderIndex, renderJudges, renderNotFound, renderReceipt } from "../site.js";
+import { badgeSvg, renderCheck, renderDoc, renderDocsHome, renderIndex, renderJudges, renderNotFound, renderPayees, renderReceipt } from "../site.js";
 import { FX_COPY_CSP, FX_CSP, FX_PATH, setPagePath } from "../site-theme.js";
 import { docByPath } from "../docs-index.js";
 import { lang, setLang, type Lang } from "../i18n.js";
@@ -416,6 +416,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
     if (u.pathname === "/docs" || u.pathname === "/docs/") return html(res, 200, renderDocsHome(c, loadDemoStats()));
     if (u.pathname === "/judges" || u.pathname === "/judges/") return html(res, 200, renderJudges(c, loadDemoStats()), FX_COPY_CSP);
     if (u.pathname === "/graphs" || u.pathname === "/graphs/") return html(res, 200, renderGraphs(c, loadDemoStats()), FX_CSP);
+    if (u.pathname === "/payees" || u.pathname === "/payees/") return html(res, 200, renderPayees(c, loadDemoStats()));
     const doc = docByPath(u.pathname);
     if (doc) return html(res, 200, renderDoc(doc.kind, c, loadDemoStats()));
     if (u.pathname === "/check") {

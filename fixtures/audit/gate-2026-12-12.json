@@ -1,0 +1,87 @@
+{
+ "at": "2026-12-12T04:11:22.005Z",
+ "mode": "async",
+ "ok": true,
+ "reasons": [],
+ "values": {
+  "0x4aabe17c239ef71c3a26ba7c2b3e0aebbfc1df26": 0.2647854785988997,
+  "0x52e29e0d2aa49bfbfc548c0a9f2196f4aa51f3ea": 0.009523217382311188,
+  "0x3291e96b3bff7ed56e3ca8364273c5b4654b2b37": 0.5450003566413666,
+  "0x589a2314a2e05f45e40c4823da3ba58d421db3d8": 0.03105268637245734,
+  "0x17cd53c04d707ef0dd615ef56c633f02915a7905": 0.019004611467387248
+ },
+ "calls": [
+  {
+   "label": "onchain-sql-job-create payee-inbound payees=5",
+   "ms": 1349,
+   "credits": 4
+  },
+  {
+   "label": "onchain-sql-job-get",
+   "ms": 1315,
+   "credits": 0
+  },
+  {
+   "label": "onchain-sql-job-results",
+   "ms": 1187,
+   "credits": 0
+  }
+ ],
+ "rows": [
+  {
+   "distinct_inbound_senders": 19590,
+   "first_inbound_at": 1789257619,
+   "first_inbound_from": "0xc9c7b38c0942914fc8ea12063bc92dcd3b581670",
+   "inbound_count": 72201,
+   "inbound_usd": 2525.453097792063,
+   "last_inbound_at": 1796260506,
+   "payee": "0x17cd53c04d707ef0dd615ef56c633f02915a7905",
+   "top_payer_share": 0.019004611467387248,
+   "top_token_share": 0.9685934454106855
+  },
+  {
+   "distinct_inbound_senders": 384,
+   "first_inbound_at": 1789321589,
+   "first_inbound_from": "0xb5a5e26307524da9b68f5631eb644582535f259d",
+   "inbound_count": 3243,
+   "inbound_usd": 49876.074867523865,
+   "last_inbound_at": 1796629963,
+   "payee": "0x3291e96b3bff7ed56e3ca8364273c5b4654b2b37",
+   "top_payer_share": 0.5450003566413666,
+   "top_token_share": 0.9982701069185712
+  },
+  {
+   "distinct_inbound_senders": 144,
+   "first_inbound_at": 1789257831,
+   "first_inbound_from": "0x9676e833b681f636809b5cd898aa8303ed3799a6",
+   "inbound_count": 960,
+   "inbound_usd": 1170.4438117760837,
+   "last_inbound_at": 1796632326,
+   "payee": "0x4aabe17c239ef71c3a26ba7c2b3e0aebbfc1df26",
+   "top_payer_share": 0.2647854785988997,
+   "top_token_share": 0.9957529955827512
+  },
+  {
+   "distinct_inbound_senders": 3783,
+   "first_inbound_at": 1789262477,
+   "first_inbound_from": "0x85ade62c6f38296c17a7901704ccde60fd61b84d",
+   "inbound_count": 32414,
+   "inbound_usd": 166.90358447821973,
+   "last_inbound_at": 1796625042,
+   "payee": "0x52e29e0d2aa49bfbfc548c0a9f2196f4aa51f3ea",
+   "top_payer_share": 0.009523217382311188,
+   "top_token_share": 1.0000000000000013
+  },
+  {
+   "distinct_inbound_senders": 1139,
+   "first_inbound_at": 1789295161,
+   "first_inbound_from": "0xe3badbd4f38214b9eae528a1a5398f6678f63fb3",
+   "inbound_count": 1303612,
+   "inbound_usd": 23988.027303757448,
+   "last_inbound_at": 1796632783,
+   "payee": "0x589a2314a2e05f45e40c4823da3ba58d421db3d8",
+   "top_payer_share": 0.03105268637245734,
+   "top_token_share": 0.9978382124329274
+  }
+ ]
+}

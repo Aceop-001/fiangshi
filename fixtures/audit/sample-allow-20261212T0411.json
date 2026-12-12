@@ -1,0 +1,608 @@
+{
+ "method": "ALLOW-only overlay of sample-census-r4.json: the payees it issues ALLOW, re-collected so the 72 h cap never reaches them (scripts/refresh-allow.ts)",
+ "overlay_of": "sample-census-r4.json",
+ "catalog": {
+  "resources": 34156,
+  "base_resources": 32925,
+  "base_usdc_resources": 32925,
+  "distinct_base_payees": 1923,
+  "endpoints_per_payee": 17.12,
+  "top_payees": [
+   {
+    "payee": "0x2880edfff13100677bf97a3cbdf3bc34771c4e5e",
+    "resources": 6279
+   },
+   {
+    "payee": "0xa2a8df0f7caabea4e120a2568118f141569fc8aa",
+    "resources": 1621
+   },
+   {
+    "payee": "0xb8491f953e6860d3b5840b73c60883ff099ceafa",
+    "resources": 1236
+   },
+   {
+    "payee": "0x5fb2faeaabd58da0ea1e1f64a8c2134c4941efe5",
+    "resources": 1010
+   },
+   {
+    "payee": "0x50ab2018c06c6e4eaa9ba52057eb55ed284912fc",
+    "resources": 828
+   },
+   {
+    "payee": "0x2074c40346ae2a90e0e4a391bcee6f16bf5277f5",
+    "resources": 642
+   },
+   {
+    "payee": "0xabf4fabd7c416fb67202e5f9002389fc75e2a9d0",
+    "resources": 623
+   },
+   {
+    "payee": "0x593857a4a4f619543ea12394137c3004ce841720",
+    "resources": 548
+   },
+   {
+    "payee": "0xb531320805c5bed1d46aeadcf4f008fdf172dbda",
+    "resources": 360
+   },
+   {
+    "payee": "0x4466d4a84b7c49a6a094ec6eef4a0712d6dd125e",
+    "resources": 353
+   }
+  ]
+ },
+ "payees": [
+  {
+   "payee": "0x17b2c55872338727660aa77776a4056a1a3158ec",
+   "resources": 3,
+   "example_url": "https://api.debyko.com/v2/screen",
+   "service": "DEBYKO",
+   "price_usd": 0.01
+  },
+  {
+   "payee": "0x5b32c973596078a967562ca652761404f19be0e9",
+   "resources": 36,
+   "example_url": "https://horizonpulse.dev/api/gas",
+   "service": "Horizon Pulse",
+   "price_usd": 0.002
+  },
+  {
+   "payee": "0x9dba414637c611a16bea6f0796bfcbcbdc410df8",
+   "resources": 14,
+   "example_url": "https://x402.twit.sh/tweets/search",
+   "service": null,
+   "price_usd": 0.006
+  },
+  {
+   "payee": "0x5e901f973c17e5542b4da2a64c7fdc736b2a6e74",
+   "resources": 48,
+   "example_url": "https://www.x402pulse.dev/v1/wallstreet/yield-curve",
+   "service": "x402Pulse",
+   "price_usd": 0.0014
+  },
+  {
+   "payee": "0x734dd50abb63ea5af3d92b8016825475694bd883",
+   "resources": 9,
+   "example_url": "https://fachada.chelsea-hermes.workers.dev/scan/v1/code/scan",
+   "service": "Code security scan: secrets, vul",
+   "price_usd": 1
+  },
+  {
+   "payee": "0x2ecb9e1fcca7a62758c679f11bc3241466d181d8",
+   "resources": 163,
+   "example_url": "https://ca-tax-api-mainnet.lxtap.workers.dev/eth/allowance",
+   "service": "Ethereum Onchain Data",
+   "price_usd": 0.005
+  },
+  {
+   "payee": "0xcf8a8350cb42a6680005ca7ff9e485bb55fa74fa",
+   "resources": 10,
+   "example_url": "https://flow-kg4x.vercel.app/api/quote",
+   "service": "Flow",
+   "price_usd": 0.01
+  },
+  {
+   "payee": "0xd334ab5151c624cada654854e2879903dc4217ed",
+   "resources": 184,
+   "example_url": "https://apexfaucet.xyz/api/x402/nft-info",
+   "service": "NFT owner and metadata",
+   "price_usd": 0.001
+  },
+  {
+   "payee": "0xc13789e82661635d9cea38a53a0390cf9939ef4f",
+   "resources": 10,
+   "example_url": "https://fractalai.net.co/api/x402/witness",
+   "service": "FractalAI x402 Notary",
+   "price_usd": 0.005
+  },
+  {
+   "payee": "0xa15c55f39ec1dfd87afb09e1959efac2bf44f4ec",
+   "resources": 23,
+   "example_url": "https://api.agentweather.io/v1/permission-audit",
+   "service": "Agent Weather",
+   "price_usd": 0.01
+  },
+  {
+   "payee": "0x8ebf296c6273760ed9604c428f7ec13255e46fb9",
+   "resources": 9,
+   "example_url": "https://solene-fa2010da.base44.app/functions/forensicsVerdict",
+   "service": "On-chain Forensics",
+   "price_usd": 0.02
+  },
+  {
+   "payee": "0xcfa26f13c6c18307033ece13bbb8f470da5b4dbe",
+   "resources": 44,
+   "example_url": "https://stablesocial.dev/api/sc/instagram/user/reels",
+   "service": "StableSocial",
+   "price_usd": 0.06
+  },
+  {
+   "payee": "0x26572ff23c6c52bfb1a69cb0c9114a8be443b422",
+   "resources": 7,
+   "example_url": "https://ausca.com/v1/lease-browser",
+   "service": "Ausca Browser Session",
+   "price_usd": 0.05
+  },
+  {
+   "payee": "0x318d34fa0bd69eff17fac648d2df8cf7a88b3dbe",
+   "resources": 13,
+   "example_url": "https://toll402.dev/v1/t/cin_in_validate",
+   "service": "Toll402",
+   "price_usd": 0.001
+  },
+  {
+   "payee": "0x6847231bd28e16a0a57c59793f6b8bd8cc0043ac",
+   "resources": 31,
+   "example_url": "https://x402-agent-api.onrender.com/api/v1/email-verify",
+   "service": "Agent Utility Suite",
+   "price_usd": 0.001
+  },
+  {
+   "payee": "0x93053f1e7a5efeda532fe69cbbe43cbec3a0f13f",
+   "resources": 34,
+   "example_url": "https://api.nansen.ai/api/v1/profiler/address/current-balance",
+   "service": "Nansen",
+   "price_usd": 0.01
+  },
+  {
+   "payee": "0x71deac098914a009e3720524642a6be6f65ee528",
+   "resources": 6,
+   "example_url": "https://api.automaton-sovereign.workers.dev/v2/sentinel/latest",
+   "service": null,
+   "price_usd": 0.001
+  },
+  {
+   "payee": "0x1129a6bb9c6165ff07fdc509c107b522ca0e1871",
+   "resources": 185,
+   "example_url": "https://bess-x402.onrender.com/v1/crypto/fear-greed",
+   "service": "Crypto Fear & Greed Index",
+   "price_usd": 0.003
+  },
+  {
+   "payee": "0xd5f3a78ab272eb36a997f4aa249b876bdb9692e3",
+   "resources": 86,
+   "example_url": "https://mintintel.35-171-220-195.sslip.io/v1/eth/eth-usd",
+   "service": "Mint Intel: Ethereum chain data",
+   "price_usd": 0.001
+  },
+  {
+   "payee": "0xbba594f5549392df7a8182049291b605948f5f86",
+   "resources": 35,
+   "example_url": "https://agdata.shveik.dev/x402/unblock",
+   "service": "agdata",
+   "price_usd": 0.01655
+  },
+  {
+   "payee": "0x617da9383fba67e86137bc4924b8b7e400fb7c9e",
+   "resources": 26,
+   "example_url": "https://www.blockchainiq.co/api/x402/v1/macro",
+   "service": "US Macro Indicators for Crypto",
+   "price_usd": 0.05
+  },
+  {
+   "payee": "0x33d25c0a915e1114b341d09a7cf7cecab60afa0d",
+   "resources": 58,
+   "example_url": "https://sift.srv1996466.hstgr.cloud/v1/sitemap",
+   "service": "Sift Web Tools",
+   "price_usd": 0.003
+  },
+  {
+   "payee": "0x83a18b50f9b894ca5ba28ad54585d9c80058fbcd",
+   "resources": 3,
+   "example_url": "https://cryptoshark.duckdns.org/reports/market",
+   "service": null,
+   "price_usd": 0.005
+  },
+  {
+   "payee": "0xae393a9cd728f7397f50f6f8c88096a0f3d2b42c",
+   "resources": 5,
+   "example_url": "https://www.trezalabs.com/api/x402/speech",
+   "service": "Treza",
+   "price_usd": 0.04
+  },
+  {
+   "payee": "0xa43774fd2e867fc45b782456d78f135a215d5561",
+   "resources": 18,
+   "example_url": "https://pyfile-agent.taile3ff35.ts.net/v1/chat/completions",
+   "service": "Pyfile x402 API",
+   "price_usd": 0.001
+  },
+  {
+   "payee": "0x679af3a893edd0aef4ac4c7776ba581b238c0717",
+   "resources": 46,
+   "example_url": "https://automaton-tx-explainer.vercel.app/v1/ethereum/tx",
+   "service": "Ethereum Tx Explainer",
+   "price_usd": 0.01
+  },
+  {
+   "payee": "0xdd257723b86b4947483905cdacbbbc70facf2ec0",
+   "resources": 67,
+   "example_url": "https://stabletravel.dev/api/google-flights/search",
+   "service": "StableTravel",
+   "price_usd": 0.02
+  },
+  {
+   "payee": "0xc45e70793c01c6ae4336dd5a5503bac958d32403",
+   "resources": 36,
+   "example_url": "https://api.financialdatasets.ai/financial-metrics",
+   "service": null,
+   "price_usd": 0.02
+  },
+  {
+   "payee": "0xd004278bc57fe4b9f743abf17d713ed4169a88e9",
+   "resources": 1,
+   "example_url": "https://aemb.pro/v1/check/verify",
+   "service": "Agent Embassy",
+   "price_usd": 0.05
+  },
+  {
+   "payee": "0x9acfdc5a3d6bfbb127615751e0f0e44014e32abf",
+   "resources": 6,
+   "example_url": "https://skycast.clawca.sh/weather",
+   "service": "SkyCast",
+   "price_usd": 0.001
+  },
+  {
+   "payee": "0x6b7b3cb62a2d7d232bf5e0d030676bfb4f9ba4e5",
+   "resources": 1,
+   "example_url": "https://api-staging.vapinetwork.ai/x402/decode",
+   "service": "vAPI x402 decoder",
+   "price_usd": 0.005
+  },
+  {
+   "payee": "0x3c5cbe28eca3b96023c45d3f877da834f1c7d5fa",
+   "resources": 41,
+   "example_url": "https://edgar-search.x402.paywithlocus.com/edgar-search/search",
+   "service": "Locus x402 Services",
+   "price_usd": 0.008
+  },
+  {
+   "payee": "0x0881b857608f996e4c8dcfe09d55c6c188cf19b5",
+   "resources": 43,
+   "example_url": "https://golf-evm-math.x402-evm-math.workers.dev/merkl-stable",
+   "service": "Merkl stable yield ranking API",
+   "price_usd": 0.008
+  },
+  {
+   "payee": "0x4dfbc274fd84b67dfcb4b01a188c37ad28177a95",
+   "resources": 29,
+   "example_url": "https://cloud.trycorpus.ai/v1/spot/export/history",
+   "service": null,
+   "price_usd": 3
+  },
+  {
+   "payee": "0xf47b7e5912fd4218ac4c992cdc6fae04e1ff512e",
+   "resources": 62,
+   "example_url": "https://money-reactor.makar52nn2016.workers.dev/api/coin-convert",
+   "service": null,
+   "price_usd": 0.002
+  },
+  {
+   "payee": "0x9deebb5d1b22e4a6e027977cead13893a7e4cc1a",
+   "resources": 1,
+   "example_url": "https://chat-api.memchat.io/api/v1/x402/video-gen",
+   "service": "OpenGradient",
+   "price_usd": 0.98
+  },
+  {
+   "payee": "0x47d3394c7234714e4b9e9b74827c12be847f9dda",
+   "resources": 1,
+   "example_url": "https://x402.dtelecom.org/v1/credits/purchase",
+   "service": null,
+   "price_usd": 5
+  },
+  {
+   "payee": "0x213c8d7434e2ae7aa1c392767c5120778d413215",
+   "resources": 1,
+   "example_url": "https://cheaptokens.ai/api/buy",
+   "service": "CheapTokens AI Inference",
+   "price_usd": 1
+  },
+  {
+   "payee": "0x0d083590c048a243e24a75e3a7c968145de25b44",
+   "resources": 5,
+   "example_url": "https://base-gas-x402-production.up.railway.app/gas",
+   "service": "base-gas-x402",
+   "price_usd": 0.002
+  },
+  {
+   "payee": "0xc2afb91833f4de19542a025872c6085cc29185eb",
+   "resources": 9,
+   "example_url": "https://api.clawfetch.ai/fetch",
+   "service": "ClawFetch",
+   "price_usd": 0.001
+  },
+  {
+   "payee": "0xbbfce2d320de6ab328ba93a771c531ebfc9ce704",
+   "resources": 13,
+   "example_url": "https://extract.tollkit.dev/extract/batch",
+   "service": "Product Price Comparison",
+   "price_usd": 0.04
+  },
+  {
+   "payee": "0xb3f4de103f34b99f0da19b4f16d6b53a14c2194a",
+   "resources": 153,
+   "example_url": "https://search.openverbs.com/v1/wikipedia",
+   "service": "Wikipedia Article Summary",
+   "price_usd": 0.002
+  },
+  {
+   "payee": "0x4aabe17c239ef71c3a26ba7c2b3e0aebbfc1df26",
+   "resources": 5,
+   "example_url": "https://agi.apify.com/protocols/x402/prepaid-tokens",
+   "service": "Apify",
+   "price_usd": 1
+  },
+  {
+   "payee": "0x0395c1bed0b83ad6f0329b4132191934733e637c",
+   "resources": 7,
+   "example_url": "https://scraper-production-6a87.up.railway.app/v1/scrape/markdown",
+   "service": "x402-scraper-api",
+   "price_usd": 0.001
+  },
+  {
+   "payee": "0x3574999dd4c96eb73bd6e11d4177010c83e14f5b",
+   "resources": 14,
+   "example_url": "https://coord.taifoon.dev/v1/market/candles",
+   "service": "Taifoon",
+   "price_usd": 0.005
+  },
+  {
+   "payee": "0x480cd46e6fade651a0437deadda53d5c8e7d846a",
+   "resources": 8,
+   "example_url": "https://api.bitrefill.com/x402/gift-cards/search",
+   "service": "Bitrefill",
+   "price_usd": 0.002
+  },
+  {
+   "payee": "0x7284d41b5b852f2bd4c99bdf95043d84452d299c",
+   "resources": 2,
+   "example_url": "https://www.ax1.vc/api/dashboard/q-verdict/resource",
+   "service": "AX1 Console",
+   "price_usd": 0.02
+  },
+  {
+   "payee": "0xf732ea490c5766071785a2310523f7fa2cebb829",
+   "resources": 114,
+   "example_url": "https://agent.pocket.network/v1/meadow",
+   "service": "Pocket Network",
+   "price_usd": 0.005
+  },
+  {
+   "payee": "0x8b29dabd6fbb5a09dacbc7978eaed66a8540721d",
+   "resources": 2,
+   "example_url": "https://x402.clashofcoins.com/x402/cheap-health",
+   "service": "Clash of Coins",
+   "price_usd": 0.001
+  },
+  {
+   "payee": "0x1caa1962428382106eb3f29b9719bdf797621c90",
+   "resources": 6,
+   "example_url": "https://api.vapinetwork.ai/shim/o1/tokens",
+   "service": "o1.exchange via vAPI",
+   "price_usd": 0.002
+  },
+  {
+   "payee": "0xee72b902af7466023595512e3359bb5bf312977c",
+   "resources": 11,
+   "example_url": "https://proxy.0000402.xyz/fetch",
+   "service": null,
+   "price_usd": 0.01
+  },
+  {
+   "payee": "0xb9f06d2734b7e9d7b21b64c4d8b95bd774b71acf",
+   "resources": 13,
+   "example_url": "https://api.vextorium.com/v1/apr-apy",
+   "service": "APR to APY converter",
+   "price_usd": 0.003
+  },
+  {
+   "payee": "0x7d9a65d06dcc435a52d5880c6310bd6e96c156db",
+   "resources": 273,
+   "example_url": "https://twin.unykorn.org/chain/gas-price",
+   "service": null,
+   "price_usd": 0.001
+  },
+  {
+   "payee": "0xfb5625d44be488414606773244f0de35410b2f39",
+   "resources": 18,
+   "example_url": "https://amanchain-relay.gitajhd.workers.dev/api/x402/aman-csv-preflight",
+   "service": "CSV Preflight",
+   "price_usd": 0.004984
+  },
+  {
+   "payee": "0x754bd2a6799e766b1e2b9f1ae7fbdc0ced96ef13",
+   "resources": 29,
+   "example_url": "https://api.getanyapi.com/v1/run/tiktok.search_keyword",
+   "service": null,
+   "price_usd": 0.001
+  },
+  {
+   "payee": "0x970007590acc5c938cd51345b17af51b1b40d3ab",
+   "resources": 44,
+   "example_url": "https://api.oblique.markets/api/v1/paid/time",
+   "service": "Oblique Markets",
+   "price_usd": 0.01
+  },
+  {
+   "payee": "0x6b5af9924f4cd35643c11a9fd1c983f77261a6e1",
+   "resources": 17,
+   "example_url": "https://tienda.textokit.store/api/polymarket-markets",
+   "service": "Textokit",
+   "price_usd": 0.002
+  },
+  {
+   "payee": "0x40a8cdd6a10ec1a8cb3dfb2834675e7a2cf4ad8b",
+   "resources": 67,
+   "example_url": "https://api.loyalspark.online/x402-gateway/recipient-api/offers",
+   "service": null,
+   "price_usd": 0.001
+  },
+  {
+   "payee": "0x06dff3c8380b5d1799874ada903fc3422882fd6f",
+   "resources": 2,
+   "example_url": "https://stableupload.dev/api/upload",
+   "service": "StableUpload",
+   "price_usd": 0.005
+  },
+  {
+   "payee": "0x4efa4776c3ab1a5732fae9d6cc8b7548c4c5426d",
+   "resources": 11,
+   "example_url": "https://fundamental-scores-x402.onrender.com/v1/sample",
+   "service": "EDGAR Fundamental Scores",
+   "price_usd": 0.001
+  },
+  {
+   "payee": "0xd494a454888a390b2b05df74ae2b5fd9c9902b71",
+   "resources": 12,
+   "example_url": "https://www.cultos.dev/services/hash-integrity",
+   "service": "Cult OS Developer Tools",
+   "price_usd": 0.001
+  },
+  {
+   "payee": "0xc22f9caebac37fe72d5142f35f21f6696ea9ef69",
+   "resources": 347,
+   "example_url": "https://grokzilla.shop/api/skills/ai-detector",
+   "service": "Grokzilla x402 Micro Pay",
+   "price_usd": 0.01
+  },
+  {
+   "payee": "0x589a2314a2e05f45e40c4823da3ba58d421db3d8",
+   "resources": 15,
+   "example_url": "https://www.api-xpay.com/x402/quote",
+   "service": "X Pay",
+   "price_usd": 0.005
+  },
+  {
+   "payee": "0xc141cbe4f4a9cabc3cc78159a9268a4e008922cd",
+   "resources": 4,
+   "example_url": "https://peerlytics.xyz/api/data/paid/seller-rates-weekly/all.json",
+   "service": "Peerlytics",
+   "price_usd": 1
+  },
+  {
+   "payee": "0xe3738580ede5384bb8b8d1c8786b391c59d2668d",
+   "resources": 18,
+   "example_url": "https://finance-api.kdlcfa.workers.dev/us30y-yield",
+   "service": null,
+   "price_usd": 0.01
+  },
+  {
+   "payee": "0xc23d1dc0f5fce1abffb051e06cb93f0329968b4e",
+   "resources": 23,
+   "example_url": "https://ask.singitai.app/v1/chat/completions",
+   "service": "SingIt LLM Chat Completions",
+   "price_usd": 0.0015
+  },
+  {
+   "payee": "0xb8491f953e6860d3b5840b73c60883ff099ceafa",
+   "resources": 1236,
+   "example_url": "https://api.sitecheck-api.workers.dev/api/fx",
+   "service": "SiteCheck",
+   "price_usd": 0.002
+  },
+  {
+   "payee": "0x9fb365e4e9385e2a39febad70368267e6f571d9a",
+   "resources": 87,
+   "example_url": "https://win.oneshotagent.com/v1/tools/search",
+   "service": null,
+   "price_usd": 0.001
+  },
+  {
+   "payee": "0x525f6ddce9af7a7179d7696aabfcd5fcd15a21e6",
+   "resources": 24,
+   "example_url": "https://agent.massive.com/v2/snapshot/locale/us/markets/stocks/tickers",
+   "service": "Massive",
+   "price_usd": 0.01
+  },
+  {
+   "payee": "0x21f4a2da07bcce60878cab223358d11ad8f11a94",
+   "resources": 57,
+   "example_url": "https://intel.degenscan.io/v1/pulse",
+   "service": "Degenscan Intel",
+   "price_usd": 0.001
+  },
+  {
+   "payee": "0xade02dff58b0316f04cd59806e3fdb4690fe89ab",
+   "resources": 1,
+   "example_url": "https://stable-deepline.dev/api/company/enrich",
+   "service": "Deepline GTM API",
+   "price_usd": 0.1
+  },
+  {
+   "payee": "0x3c1a1e01e790cd326495631b3b38bd7068f08d6f",
+   "resources": 76,
+   "example_url": "https://api.youraitools.co/stackdetect/v1/detect",
+   "service": "StackDetect by AgentGate",
+   "price_usd": 0.003
+  },
+  {
+   "payee": "0xe82ebef57fa5af958b8ecb6843d4327d314f59e3",
+   "resources": 31,
+   "example_url": "https://api.tickersfeed.net/stock/:symbol",
+   "service": "TickersFeed",
+   "price_usd": 0.003
+  },
+  {
+   "payee": "0xeca891e34b3e5873181fb779672564e198c55354",
+   "resources": 15,
+   "example_url": "https://x402-bazaar-rank.x402-bazaar-rank-worker.workers.dev/tags",
+   "service": "P0 Agent Economy Index",
+   "price_usd": 0.001
+  },
+  {
+   "payee": "0x995ffef6c39234f0bbc95cf0e84fe1b6e6e2d8e0",
+   "resources": 59,
+   "example_url": "https://api.blockchain.info/explorer-gateway-kt/x402/bch/transaction",
+   "service": "Blockchain.info API",
+   "price_usd": 0.005
+  },
+  {
+   "payee": "0x6293ded2684f1a76e26becef87c137d691fbf800",
+   "resources": 9,
+   "example_url": "https://agent-data-tools.revmesh2074.workers.dev/news",
+   "service": "News headlines, latest news",
+   "price_usd": 0.01
+  },
+  {
+   "payee": "0x6d6e695b09861467c7d462f5aaf31cf3540b9192",
+   "resources": 3,
+   "example_url": "https://api.exa.ai/search",
+   "service": "Exa",
+   "price_usd": 0.007
+  },
+  {
+   "payee": "0x2ec4545f96a24876764bf2b04d54e66a1351be71",
+   "resources": 11,
+   "example_url": "https://www.x402scan.com/api/x402/merchants",
+   "service": "x402scan",
+   "price_usd": 0.01
+  },
+  {
+   "payee": "0x48d5a78d480b4c32de319c2aef69e682dc304615",
+   "resources": 45,
+   "example_url": "https://api.marketintelligenceapi.com/api/v1/markets/funding-rates",
+   "service": "Market Intelligence API",
+   "price_usd": 0.001
+  }
+ ]
+}

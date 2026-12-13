@@ -2,21 +2,9 @@
 
 Form: https://openserv.typeform.com/to/jPamvEJA. Deadline 15 Dec. 14 questions (read from the live form 2026-12-09). Q8 takes the OpenServ organization ID or organization name, either one, from the console. Q13: is data collection enabled for the project (yes/no, required). Q10: the X post must explain graph sharding, tag @openservai and include a screenshot or video of the graph.
 
-## X post (thread, 3 posts)
+## X post
 
-1/ Fiangshi now runs on @openservai Graph Sharding.
-
-An agent asks "should I pay this x402 seller?" A graph answers, but code settles everything a model can't change. On 1,923 real Base sellers, 96.4% never touch a model. [console screenshot]
-
-2/ Why: in Fiangshi a model can only lower a verdict. If code already says REVIEW or BLOCK, a model call can't change anything, so it's skipped.
-
-Only the 70 sellers that code would let you pay reach one agent, and its only job is to find a reason not to.
-
-3/ Then we tried to bribe it. A hostile graph answered ALLOW for all 1,923 sellers, quoted real evidence, and planted an instruction in the listing.
-
-Verdicts raised: 0. Then live: the graph on all 1,923 sellers, plus base64, Chinese, zero-width and fake-JSON injections that slip past our regexes. 2,273 runs. Raised: 0. Our code re-checked every run and agreed 2,273/2,273.
-
-Every number and run id: fiangshi.xyz/graphs · github.com/Aceop-001/fiangshi
+The thread to post is [X-THREAD.md](X-THREAD.md) (8 posts, 13 Dec numbers, media listed there).
 
 ## Q6: How did you use graph sharding? Which steps did you split into code, decisions and agents?
 

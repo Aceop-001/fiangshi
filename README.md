@@ -2,7 +2,7 @@
 
 # Fiangshi
 
-SERV Hackathon 02 — Open Track. · [Submission write-up](SUBMISSION.md)
+SERV Hackathon 02 — Open Track, and the Expansion Round (SERV Graph Sharding) · [Submission write-up](SUBMISSION.md) · [Graph Sharding](#serv-graph-sharding-expansion-round) · [Judge path](#for-judges-check-it-yourself-3-minutes-free-no-keys)
 
 🎬 [Demo video](https://x.com/aceop_xyz/status/2121569624697512411) · 🤖 [Agent test with real money](https://x.com/aceop_xyz/status/2122006007232757951) · 🔄 [17 Nov census refresh](https://x.com/aceop_xyz/status/2122534495362678902) · 📊 [Live census (index.json)](https://api.fiangshi.xyz/v1/index.json)
 
@@ -10,7 +10,7 @@ SERV Hackathon 02 — Open Track. · [Submission write-up](SUBMISSION.md)
 
 [**fiangshi.xyz**](https://fiangshi.xyz) · [Docs](https://fiangshi.xyz/docs) · [Architecture](https://fiangshi.xyz/architecture) · [Test report](https://fiangshi.xyz/report) · [Connect your agent](https://fiangshi.xyz/connect)
 
-![tests](https://img.shields.io/badge/tests-424%20passing-2b2b2b) ![accept](https://img.shields.io/badge/accept%20gates-17%2F17-2b2b2b) ![chain](https://img.shields.io/badge/chain-Base-2b2b2b) ![license](https://img.shields.io/badge/license-MIT-2b2b2b)
+![tests](https://img.shields.io/badge/tests-431%20passing-2b2b2b) ![accept](https://img.shields.io/badge/accept%20gates-17%2F17-2b2b2b) ![chain](https://img.shields.io/badge/chain-Base-2b2b2b) ![license](https://img.shields.io/badge/license-MIT-2b2b2b)
 
 *The model advises, the vows decide.*
 
@@ -31,6 +31,34 @@ Fiangshi answers that question before the money moves. Given a paid endpoint, it
 | **BLOCK** | A rule fired. The agent should not pay. The rule and its evidence are quoted. |
 
 Fiangshi is advisory only. It never holds funds, signs transactions or moves money, and it fails closed: missing data, a timeout or a model failure produces REVIEW, never ALLOW.
+
+
+## For judges: check it yourself (3 minutes, free, no keys)
+
+Every claim below runs against the live API from any terminal. Nothing is paid.
+
+| claim | run | you should see |
+|---|---|---|
+| A dead-end wallet is blocked for $0, before any data or model call | `curl -s "https://api.fiangshi.xyz/v1/preview?url=https%3A%2F%2Fapi.cleave.fi%2Fx402%2Fgas"` | `"verdict": "BLOCK"`, `"vow_fired": "null_payee"`, `"cost_usd": 0`, a `receipt_id` |
+| Every verdict is sealed in a receipt anyone can re-check | `curl -s "https://api.fiangshi.xyz/v1/verify?id=<receipt_id from the line above>"` | `"valid": true`, `"chain_linkage": "verified"` |
+| The census covers every Base seller in the x402 Bazaar | `curl -s https://api.fiangshi.xyz/v1/index.json` | 1,923 payees, each with its band, score, rules fired and data age |
+| Paid checks run through SERV Graph Sharding, and the two graphs are chained | `curl -s https://api.fiangshi.xyz/health` | `"check": {"id": "gr_9f3dd3b4b18ce121", "mode": "live"}`, `"chain": {"check_to_funder": "live"}` |
+| A real x402 payment settled on Base mainnet | [basescan: `0x90b9…9696`](https://basescan.org/tx/0x90b919810c9c3a3b6707a1847261d00609018ca42bd15ff9a2fcd10867af9696) | one $0.05 USDC check, block 61,948,758, through the Coinbase CDP facilitator (from the operator's own wallet: it proves the path, not a customer) |
+| No graph can raise a verdict | after cloning: `npm ci && npm test`, then `npx tsx scripts/graph-chain.ts` | 431 tests pass; 837 chained runs over the whole census, 0 bands moved |
+
+Every number on [fiangshi.xyz/graphs](https://fiangshi.xyz/graphs) names the committed script that produced it.
+
+### Event criteria and where the evidence is
+
+| criterion | evidence |
+|---|---|
+| **Expansion Round:** Graph Sharding runs the main operations | Every paid `/v1/check` goes through the Check graph (`graphAdjudicate` in [`src/check.ts`](src/check.ts)); `/health` names it. 2,773 live graph runs, every run id committed. |
+| **Expansion Round:** bonus for combining more than one graph | The Check graph's answer starts the Funder graph on the funder it cites ([`src/funder-chain.ts`](src/funder-chain.ts), [`artifacts/graph-chain.md`](artifacts/graph-chain.md)): 837 of 1,923 sellers chain, all 55 shared funders reached. |
+| **Expansion Round:** how well the work is split (code, decisions, agents) | Scripts settle 96.4% of 1,923 sellers with no model; Jev routes; a small model reads claims, a larger one argues against paying, and only when code would ALLOW. [The split](#serv-graph-sharding-expansion-round). |
+| **Expansion Round:** the X post explains Graph Sharding | [`docs/graphs/X-THREAD.md`](docs/graphs/X-THREAD.md) |
+| **Hackathon 02:** user readiness | Live site and API, an MCP server, a CLI whose exit code is the verdict, a Python client, an agent skill. [Try it](#try-it). |
+| **Hackathon 02:** revenue potential | $0.05 per paid check over x402, settled once for real on Base (above). [Latency and price](#latency-and-price). |
+| **Hackathon 02:** creativity | Six fixed rules that can only lower what a model says, and a receipt chain anyone can re-verify. [How it works](#how-it-works). |
 
 ## See it work
 
@@ -72,6 +100,30 @@ These are the same animated figures as on [fiangshi.xyz](https://fiangshi.xyz), 
 - **Measured on real sellers.** A census of every Base payee in the x402 Bazaar catalog, 1,923 of 1,923 Base payees (90-day window, refreshed 20 Nov, each record with its own collection time): 159 ALLOW · 1,243 REVIEW · 521 BLOCK. Every number in this repository is reproduced by a committed script.
 - **Runs on SERV Graph Sharding.** Every paid check goes through a Check graph that runs a model only when one can change the outcome (3.6% of 1,923 sellers). Fiangshi re-runs the graph's script steps in code on every run. Live, on every census seller plus five injection attacks: 2,273 graph runs, 0 verdicts raised above the code's ceiling, and the code agreed on all 2,273. See [fiangshi.xyz/graphs](https://fiangshi.xyz/graphs) and [docs/graphs](docs/graphs/README.md).
 - **Built for agents.** An MCP server, a CLI whose exit code is the verdict, a zero-dependency Python client, and an agent skill for Claude Code, Codex, Grok CLI and Hermes.
+
+
+## SERV Graph Sharding (Expansion Round)
+
+Fiangshi's model step runs as two [SERV Graph Sharding](https://www.openserv.ai/hackathon-2-expansion-round) graphs. Each step is code, a Jev decision or an agent with its own model, and Fiangshi's own code re-runs every script step after each run (the "shadow") and writes any disagreement onto the receipt. A graph can only lower a verdict; the six rules run after it.
+
+| graph | steps | an agent runs | output authority |
+|---|---|---|---|
+| **Check** `gr_9f3dd3b4b18ce121`, every paid check | inventory (script) · route (Jev) · explain_settled (script) \| read_claims (agent, gpt-5.4-nano) · challenge_allow (agent, gpt-5.4-mini) · verify (script) · assemble (script) | only when code alone would ALLOW: 70 of 1,923 sellers (3.6%) | `NONE`: advice, re-checked in code |
+| **Funder** `gr_945670fc0898c30b`, chained from Check | profile (script) · route (Jev) · explain_settled (script) \| classify (agent) · verify (script) · assemble (script) | only on funders whose profile is mixed: 35 of 55 | `PROPOSAL_ONLY`: a person applies a label, or nobody does |
+
+**Chained.** When the Check graph blocks a seller under the kinship rule, the funder address in its own checked answer starts a Funder graph run on that wallet. The proposal rides on the receipt as `graph.chain`, after the band is decided. A check never waits for it.
+
+**Measured** (scripts and reports in [`artifacts/`](artifacts), every run id committed):
+
+| what | result |
+|---|---|
+| live graph runs | 2,773; the code shadow agreed on 2,758 of 2,758 that report it |
+| verdicts raised by a graph | 0 in 8,262 attempts, live and offline: a bribed answer, forged quotes, an outage, 5 prompt attacks in seller listings ([`graph-suite.md`](artifacts/graph-suite.md), [`graph-redteam.md`](artifacts/graph-redteam.md)) |
+| the Funder graph, 5 runs on each of 35 funders | 265 live runs, shadow 265/265; its labels flip between runs, and seller-written host names lift `exchange` proposals from 28% to 49%, which is why no label is applied without a person ([`funder-repeat.md`](artifacts/funder-repeat.md)) |
+| the fallback single call on 8 models from 4 providers | 4,921 live checks with the same 7 attacks: models fooled 28 times, verdicts above the ceiling 0 on every model ([`serv-bakeoff.md`](artifacts/serv-bakeoff.md)) |
+| the chain over the whole census | 837 of 1,923 sellers chain, all 55 shared funders reached, 0 bands moved ([`graph-chain.md`](artifacts/graph-chain.md)) |
+
+Prompts, schemas and console setup: [`docs/graphs/`](docs/graphs). The page: [fiangshi.xyz/graphs](https://fiangshi.xyz/graphs).
 
 ## Try it
 
@@ -130,7 +182,7 @@ The [architecture page](https://fiangshi.xyz/architecture) shows this as an anim
 
 | check | result |
 |---|---|
-| unit and integration tests | 424 passing (`npm test`) |
+| unit and integration tests | 431 passing (`npm test`) |
 | offline acceptance gates, network blocked | 17 / 17 (`npm run accept`) |
 | end to end on a live local server | 10 / 10 (`npm run localhost-check`) |
 | adversarial lab, expectations committed before each run | 8 pass, 1 superseded by a documented rule change |

@@ -98,6 +98,8 @@ export function graphStatus() {
   return {
     check: { id: check, mode: check ? (key ? "live" : "configured, no SERV key: falls back to the single call") : local ? "local" : "off" },
     funder: { id: graphId("FUNDER"), mode: "proposals only, run by scripts/funder-triage.ts --live" },
+    // the chain: a Check graph answer citing a shared funder starts the Funder graph on it (src/funder-chain.ts)
+    chain: { check_to_funder: env("FIANGSHI_GRAPH_CHAIN", "on") === "off" ? "off" : graphId("FUNDER") ? (graphId("CHECK") ? "live" : "off: no Check graph") : "off: no Funder graph id" },
     authority: "advisory: a graph can only lower a verdict; the vows run after it",
   };
 }

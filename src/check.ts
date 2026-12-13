@@ -27,6 +27,7 @@ import { validateModelOutput, type ModelAdvice } from "./core/decide.js";
 import { buildCheckInput, mirrorScore, parseCheckOutput, runLocalCheckGraph, shadowCheck, type CheckGraphInput, type CheckGraphOutput, type Inventory, type Route } from "./core/graph-check.js";
 import { graphId, runGraph } from "./adapters/graph.js";
 import { env } from "./config.js";
+import type { FunderChain } from "./funder-chain.js";
 
 export function emptySignals(payee: string): PayeeSignals {
   return {
@@ -108,6 +109,8 @@ export type GraphMeta = {
   disagreements?: string[];
   ms: number;
   fallback?: string;
+  /** graph 2 of the chain: the Funder graph on the funder this run cited (src/funder-chain.ts). Never changes the band. */
+  chain?: FunderChain;
 };
 
 /** Offline / test stand-ins for the graph's two agent steps: read nothing, mirror the ceiling. */

@@ -123,6 +123,21 @@ export const Receipt = z.object({
       disagreements: z.array(z.string()).optional(),
       ms: z.number(),
       fallback: z.string().optional(),
+      /** graph 2 (2026-12-13): the Funder graph on the funder the Check graph cited. Advisory: never part of the band. */
+      chain: z
+        .object({
+          graph: z.literal("funder"),
+          id: z.string(),
+          funder: z.string(),
+          status: z.enum(["done", "queued", "failed"]),
+          run_id: z.string().nullable(),
+          route: z.enum(["thin", "one_host", "spread"]).nullable(),
+          proposal: z.string().nullable(),
+          agrees: z.boolean().nullable(),
+          authority: z.literal("PROPOSAL_ONLY"),
+          error: z.string().optional(),
+        })
+        .optional(),
     })
     .optional(),
   /** the parts the band was formed from; band = the lowest of them. Lets /v1/verify re-derive the band. */

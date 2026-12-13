@@ -59,6 +59,7 @@ import { graphStatus } from "../adapters/graph.js";
 
 const FONTS: Record<string, string> = { "Geist-Variable.woff2": "font/woff2", "GeistMono-Variable.woff2": "font/woff2", "InstrumentSerif-Regular.ttf": "font/ttf", "InstrumentSerif-Italic.ttf": "font/ttf" };
 import { renderGraphs } from "../site-graphs.js";
+import { chainFunder } from "../funder-chain.js";
 
 /** Static brand images the pages use (img-src 'self'). */
 const ASSETS: Record<string, { file: string; type: string }> = {
@@ -277,6 +278,11 @@ async function evaluateQuoted(q: Extract<Quote, { kind: "paid" }>, c: Census) {
     }
   }
   const full = await evaluateFull(terms, s, c.funderLabels, cp?.service?.trim() || null, { url: target, catalogName: cp?.service ?? null, labelName: null });
+  // graph chaining: a Check graph answer that cites a shared funder starts the Funder graph on it (after the band is set)
+  if (full.graph) {
+    const chain = await chainFunder(c, full.graph, full.decision.verdict.citations);
+    if (chain) full.graph = { ...full.graph, chain };
+  }
   // policy v5: the record's own collection time decides the stale cap (census record, or the cold fetch just made)
   const asOf = cp ? cp.as_of : ((cold?.fetched_at as string | undefined) ?? new Date(nowMs()).toISOString());
   return { q, terms, payee, cp, cold, full, asOf, sku, v5: v5Fields(full.decision, asOf, nowMs(), staleHours()) };

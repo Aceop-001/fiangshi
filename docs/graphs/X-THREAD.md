@@ -2,7 +2,7 @@
 
 Post as one thread from @aceop_xyz before 15 Dec, then paste the link of post 1 into the form (Q10).
 Every number is on fiangshi.xyz/graphs with the script that made it. Every post fits X's 280 limit as X counts it (a
-link is 23, an emoji 2): 272, 277, 237, 263, 251, 270, 227 and 135, checked 13 Dec.
+link is 23, an emoji 2): 272, 277, 237, 279, 251, 270, 227 and 135, checked 13 Dec.
 
 **Media (required: "your post must show the console and your graph submission").**
 - Post 1: a screenshot of the Check graph open in console.openserv.ai (Graphs, the graph `gr_9f3dd3b4b18ce121`, its steps
@@ -38,9 +38,9 @@ On 1,923 real Base sellers, 96.4% are settled by script steps alone. No model, $
 
 **4/**
 
-Graph 2, Funder: 55 wallets that each funded several sellers. Code settles 20. For 35, an agent proposes a label, code checks it, and only a person applies it.
+Graph 2, Funder, is chained to graph 1. When a Check run blocks a seller over a shared funder, its answer starts a Funder run on that wallet.
 
-Those labels feed the kinship rule the Check graph uses. Two graphs, one pipeline, a human in between.
+Across all 1,923 sellers: 837 chains, all 55 funders reached, 0 bands changed. The Funder graph only proposes; a person applies a label.
 
 **5/**
 

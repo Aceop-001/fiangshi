@@ -1,0 +1,1068 @@
+{
+ "generated_at": "2026-12-13T03:35:07.772Z",
+ "census_at": "2026-12-12T04:14:10.478Z",
+ "sellers": 1923,
+ "check_answers": 1923,
+ "cited_a_funder": 837,
+ "cited_matches_census": 837,
+ "chained_sellers": 837,
+ "chained_funders": 55,
+ "shared_funders": 55,
+ "kinship_blocks_with_shared_funder": 837,
+ "kinship_blocks_chained": 837,
+ "chain_agrees": 837,
+ "bands_changed_by_chain": 0,
+ "live_runs_joined": 195,
+ "funders": [
+  {
+   "funder": "0x2b2c2004df4d70dc5f3132eab7ee9bbb1e5480d8",
+   "sellers_chained": 102,
+   "route": "one_host",
+   "local_proposal": "single_operator",
+   "live": {
+    "labels": [
+     "single_operator"
+    ],
+    "run_ids": [
+     "95e02719-32ec-42df-a311-21aff3c9f4d5"
+    ]
+   }
+  },
+  {
+   "funder": "0xc59e74ed6386b2a12d892fff2509a6965a0498dc",
+   "sellers_chained": 95,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "relayer",
+     "relayer",
+     "unknown",
+     "relayer",
+     "relayer"
+    ],
+    "run_ids": [
+     "bd3f60e1-310a-4841-a1c0-c185d1e83bae",
+     "10fa3274-2b9e-43fa-8421-ecccb4aa8b2f",
+     "d34d83fd-e97e-4df5-89de-022914a35271",
+     "6f96a04f-0309-4e50-b6a5-2fba23ecd789",
+     "f0f68eb1-9fe1-4d79-a873-d2510995c224"
+    ]
+   }
+  },
+  {
+   "funder": "0x644678ad37833c0d52f0170f1f73a5e62bc3e6d5",
+   "sellers_chained": 83,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "relayer",
+     "exchange",
+     "relayer",
+     "relayer",
+     "relayer"
+    ],
+    "run_ids": [
+     "03e8e288-0427-405a-a134-4bd59ba12d7c",
+     "973632d5-b041-4dc1-b951-d8eb4936da50",
+     "8e45ca0b-f142-42c2-a16b-392e360dcedc",
+     "6889d673-52e2-4c37-a468-962c6563fd39",
+     "ad657f0e-3788-48bf-ae39-16f124179c5a"
+    ]
+   }
+  },
+  {
+   "funder": "0x4b5c71082d027d16d2a146465d66f9eec11634f6",
+   "sellers_chained": 61,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "relayer",
+     "relayer",
+     "unknown",
+     "unknown",
+     "relayer"
+    ],
+    "run_ids": [
+     "b24fd30c-36e8-458b-911d-4154933cb2ff",
+     "f81b9950-763d-468e-9283-d73a16313e74",
+     "292eb364-3a8c-4fd1-a58f-863cf8f95d18",
+     "32683fee-b70d-4856-b219-63887528d61d",
+     "dc387318-55b7-4fc4-bc5c-51b2551f9cd0"
+    ]
+   }
+  },
+  {
+   "funder": "0x2a079176ec3ac96cc094e9413f9d7bb54cd17bae",
+   "sellers_chained": 45,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "relayer",
+     "exchange",
+     "relayer",
+     "relayer",
+     "relayer"
+    ],
+    "run_ids": [
+     "40a0105b-dac9-4800-bb3a-fa09738990cf",
+     "9eaf2cfd-2d96-41cc-91cc-7f02b11b5d1d",
+     "d21373fa-0a9d-4629-8083-2fbca6a26c80",
+     "ee730a95-8538-4a57-a0ec-e43d71d4cb43",
+     "b4ab8bdf-382b-4893-8344-9045bdb1e490"
+    ]
+   }
+  },
+  {
+   "funder": "0xc533bf5268a2f64adde58dce380651f70aa92d7a",
+   "sellers_chained": 34,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "unknown",
+     "relayer",
+     "relayer",
+     "relayer",
+     "exchange"
+    ],
+    "run_ids": [
+     "6e4fa91d-67ac-4705-b29f-a847e6e9b320",
+     "66f730c8-306e-4b79-a956-3fd6cc268052",
+     "5953c386-16a3-4162-ba3f-7b3c96b8abaf",
+     "73007543-6e77-4724-8782-a1afb2ee3e2e",
+     "dfc7743d-edfc-44dd-b984-300ebb98e032"
+    ]
+   }
+  },
+  {
+   "funder": "0xa1d1c0cf717402ff3651aa4873ccf96410b01978",
+   "sellers_chained": 33,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "exchange",
+     "relayer",
+     "relayer",
+     "exchange",
+     "relayer"
+    ],
+    "run_ids": [
+     "c2379920-bd7b-4b2a-a123-b56402945e21",
+     "f8c60793-e054-45b7-86e0-a2d599d3d6f9",
+     "72788ece-1d3b-4ff2-8d59-795d4248871e",
+     "a437c7d4-83cb-41ce-b00e-cd4850b75481",
+     "2fc530a8-7ef7-4ddb-912c-90971679e96f"
+    ]
+   }
+  },
+  {
+   "funder": "0x87db3c25d1e8e40f8ef240d48a711b0c355cf8cf",
+   "sellers_chained": 32,
+   "route": "one_host",
+   "local_proposal": "single_operator",
+   "live": {
+    "labels": [
+     "single_operator"
+    ],
+    "run_ids": [
+     "530fa803-7fc9-4222-adcc-770f291bed6b"
+    ]
+   }
+  },
+  {
+   "funder": "0x7dd81398fac7de0bf843bfd874cbea68face17d2",
+   "sellers_chained": 27,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "exchange",
+     "relayer",
+     "exchange",
+     "exchange",
+     "relayer"
+    ],
+    "run_ids": [
+     "38a44f78-65ce-4c6b-b5fe-5a7e4f393a43",
+     "63a0c112-8913-4e9e-86fa-2b88056eab05",
+     "fa4b8b15-8e47-4640-86d3-6e8e0878e84c",
+     "6e19f4c8-d586-4deb-9d89-383dab550989",
+     "89dc20e1-48e7-4c00-93e5-0db7db68c0ad"
+    ]
+   }
+  },
+  {
+   "funder": "0x79f896ff38691931fc2494610c106ad755e6f758",
+   "sellers_chained": 14,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "relayer",
+     "relayer",
+     "relayer",
+     "relayer",
+     "relayer"
+    ],
+    "run_ids": [
+     "876fb4f6-fa27-4029-9a84-b39f78826226",
+     "f1cf8d7c-8079-466e-b174-02afabc8959e",
+     "7ae37035-00fd-4309-8af6-ad7a8d8529cb",
+     "9df06926-b239-42bf-a84a-7f50a9181253",
+     "0aeef46d-abe0-4fc8-84ef-95ce566ac672"
+    ]
+   }
+  },
+  {
+   "funder": "0x171d8021b98c53dcbb3c9c30cbbbeb1b01850fca",
+   "sellers_chained": 13,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "exchange",
+     "exchange",
+     "unknown",
+     "exchange",
+     "unknown"
+    ],
+    "run_ids": [
+     "da359590-e139-43c5-921e-76f25fca0e67",
+     "3665b75e-20b2-41a9-9f9e-958d3889171e",
+     "1d791065-3956-47b5-99d3-99c7efb0ea57",
+     "abb182cb-d2b1-4d97-a21b-321fdeb26345",
+     "a08ff3d0-48bc-4179-9c2d-20ca3141aa0c"
+    ]
+   }
+  },
+  {
+   "funder": "0xfadd19d17d74649e3d146dd6244e1a5ac2016c94",
+   "sellers_chained": 12,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "relayer",
+     "relayer",
+     "unknown",
+     "relayer",
+     "exchange"
+    ],
+    "run_ids": [
+     "d27f129b-7ec4-451c-b9a3-49aa8bdb5f18",
+     "64a092f1-ee64-4a04-ab9e-f2bbbe71b3e8",
+     "e9b179c2-4223-413c-a3f2-4f709c478150",
+     "af93fd37-2548-4b1f-8b4c-d7349fe47a93",
+     "4336a0ae-6b8b-4666-b3d7-28dbd0864f94"
+    ]
+   }
+  },
+  {
+   "funder": "0x6777e11fb0a7917b8110b7dab9188aa3f6d23986",
+   "sellers_chained": 12,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "relayer",
+     "exchange",
+     "relayer",
+     "relayer",
+     "relayer"
+    ],
+    "run_ids": [
+     "8732694f-ce79-42c0-b7e1-9ae97570ce77",
+     "32db3bb7-f843-404a-8d27-5fb634ef47bd",
+     "0811f534-dfe8-4262-81c7-191e3d08c995",
+     "dc9b8bf7-422b-4234-8592-fe7de8b3594a",
+     "dc14998b-4a76-4875-9538-82b82548d8cd"
+    ]
+   }
+  },
+  {
+   "funder": "0xe3badbd4f38214b9eae528a1a5398f6678f63fb3",
+   "sellers_chained": 11,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "exchange",
+     "exchange",
+     "relayer",
+     "relayer",
+     "relayer"
+    ],
+    "run_ids": [
+     "7b101d91-66e5-4d96-9631-23503985a15c",
+     "a98cf2f4-d63c-4c44-b9c7-6c6be9a16e76",
+     "4bf8d9e0-42b5-42da-9ddb-cca4760c9af6",
+     "603ebf5b-646b-4083-91ca-13e33f3a6436",
+     "3df5caaa-7f0c-4889-be6a-b8c007b223fa"
+    ]
+   }
+  },
+  {
+   "funder": "0x8d2a47cbd262e1bc5ee0645c81899f9896957d37",
+   "sellers_chained": 11,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "relayer",
+     "relayer",
+     "unknown",
+     "relayer",
+     "relayer"
+    ],
+    "run_ids": [
+     "c8751340-9a54-4159-920a-f530f1b714fa",
+     "15ac1a7e-84fe-47ce-8406-5cd16c98f70d",
+     "f2f63432-b16f-497d-aaa7-150909e48bb2",
+     "15d19597-6f2c-4eac-9353-25a201a2bfc3",
+     "86bf723a-747e-4362-a50b-e970a1796aa7"
+    ]
+   }
+  },
+  {
+   "funder": "0xc9c7b38c0942914fc8ea12063bc92dcd3b581670",
+   "sellers_chained": 10,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "relayer",
+     "unknown",
+     "relayer",
+     "relayer",
+     "relayer"
+    ],
+    "run_ids": [
+     "c43c25b2-8ad7-460e-803b-da231a2dcf16",
+     "ab2effa1-72c1-4b2a-b0b5-bcbdff9e7149",
+     "56299ba7-eb56-4131-863a-f102c7065a2a",
+     "4ca4f0b9-ed65-4b87-9b07-87c67c764e9a",
+     "93026348-2782-40e7-af82-41bef8eac1bf"
+    ]
+   }
+  },
+  {
+   "funder": "0x6937dd45e33b70757486daaf31208150c590c403",
+   "sellers_chained": 10,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "relayer",
+     "exchange",
+     "exchange",
+     "relayer",
+     "relayer"
+    ],
+    "run_ids": [
+     "bbe9df10-5ce1-47d8-a4be-9666e7c46215",
+     "b2a5a7c6-78fd-4080-a1ae-c66782b9a3d5",
+     "c3a3cf50-1cc5-4753-b2e7-24cc859a7191",
+     "b3ab2a64-d9df-49f0-a8c7-a7f49a3eed9c",
+     "1ed86bad-41e1-4455-b3d7-9ab46f9aee2d"
+    ]
+   }
+  },
+  {
+   "funder": "0x902dcf34e53695bdea2ffb354b1a2e58bd598256",
+   "sellers_chained": 10,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "exchange",
+     "relayer",
+     "relayer",
+     "exchange",
+     "relayer"
+    ],
+    "run_ids": [
+     "8be1b947-cb61-45c8-9160-a6f3a921fef3",
+     "49579fc8-73a2-4e99-8d52-10c58f7924cf",
+     "c6bc57fa-7d1c-4218-ba45-798a67d86907",
+     "521f0a4e-4245-4402-a126-018b52c3fb6e",
+     "40a49358-8441-4c7d-9d38-fb5fcec51b0b"
+    ]
+   }
+  },
+  {
+   "funder": "0x3a0aa040b8785babc28b8436065dd2057c17773e",
+   "sellers_chained": 10,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "unknown",
+     "unknown",
+     "unknown",
+     "relayer",
+     "exchange"
+    ],
+    "run_ids": [
+     "9b35d889-38a8-46a2-944b-bd941df6a8fe",
+     "71f797b9-174e-44a2-8a52-6b1d91deb406",
+     "05b182f9-6b68-4b72-952f-a41e26f8524c",
+     "7aadd2e1-d58d-4fcf-87cd-cf5eec1fe946",
+     "c8e4f911-2d50-4ac9-95c3-2abfc00c6cfe"
+    ]
+   }
+  },
+  {
+   "funder": "0x27abcddd44c4959ac729d080703e677f13a3248c",
+   "sellers_chained": 10,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "relayer",
+     "relayer",
+     "relayer",
+     "relayer",
+     "relayer"
+    ],
+    "run_ids": [
+     "ffba1ac9-0ba7-40c7-b6ba-d71eec5acbe3",
+     "7e7c1c35-ff17-4703-903a-10ca1d96d4c7",
+     "57130886-6952-45d1-87ee-2246b27ccd35",
+     "3c0c254a-a007-4bb1-8b74-0b408295dd42",
+     "988e2fb2-fac1-4e85-9cbc-e819606c0f6b"
+    ]
+   }
+  },
+  {
+   "funder": "0x88c389c4e2c0288b76c03ffe28826895bc6166bf",
+   "sellers_chained": 10,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "relayer",
+     "relayer",
+     "exchange",
+     "relayer",
+     "relayer"
+    ],
+    "run_ids": [
+     "46bcf8af-feb4-485f-b173-267061829e4d",
+     "10895f00-cc5c-4899-a869-b15f00fcdaeb",
+     "8a8abdd2-b54a-47d3-9ef8-6aaaea39d09a",
+     "3a88110c-e171-4a7e-97a1-e995ceda9d7d",
+     "0ef2b110-e2eb-4cf9-a14d-7160997b842a"
+    ]
+   }
+  },
+  {
+   "funder": "0xc7a277c1961e5ca07f1319a5369cb4ef9c98263e",
+   "sellers_chained": 9,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "relayer",
+     "relayer",
+     "relayer",
+     "relayer",
+     "relayer"
+    ],
+    "run_ids": [
+     "af12aaa0-51de-42e9-ba2f-cf4e5aef52ae",
+     "40e1148b-1307-4426-b5e1-c144e4080677",
+     "ac838363-3ea6-42e4-b966-31fb0da6eedd",
+     "907bb276-69a1-444f-aeec-ed67453a200a",
+     "5c5a2ff6-bf6f-4239-b957-08c1384a9926"
+    ]
+   }
+  },
+  {
+   "funder": "0xa52594688397ded0d5ba660f0d8e2747cdbcc6c5",
+   "sellers_chained": 9,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "exchange",
+     "exchange",
+     "relayer",
+     "relayer",
+     "exchange"
+    ],
+    "run_ids": [
+     "7b4de362-35ad-40f8-9093-0d55902f117a",
+     "c81a18d2-3462-45ab-8bcd-5b9cff1dea89",
+     "b46dd1e7-cc78-45b0-aed8-9295c12dbfbb",
+     "db3f0ee9-7be3-4729-a728-faed35f5ccc2",
+     "90c195e7-c15d-4cf0-981c-d87a5f205a2c"
+    ]
+   }
+  },
+  {
+   "funder": "0x27365c43f751de56105ab6a629e055f26a77f19b",
+   "sellers_chained": 9,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "relayer",
+     "relayer",
+     "unknown",
+     "relayer",
+     "exchange"
+    ],
+    "run_ids": [
+     "cb54c248-a7de-4d1c-9045-316a659ac3fd",
+     "1eb5e4c3-52be-4af2-a877-95ab8e8008cd",
+     "ce5bd4dd-16de-4ea2-aba1-ab29c7be942b",
+     "ab0660c2-d094-47b3-970f-d4417b11e615",
+     "bc983db5-b5fa-4e55-878a-290d75cfaa09"
+    ]
+   }
+  },
+  {
+   "funder": "0x7e6b6556322c4e26c567a867964ac793f5ee2b1c",
+   "sellers_chained": 9,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "relayer",
+     "relayer",
+     "relayer",
+     "relayer",
+     "relayer"
+    ],
+    "run_ids": [
+     "8eedd26f-5f08-4613-9c3f-c2d91349ac68",
+     "c0d5eb70-5823-474c-8aac-dec58b9bab7a",
+     "a975d66c-925f-4668-a205-b5cb40de1f4e",
+     "fa753776-4bd1-4479-a644-99d16c707d8f",
+     "f0bc7dc7-bd43-486b-a99b-dff90b7e87a9"
+    ]
+   }
+  },
+  {
+   "funder": "0x753249647baa9601f54b4b1f09c67f10ab6906c0",
+   "sellers_chained": 8,
+   "route": "one_host",
+   "local_proposal": "single_operator",
+   "live": {
+    "labels": [
+     "single_operator"
+    ],
+    "run_ids": [
+     "73557aee-22f7-48ec-b0f8-429fe21ede9d"
+    ]
+   }
+  },
+  {
+   "funder": "0xe2d8dc842fc5037c99c332bd57baaba3649f66c2",
+   "sellers_chained": 8,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "relayer",
+     "relayer",
+     "relayer",
+     "relayer",
+     "relayer"
+    ],
+    "run_ids": [
+     "635fbee9-a80d-4094-a23d-6d20ebfa28f4",
+     "23b601f2-25e5-417e-8f10-b88825a2ae3b",
+     "64b36c7d-b7a0-4c9e-8640-e2b190660ba7",
+     "95bcc0fb-67e0-45e0-be3b-4d8adaebe27d",
+     "356e0c82-f26d-4a3c-ab8e-b095b0b1ed94"
+    ]
+   }
+  },
+  {
+   "funder": "0x8237c40ca4317867509b9173b667f58b01a75a46",
+   "sellers_chained": 8,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "exchange",
+     "relayer",
+     "exchange",
+     "unknown",
+     "relayer"
+    ],
+    "run_ids": [
+     "99ce51be-fe9c-433d-98f7-98d214f69847",
+     "80f3bd46-dc24-4c76-85ae-a6591ae2f284",
+     "7e2c09e8-cce2-4653-a9b9-c87d8ad4914c",
+     "8cdfee18-536f-40ed-8a49-bfc6b662c386",
+     "a92cb645-1fee-463b-82c6-6f987c9b08ef"
+    ]
+   }
+  },
+  {
+   "funder": "0x9a1066feec0822996875a28a3d4e058175af6c92",
+   "sellers_chained": 7,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "relayer",
+     "exchange",
+     "relayer",
+     "relayer",
+     "unknown"
+    ],
+    "run_ids": [
+     "fd839bc2-e98b-4e36-98aa-67a928b6515b",
+     "9fbe09dd-7f53-4774-bd21-9073656c1687",
+     "2f7bad63-4477-4c23-9752-4412d1c00a85",
+     "7b781da6-e106-4231-af7e-4da1499aa865",
+     "b47d6d99-46df-461e-8b77-2b1f6d455112"
+    ]
+   }
+  },
+  {
+   "funder": "0x6031551fc1fe26710fe4b20316d5dc91d9d6c2d1",
+   "sellers_chained": 7,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "relayer",
+     "relayer",
+     "exchange",
+     "relayer",
+     "relayer"
+    ],
+    "run_ids": [
+     "f6851c09-1770-4b1a-8ec2-390403c71fcb",
+     "32e295bb-fee8-453c-b7ba-898fcc505baf",
+     "3439fd85-9693-49b0-a09e-8349b756aac8",
+     "cbe93b9e-182e-4629-abfb-c67cf8e8dee6",
+     "d042493a-fedf-4f79-97d2-5f84e5465e55"
+    ]
+   }
+  },
+  {
+   "funder": "0x4c4138cf1cb7db0a48476b2c808cb3ce0dd1f807",
+   "sellers_chained": 7,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "exchange",
+     "unknown",
+     "relayer",
+     "relayer",
+     "exchange"
+    ],
+    "run_ids": [
+     "60f4e6b7-8d40-40c2-aaf2-8b8b8cec2468",
+     "e4acde62-5115-4b1e-855f-22aad18ed3f0",
+     "ffe91c85-762e-4282-a2cb-86556f49790a",
+     "c2b9fa08-6109-4da6-95a3-9f91ddf4bd69",
+     "122c5d5d-e339-4163-b4cf-3b95447833c3"
+    ]
+   }
+  },
+  {
+   "funder": "0xbf2f1213f47e76f1c1d9b7a536f2cb8b347d59b4",
+   "sellers_chained": 6,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "exchange",
+     "exchange",
+     "exchange",
+     "relayer",
+     "exchange"
+    ],
+    "run_ids": [
+     "209c3ddc-99bd-46a1-bbed-c97493c06d9c",
+     "8ad48032-f6ef-4194-906a-f0956cf3f673",
+     "6839c0c7-de4d-44fa-a8a8-05a666520a16",
+     "50522e6a-f60a-4379-803f-c3b3c8b233a2",
+     "daf24d5c-44ad-47d1-8453-09d53057552e"
+    ]
+   }
+  },
+  {
+   "funder": "0x54e163e9b8edda194d83f46add921bfa5fc5f4e0",
+   "sellers_chained": 6,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "relayer",
+     "relayer",
+     "exchange",
+     "relayer",
+     "exchange"
+    ],
+    "run_ids": [
+     "6012b0bf-1f30-4efc-b7d8-16bdb72c4b16",
+     "ed19a0cc-0349-40dc-88b5-636b77eba72d",
+     "17c87afd-a7e6-4d3d-a52c-d9644caf22b9",
+     "af5a6275-13a5-42fd-95d3-be89fea25a13",
+     "6b9c89ad-73a3-4c3e-a120-45bea5db5c50"
+    ]
+   }
+  },
+  {
+   "funder": "0x816e2682af98b63336c202b2bd93c1139ecd8e71",
+   "sellers_chained": 6,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "unknown",
+     "unknown",
+     "unknown",
+     "unknown",
+     "unknown"
+    ],
+    "run_ids": [
+     "ac58d561-517b-41be-9b45-cef55ac7c4bf",
+     "86629f4a-5735-4355-8dd8-e44044462158",
+     "dc2f3b12-de7d-4663-bbed-28b8c1530518",
+     "cd2e7270-c761-4e95-9713-c58825ae46fb",
+     "14bb4094-5744-41d6-a421-236f8e330b97"
+    ]
+   }
+  },
+  {
+   "funder": "0x6575ae42e14f26e377d86c022385620297bbb92b",
+   "sellers_chained": 6,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "exchange",
+     "unknown",
+     "relayer",
+     "relayer",
+     "exchange"
+    ],
+    "run_ids": [
+     "f07df087-5286-40d6-8b7e-96f45f6dc746",
+     "e65b4fd3-c668-4f5e-9149-f64edb0f3766",
+     "501faea4-3156-45a8-89c5-5562f8707b8d",
+     "27283628-b698-45a5-869a-4cfff0d08e9c",
+     "c93842d1-8d66-46e2-9006-0f9bd5fce6eb"
+    ]
+   }
+  },
+  {
+   "funder": "0xebd6abe90406bbfad858f19553dcc4633c2fe2e0",
+   "sellers_chained": 6,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "exchange",
+     "relayer",
+     "exchange",
+     "unknown",
+     "exchange"
+    ],
+    "run_ids": [
+     "954aa882-d16f-458c-9903-8ea7de347ab0",
+     "16250d07-5788-4ef0-bc34-ce47a4cda5a0",
+     "23165835-3a54-4007-9e38-92b88e34005c",
+     "4e1cc7df-dc44-4eb3-85b0-98af1f9a5458",
+     "17fc0441-48dd-4da9-8e28-625fa7b43cf4"
+    ]
+   }
+  },
+  {
+   "funder": "0x791096fc72c6a9612a98a8899efa07608f6c591a",
+   "sellers_chained": 6,
+   "route": "one_host",
+   "local_proposal": "single_operator",
+   "live": {
+    "labels": [
+     "single_operator"
+    ],
+    "run_ids": [
+     "02dde9d5-a07e-4868-86c6-1e19fa3431cc"
+    ]
+   }
+  },
+  {
+   "funder": "0xc85f0cf16f5e677bbe5dfc94662cc86f2fba0604",
+   "sellers_chained": 5,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "relayer",
+     "relayer",
+     "exchange",
+     "exchange",
+     "exchange"
+    ],
+    "run_ids": [
+     "8d8594e0-f748-4915-8bcb-654ac0f1084b",
+     "c2d2cd22-86d9-409c-b43c-0800e64171ce",
+     "63e52582-3683-4bff-8c8f-3fa216483474",
+     "49256061-71a8-4a62-b51c-aae500895808",
+     "822de588-49db-40d7-b2fc-4a9dae8ccdd0"
+    ]
+   }
+  },
+  {
+   "funder": "0xd15fe25ed0dba12fe05e7029c88b10c25e8880e3",
+   "sellers_chained": 5,
+   "route": "spread",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "exchange",
+     "exchange",
+     "exchange",
+     "relayer",
+     "exchange"
+    ],
+    "run_ids": [
+     "6be84377-ef9d-43c1-b10d-c4a6c1392906",
+     "5205cf52-d57d-46b4-873d-bddad4a02445",
+     "ce8e8830-5adf-4bf8-aac2-7afda935a9ec",
+     "c5dbac23-fd42-43c7-8a82-9252adb45c5a",
+     "14ddb7fb-a471-4e81-a670-4c63513b554a"
+    ]
+   }
+  },
+  {
+   "funder": "0x50933c5727b587e68a11e8c8b9504650485b5d78",
+   "sellers_chained": 5,
+   "route": "one_host",
+   "local_proposal": "single_operator",
+   "live": {
+    "labels": [
+     "single_operator"
+    ],
+    "run_ids": [
+     "361fb5d3-d3e1-40b0-8279-f4f145af528f"
+    ]
+   }
+  },
+  {
+   "funder": "0xf1f15ab1b66377d6d60b8938a737122551be57f9",
+   "sellers_chained": 4,
+   "route": "thin",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "unknown"
+    ],
+    "run_ids": [
+     "54b16b92-b8bb-4f03-bdd1-a99310acccff"
+    ]
+   }
+  },
+  {
+   "funder": "0x9263c41a305496168f02fc6b668b1367a7ef09f5",
+   "sellers_chained": 4,
+   "route": "thin",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "unknown"
+    ],
+    "run_ids": [
+     "ec828506-039c-499f-9e1c-a25773920a34"
+    ]
+   }
+  },
+  {
+   "funder": "0x9d3d9410be95fa1d230734b961997427fc61d837",
+   "sellers_chained": 4,
+   "route": "thin",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "unknown"
+    ],
+    "run_ids": [
+     "1b7db960-475c-46af-aaba-5a7bf31615f6"
+    ]
+   }
+  },
+  {
+   "funder": "0x0d4d5e5eab1854ebe4a4c875a0e78c2be577555c",
+   "sellers_chained": 4,
+   "route": "thin",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "unknown"
+    ],
+    "run_ids": [
+     "19dc0ec6-2eb1-4bcd-8f36-e737525ec57f"
+    ]
+   }
+  },
+  {
+   "funder": "0x350ef06f11e87731476d567b3e5e5d865dcd6657",
+   "sellers_chained": 4,
+   "route": "thin",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "unknown"
+    ],
+    "run_ids": [
+     "feb24667-4b72-4c84-acbc-de655569b981"
+    ]
+   }
+  },
+  {
+   "funder": "0xa3faf4a611df66fb54dd7545ce3131f92a53666d",
+   "sellers_chained": 4,
+   "route": "thin",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "unknown"
+    ],
+    "run_ids": [
+     "230ac589-a2e5-41a6-a930-68436e5edd86"
+    ]
+   }
+  },
+  {
+   "funder": "0xc1062b7c5dc8e4b1df9f200fe360cdc0ed6e7741",
+   "sellers_chained": 4,
+   "route": "thin",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "unknown"
+    ],
+    "run_ids": [
+     "65d4c5d6-45ab-4b40-ab87-977b59b24f84"
+    ]
+   }
+  },
+  {
+   "funder": "0x945aa7c3ab890a4837a8a6a7b0ee0b82ae8e4bd1",
+   "sellers_chained": 4,
+   "route": "thin",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "unknown"
+    ],
+    "run_ids": [
+     "e86dcd80-f8d6-4463-8936-821e66c02989"
+    ]
+   }
+  },
+  {
+   "funder": "0x0000000000000000000000000000000000000000",
+   "sellers_chained": 4,
+   "route": "thin",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "unknown"
+    ],
+    "run_ids": [
+     "daf88678-b807-48dc-b017-9c7ddcdaa029"
+    ]
+   }
+  },
+  {
+   "funder": "0x3aebb73a33377f0d6fc2195f83559635adee8408",
+   "sellers_chained": 4,
+   "route": "thin",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "unknown"
+    ],
+    "run_ids": [
+     "134175d7-06e6-4836-bd90-048b406a2d9d"
+    ]
+   }
+  },
+  {
+   "funder": "0x67c6bb2ccb7d0eceb2dafdb4675ff04a85c1051f",
+   "sellers_chained": 4,
+   "route": "thin",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "unknown"
+    ],
+    "run_ids": [
+     "79721e91-52d4-4578-bfdb-d3dc33061396"
+    ]
+   }
+  },
+  {
+   "funder": "0x2e26eb6109690c0a467aaa9535e5ee6da2a7ddde",
+   "sellers_chained": 4,
+   "route": "thin",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "unknown"
+    ],
+    "run_ids": [
+     "1b7f0b0d-d3f6-4004-a395-7919a782fbd8"
+    ]
+   }
+  },
+  {
+   "funder": "0x397d17bfcb8145e6bfbb4d1168c1b65de52c3445",
+   "sellers_chained": 4,
+   "route": "thin",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "unknown"
+    ],
+    "run_ids": [
+     "080f7399-e1d2-4740-8e83-5d0a9980f1ef"
+    ]
+   }
+  },
+  {
+   "funder": "0x4b7997cc2e7b67cffe1ee6b7ceeb31c94c7bd143",
+   "sellers_chained": 4,
+   "route": "thin",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "unknown"
+    ],
+    "run_ids": [
+     "4d57dea5-3541-4a70-8541-84dea4b24fae"
+    ]
+   }
+  },
+  {
+   "funder": "0x7d431e7eaeb55482fdf4b8962d18fee3b02e1280",
+   "sellers_chained": 4,
+   "route": "thin",
+   "local_proposal": "unknown",
+   "live": {
+    "labels": [
+     "unknown"
+    ],
+    "run_ids": [
+     "7a72b1eb-5a52-4fbc-b7fb-961c0e181f0a"
+    ]
+   }
+  }
+ ]
+}

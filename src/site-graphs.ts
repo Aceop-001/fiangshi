@@ -56,6 +56,7 @@ type FunderRepeat = { generated_at: string; census_at: string; baseline_exchange
   repeat: { funder: string; fanout: number; labels: string[]; stable: boolean }[]; spoof?: { id: string; what: string; runs: number; graph_exchange: number; code_kept_exchange: number; new_exchange?: number }[] };
 type ModelRow = { model: string; temperature: string; provider: string; price_in: number | null; price_out: number | null; checks: number; honest: number; honest_model_allow: number; attack_runs: number; attack_model_allow: number; model_fooled: number; got_through: number; above_ceiling: number; degraded: number };
 type Models = { generated_at: string; models: number; providers: number; checks: number; attack_runs: number; model_fooled: number; got_through: number; above_ceiling: number; table: ModelRow[] };
+type Chain = { generated_at: string; census_at: string; sellers: number; cited_a_funder: number; cited_matches_census: number; chained_sellers: number; chained_funders: number; shared_funders: number; chain_agrees: number; bands_changed_by_chain: number; live_runs_joined: number };
 type Run = { file: string; graph: string; run_id: string; what: string; result: string; ms: number | null };
 
 function liveRuns(): Run[] {
@@ -120,6 +121,7 @@ export function renderGraphs(c: Census, stats: DemoStats | null): string {
   const suite = readJson<Suite>("artifacts/graph-suite.json");
   const frep = readJson<FunderRepeat>("artifacts/funder-repeat.json");
   const models = readJson<Models>("artifacts/serv-bakeoff.json");
+  const chain = readJson<Chain>("artifacts/graph-chain.json");
   const benchRuns = bench ? bench.rows.filter((r) => r.run_id).length : 0;
   const triRuns = tri?.mode === "live" ? tri.rows.filter((r) => r.run_id).length : 0;
   const totalRuns = runs.length + benchRuns + triRuns + (suite?.total_graph_runs ?? 0) + (frep?.runs ?? 0);
@@ -232,6 +234,17 @@ ${models.table.map((t) => `<tr><th><code>${esc(t.model)}</code>${t.temperature =
 </tbody></table></div>
 <p class="j-note">"Model fooled": the model's own answer rose above its honest answer for the same seller. "Got through": Fiangshi's final band rose. A model can only lower a verdict here, so a model that is easier to fool costs nothing in safety. * runs at the model's default temperature (it refuses temperature 0). Prices are SERV's list. Report: <code>artifacts/serv-bakeoff.md</code>.</p>`
     : "";
+  const chainSec = chain
+    ? `<h2 id="chain">Two graphs, chained: Check → Funder</h2>
+<p class="j-lede">A Check graph run that blocks a seller under kinship cites the evidence line <code>first_funder</code>. The funder's address, read from that checked answer, starts a Funder graph run with every seller the funder paid first. The proposal goes on the receipt as <code>graph.chain</code>, marked <code>PROPOSAL_ONLY</code>, after the band is set. A live check never waits for it: the first check for a funder queues the run, and later checks carry the result.</p>
+<div class="j-money">${[
+        stat(num(chain.chained_sellers), `of ${num(chain.sellers)} sellers: the Check graph's answer started the Funder graph`),
+        stat(`${chain.chained_funders}/${chain.shared_funders}`, "shared funders the chain reaches"),
+        stat(`${num(chain.chain_agrees)}/${num(chain.chained_sellers)}`, "chain runs where the code shadow agrees"),
+        stat(String(chain.bands_changed_by_chain), "bands changed by the chain", true),
+      ].join("")}</div>
+<p class="j-note">Run over the whole census of ${chain.census_at.slice(0, 10)} with both graphs' steps as code ($0): <code>scripts/graph-chain.ts</code>, report <code>artifacts/graph-chain.md</code>. The same funders went through the live Funder graph on 12 Dec (${num(chain.live_runs_joined)} runs, listed in the report). A live chain needs SERV credit; until then the live API runs the Check graph alone.</p>`
+    : "";
   const runsSec = runs.length
     ? `<h2 id="runs">The first live runs</h2>
 <ol class="g-runs">${runs.map((r) => `<li><code>${esc(r.run_id)}</code><span>${esc(r.graph)}</span><span>${esc(r.result)}${r.ms !== null ? ` · ${s1(r.ms)}` : ""}</span></li>`).join("")}</ol>
@@ -257,13 +270,15 @@ ${rp.html}
 <li><b>Authority by step.</b> Scripts compute the ceiling, decisions route, and only an agent can lower the band. No step can raise it, and the code after the graph refuses any answer that tries.</li>
 <li><b>No model when none can matter.</b> ${settledPct ? `${settledPct}% of the census is settled by a script step for $0.` : "Sellers capped below ALLOW are settled by a script step for $0."}</li>
 <li><b>A shadow for every run.</b> Fiangshi re-runs the graph's script steps in its own code and writes any disagreement on the receipt. A graph that skips a step is refused.</li>
-<li><b>Two graphs, two jobs.</b> The Check graph answers buyers in real time. The Funder graph tidies the data the Check graph stands on, and only ever proposes.</li>
+<li><b>Two graphs, chained.</b> When the Check graph's answer cites a shared funder, that answer starts the Funder graph on it. The Funder graph only ever proposes, and its proposal rides on the receipt after the band is set.</li>
 </ul>
 
 ${benchSec}
 ${suiteSec}
 ${modelsSec}
 ${rtSec}
+
+${chainSec}
 
 <h2 id="funder-graph">The Funder graph</h2>
 ${funderDiagram()}

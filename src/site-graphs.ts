@@ -243,7 +243,7 @@ ${models.table.map((t) => `<tr><th><code>${esc(t.model)}</code>${t.temperature =
         stat(`${num(chain.chain_agrees)}/${num(chain.chained_sellers)}`, "chain runs where the code shadow agrees"),
         stat(String(chain.bands_changed_by_chain), "bands changed by the chain", true),
       ].join("")}</div>
-<p class="j-note">Run over the whole census of ${chain.census_at.slice(0, 10)} with both graphs' steps as code ($0): <code>scripts/graph-chain.ts</code>, report <code>artifacts/graph-chain.md</code>. The same funders went through the live Funder graph on 12 Dec (${num(chain.live_runs_joined)} runs, listed in the report). A live chain needs SERV credit; until then the live API runs the Check graph alone.</p>`
+<p class="j-note">Run over the whole census of ${chain.census_at.slice(0, 10)} with both graphs' steps as code ($0): <code>scripts/graph-chain.ts</code>, report <code>artifacts/graph-chain.md</code>. The same funders went through the live Funder graph on 12 Dec (${num(chain.live_runs_joined)} runs, listed in the report). The live API has the chain switched on. Each Funder run needs SERV credit: until the account is topped up, a chained run is refused, recorded on the receipt as <code>failed</code>, retried after 10 minutes, and never touches a verdict.</p>`
     : "";
   const runsSec = runs.length
     ? `<h2 id="runs">The first live runs</h2>

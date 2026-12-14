@@ -56,12 +56,14 @@
     b.setAttribute("data-t", next(cur0));
     name(cur0);
     btn.hidden = false;
-    var busy = false;
+    var busy = false, now = cur0;
     btn.addEventListener("click", function () {
       if (busy) return; // one turn at a time keeps the sky and the page in step
       busy = true;
       setTimeout(function () { busy = false; }, 900);
-      var cur = d.getAttribute("data-theme"), to = next(cur);
+      // the switch keeps its own state: on a slow device the page may repaint a beat after the press
+      var to = next(now);
+      now = to;
       var up = turns % 2 ? b : a, down = turns % 2 ? a : b;
       down.setAttribute("data-t", to); // the body below the horizon is the one about to rise
       turns++;

@@ -7,7 +7,7 @@ import { demoXPayment, paymentRequired, verifyXPayment } from "../src/adapters/x
 import { startServer } from "../src/api/server.js";
 import { modelCalls } from "../src/adapters/serv.js";
 import { tmp } from "./helpers.js";
-import { DRAGON_SVG, FX_CSP, FX_PATH, FX_TAG, OUTBOUND_LINKS } from "../src/site-theme.js";
+import { DRAGON_SVG, FX_CSP, FX_PATH, FX_TAG, OUTBOUND_LINKS, THEME_PATH, THEME_TAG } from "../src/site-theme.js";
 
 const PAYTO = "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed"; // EIP-55 example vector (dry-run demo only)
 const FROM = "0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359";
@@ -70,7 +70,7 @@ describe("HTTP API", () => {
   it("/graphs: static page plus /fx.js, both graph ids, the census routes and the red-team counts", async () => {
     const r = await get("/graphs");
     expect(r.status).toBe(200);
-    expect(r.body.replace(FX_TAG, "")).not.toMatch(/<script/i);
+    expect(r.body.replace(FX_TAG, "").replace(THEME_TAG, "")).not.toMatch(/<script/i);
     expect(r.body).toContain("gr_9f3dd3b4b18ce121");
     expect(r.body).toContain("gr_945670fc0898c30b");
     expect(r.body).toContain("1,853 sellers"); // settled route count, from artifacts/graph-redteam.json
@@ -93,9 +93,12 @@ describe("HTTP API", () => {
   it("/ is static HTML plus the self-hosted motion layer, headline and both cards", async () => {
     const r = await get("/");
     expect(r.status).toBe(200);
-    // exactly one script: /fx.js from this site, allowed by script-src 'self' and nothing else; no inline script
-    expect(r.body.match(/<script/gi)?.length).toBe(1);
+    // two scripts, both files from this site, allowed by script-src 'self' and nothing else; no inline script:
+    // the colour themes in <head> (before the first paint) and the motion layer at the end
+    expect(r.body.match(/<script/gi)?.length).toBe(2);
     expect(r.body).toContain(FX_TAG);
+    expect(r.body.indexOf(THEME_TAG)).toBeGreaterThan(-1);
+    expect(r.body.indexOf(THEME_TAG)).toBeLessThan(r.body.indexOf("</head>"));
     expect(r.headers["content-security-policy"]).toBe(FX_CSP);
     expect(FX_CSP).toMatch(/script-src 'self'$/);
     expect(FX_PATH).toMatch(/^\/fx\.[0-9a-f]{10}\.js$/);
@@ -104,6 +107,16 @@ describe("HTTP API", () => {
     expect(fx.status).toBe(200);
     expect(fx.headers["content-type"]).toMatch(/^text\/javascript/);
     expect(fx.body).not.toMatch(/fetch\(|XMLHttpRequest|WebSocket|localStorage|document\.cookie|https?:\/\//); // no network, no storage
+    // the theme switch: four buttons, hidden until the script shows it; the script keeps one word in localStorage and makes no request
+    expect(r.body).toContain('<button type="button" class="sky" hidden data-theme-labels="Night|Day|Blue Moon|Red Velvet"');
+    for (const t of ["night", "day", "moon", "velvet"]) expect(r.body).toContain(`class="sky-i i-${t}"`);
+    expect(THEME_PATH).toMatch(/^\/theme\.[0-9a-f]{10}\.js$/);
+    const th = await get(THEME_PATH);
+    expect(th.status).toBe(200);
+    expect(th.headers["content-type"]).toMatch(/^text\/javascript/);
+    expect(th.body).not.toMatch(/fetch\(|XMLHttpRequest|WebSocket|document\.cookie|https?:\/\/|eval\(/);
+    expect(th.body.match(/localStorage\.(get|set)Item\("?[A-Za-z]*"?/g)?.every((m) => /\(KEY/.test(m) || m.endsWith("("))).toBe(true);
+    expect(th.body).toContain('KEY = "fiangshi-theme"');
     expect(r.body).toContain("1,923 of 1,923 Base payees, 90-day window");
     expect(r.body).toContain("cleave.fi");
     expect(r.body).toContain("Featured · ALLOW");
@@ -174,7 +187,7 @@ describe("HTTP API", () => {
       expect(csp).toContain("font-src 'self'");
       // every page allows exactly one script: its own content-hashed motion layer, from this site
       expect(csp).toBe(FX_CSP);
-      expect(r.body.replace(FX_TAG, "")).not.toMatch(/<script/i);
+      expect(r.body.replace(FX_TAG, "").replace(THEME_TAG, "")).not.toMatch(/<script/i);
       // no external asset, link or form target, except plain <a> links to the project's own pages (GitHub, X)
       const own = OUTBOUND_LINKS.reduce((b, u) => b.split(`<a href="${u}"`).join("<a href=\"OWN\""), r.body);
       expect(own).not.toMatch(/(src|href|action)="https?:/i);
@@ -222,7 +235,7 @@ describe("HTTP API", () => {
     const xss = await get(`/check?url=${encodeURIComponent('https://not-recorded.example/"><script>alert(1)</script>')}`);
     expect(xss.status).toBe(200);
     expect(xss.body).toContain("The probe did not get usable payment terms.");
-    expect(xss.body.replace(FX_TAG, "")).not.toMatch(/<script/i);
+    expect(xss.body.replace(FX_TAG, "").replace(THEME_TAG, "")).not.toMatch(/<script/i);
     expect(xss.body).toContain("&lt;script&gt;");
     expect((await get(`/receipt/${"0".repeat(64)}`)).status).toBe(404);
   });
@@ -231,7 +244,7 @@ describe("HTTP API", () => {
       const r = await get(path);
       expect(r.status).toBe(200);
       expect(r.headers["content-security-policy"]).toContain("default-src 'none'");
-      expect(r.body.replace(FX_TAG, "")).not.toMatch(/<script/i);
+      expect(r.body.replace(FX_TAG, "").replace(THEME_TAG, "")).not.toMatch(/<script/i);
       expect(r.body).toContain(heading);
       expect(r.body).toContain(path === "/docs" ? "Docs home" : "On this page");
     }
@@ -256,7 +269,7 @@ describe("HTTP API", () => {
     expect((await get("/legal")).body).toContain('<a href="mailto:ops@fiangshi.example">ops@fiangshi.example</a>');
     process.env.FIANGSHI_CONTACT = '"><script>x()</script>';
     const odd = (await get("/legal")).body;
-    expect(odd.replace(FX_TAG, "")).not.toMatch(/<script/i);
+    expect(odd.replace(FX_TAG, "").replace(THEME_TAG, "")).not.toMatch(/<script/i);
     expect(odd).toContain("&lt;script&gt;x()&lt;/script&gt;");
     if (saved === undefined) delete process.env.FIANGSHI_CONTACT;
     else process.env.FIANGSHI_CONTACT = saved;
@@ -282,11 +295,11 @@ describe("HTTP API", () => {
     expect(cli).toContain('<p class="crumbs"><a href="/docs">Docs</a>');
     expect(cli).toContain('class="pv" href="/connect"');
     expect(cli).toContain('class="nx" href="/pricing"'); // reading order: CLI, then Pricing (2026-11-24), then Architecture
-    expect(cli.replace(FX_TAG, "")).not.toMatch(/<script/i);
+    expect(cli.replace(FX_TAG, "").replace(THEME_TAG, "")).not.toMatch(/<script/i);
   });
   it("the hero is the check panel and an inline SVG dragon: no image file, no clock, no poster", async () => {
     const home = (await get("/")).body;
-    expect(home.replace(FX_TAG, "")).not.toMatch(/<script/i); // nothing but the self-hosted motion layer
+    expect(home.replace(FX_TAG, "").replace(THEME_TAG, "")).not.toMatch(/<script/i); // nothing but the self-hosted motion layer
     expect(home).not.toContain('class="clock"');
     expect(home).toContain('<form class="probe"');
     expect(home).not.toMatch(/(src|href)="\/assets\//); // no raw asset link (an endpoint URL may contain /assets/)

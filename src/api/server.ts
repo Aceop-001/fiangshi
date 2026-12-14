@@ -29,7 +29,7 @@ import { join } from "node:path";
 import { ROOT, loadDotEnv, nowMs, num, providerMode, staleHours } from "../config.js";
 import { legacyCensus, loadCensus, loadDemoStats, type Census } from "../census.js";
 import { badgeSvg, renderCheck, renderDoc, renderDocsHome, renderIndex, renderJudges, renderNotFound, renderPayees, renderReceipt } from "../site.js";
-import { FX_COPY_CSP, FX_CSP, FX_PATH, setPagePath } from "../site-theme.js";
+import { FX_COPY_CSP, FX_CSP, FX_PATH, THEME_PATH, setPagePath } from "../site-theme.js";
 import { docByPath } from "../docs-index.js";
 import { lang, setLang, type Lang } from "../i18n.js";
 import { probe } from "../adapters/probe.js";
@@ -466,6 +466,11 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
       // raw, not through json(): OpenAPI allows only x- extensions at the root, so no mode/provenance keys here
       res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "max-age=300", "access-control-allow-origin": "*", "x-fiangshi-mode": providerMode() });
       return void res.end(JSON.stringify(openapi(self), null, 2));
+    }
+    if (u.pathname === THEME_PATH) {
+      // the colour-theme switch, loaded in <head> on every page (CSP script-src 'self'); one fixed, content-hashed file
+      res.writeHead(200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" });
+      return void res.end(readFileSync(join(ROOT, "assets", "theme.js")));
     }
     if (u.pathname === FX_PATH) {
       // the motion layer every page loads (CSP script-src 'self'); one fixed, content-hashed file

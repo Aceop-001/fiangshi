@@ -93,6 +93,23 @@ export const DRAGON_SVG = `<svg class="drg-svg" viewBox="0 0 400 470" width="400
 <ellipse class="drg-lid r" cx="234" cy="144" rx="35" ry="36" fill="#E8432F" stroke="#1C1414" stroke-width="7"/>
 </svg>`;
 export const FX_TAG = `<script src="${FX_PATH}" defer></script>`;
+/** The colour themes (assets/theme.js): loaded in <head> without defer so a saved theme is set before the first paint.
+ * It stores one word in localStorage and nothing else. Without it every page is Night, the original look. */
+export const THEME_PATH = `/theme.${createHash("sha256").update(readFileSync(join(ROOT, "assets", "theme.js"))).digest("hex").slice(0, 10)}.js`;
+export const THEME_TAG = `<script src="${THEME_PATH}"></script>`;
+const THEMES: [id: string, label: string, icon: string][] = [
+  ["night", "Night", '<path d="M15.6 13.4A6.4 6.4 0 0 1 8.6 4.4a6.6 6.6 0 1 0 7 9Z" fill="currentColor"/>'],
+  ["day", "Day", '<circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M5.4 18.6l1.8-1.8M16.8 7.2l1.8-1.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'],
+  ["moon", "Blue Moon", '<circle cx="12" cy="12" r="8" fill="currentColor"/><circle cx="9.2" cy="9.4" r="1.9" fill="#173E9C" opacity=".35"/><circle cx="14.6" cy="14" r="2.4" fill="#173E9C" opacity=".3"/><circle cx="9.8" cy="15.4" r="1.1" fill="#173E9C" opacity=".35"/>'],
+  ["velvet", "Red Velvet", '<path d="M12 2.8c3.9 0 6.4 2.6 6.4 6 0 4-2.9 6.8-6.4 6.8S5.6 12.8 5.6 8.8c0-3.4 2.5-6 6.4-6Z" fill="currentColor"/><path d="M12 6.2c1.9 0 3.2 1.2 3.2 2.8s-1.4 3-3.2 3-3.1-1.3-3.1-2.8c0-1.1.9-1.9 2-1.9 1 0 1.6.6 1.6 1.4M6.4 7.2c1.6.5 2.7 1.9 2.9 3.7M17.6 7.2c-1.6.5-2.7 1.9-2.9 3.7" stroke="#5A0718" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M12 15.4v6" stroke="#3E9E68" stroke-width="1.8" stroke-linecap="round"/><path d="M12 19.2c-1.7-1.9-3.6-2-4.8-1.1 1.1 2 3.1 2.2 4.8 1.1Z" fill="#3E9E68"/>'],
+];
+/** The theme switch, a little sky over a horizon: two bodies on a rotor; a press turns the rotor half a circle so the
+ * current theme sets and the next one rises (Night, Day, Blue Moon, Red Velvet, round again). Hidden until theme.js
+ * shows it, so without the script there is no dead control. */
+export const themeSwitch = (t: (s: string) => string) => {
+  const icons = THEMES.map(([id, , icon]) => `<svg class="sky-i i-${id}" viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>`).join("");
+  return `<button type="button" class="sky" hidden data-theme-labels="${THEMES.map(([, l]) => t(l)).join("|")}" data-theme-say="${t("Theme")}" aria-label="${t("Theme")}"><span class="sky-air" aria-hidden="true"></span><span class="sky-rotor" aria-hidden="true"><span class="sky-body sky-a" data-t="night">${icons}</span><span class="sky-body sky-b" data-t="day">${icons}</span></span><span class="sky-line" aria-hidden="true"></span></button>`;
+};
 export const FX_CSP = `${CSP}; script-src 'self'`;
 export const FX_COPY_CSP = `${CSP}; script-src 'self' 'sha256-${createHash("sha256").update(COPY_SCRIPT, "utf8").digest("base64")}'`;
 
@@ -796,6 +813,77 @@ const MODE_NOTE: Record<string, string> = {
   static: "<strong>Static edition.</strong> These pages are pre-built from the committed census. Live checks run on the Fiangshi API: see <a href=\"/cli\">CLI and skill</a> or <a href=\"/connect\">Connect</a>.",
 };
 
+const THEME_CSS = `
+/* ==== Colour themes (assets/theme.js sets html[data-theme]). Night is the original look and changes nothing; the other
+   three repaint the tokens, then the rules below repaint the few colours the sheet writes out by hand. ==== */
+html[data-theme=day]{color-scheme:light;--bg:#F6F1E7;--panel:#FFFCF5;--panel2:#F0E9DB;--fg:#1A150E;--fg2:#4B4438;--mut:#665E50;--dim:#7E7465;--line:#E6DDCB;--line2:#D6CAB2;--hud:rgba(150,105,30,.45);--brass:#9A6A1C;--brass2:#7E5512;--red:#C8281A;--red-text:#B4220F;--allow:#0B7F57;--review:#45638F;--block:#C8281A;
+--c-line:rgba(26,21,14,.13);--c-fill:rgba(26,21,14,.03);--c-hover:rgba(26,21,14,.06);--bar-bg:rgba(246,241,231,.8);--glass:rgba(255,252,245,.78);--pop:rgba(255,252,245,.98);--field:rgba(255,255,255,.9);--tint:154,106,28;--glow1:rgba(232,160,60,.20);--glow2:rgba(200,40,26,.06);--btn:linear-gradient(180deg,#F2D08C,#C99A4A);--btn-fg:#1A1406;--shadow:rgba(80,55,15,.22);--shine:#C9932F}
+html[data-theme=moon]{color-scheme:dark;--bg:#040A1C;--panel:#0A1430;--panel2:#0F1C42;--fg:#EAF1FF;--fg2:#B7C6EA;--mut:#8497C6;--dim:#7083B4;--line:#122047;--line2:#1C2F66;--hud:rgba(140,180,255,.45);--brass:#8DB8FF;--brass2:#C9DEFF;--red:#FF5A6E;--red-text:#FF8090;--allow:#7AF0D0;--review:#A9BEF0;--block:#FF5A6E;
+--c-line:rgba(170,200,255,.13);--c-fill:rgba(170,200,255,.04);--c-hover:rgba(170,200,255,.08);--bar-bg:rgba(4,10,28,.72);--glass:rgba(12,24,60,.55);--pop:rgba(8,16,40,.97);--field:rgba(6,14,36,.82);--tint:141,184,255;--glow1:rgba(110,160,255,.24);--glow2:rgba(60,90,220,.16);--btn:linear-gradient(180deg,#E6EFFF,#8FB2F2);--btn-fg:#071436;--shadow:rgba(0,4,20,.85);--shine:#FFFFFF}
+html[data-theme=velvet]{color-scheme:dark;--bg:#13040B;--panel:#1D0611;--panel2:#2A0A18;--fg:#FCEDEF;--fg2:#E6BEC7;--mut:#BC8B97;--dim:#9C6F7B;--line:#2E0C19;--line2:#481527;--hud:rgba(255,150,170,.4);--brass:#EBAA86;--brass2:#F8CBA8;--red:#FF3D5E;--red-text:#FF6E87;--allow:#7BE8B8;--review:#D9AFC3;--block:#FF3D5E;
+--c-line:rgba(255,190,200,.13);--c-fill:rgba(255,190,200,.035);--c-hover:rgba(255,190,200,.07);--bar-bg:rgba(17,3,9,.72);--glass:rgba(42,8,22,.55);--pop:rgba(29,6,17,.97);--field:rgba(23,4,12,.84);--tint:235,170,134;--glow1:rgba(225,24,72,.40);--glow2:rgba(150,10,52,.26);--btn:linear-gradient(180deg,#F9D4B6,#D9876A);--btn-fg:#2A0610;--shadow:rgba(10,0,4,.85);--shine:#FFD9C2}
+html[data-theme]:not([data-theme=night]){scrollbar-color:var(--line2) var(--bg)}
+html[data-theme]:not([data-theme=night]) body{background:radial-gradient(1100px 620px at 72% -8%,var(--glow1),transparent 62%),radial-gradient(900px 700px at -12% 18%,var(--glow2),transparent 60%),var(--bg);background-attachment:fixed}
+html[data-theme]:not([data-theme=night]) ::selection{background:rgba(var(--tint),.32);color:var(--fg)}
+html[data-theme]:not([data-theme=night]) a{text-decoration-color:rgba(var(--tint),.5)}
+html[data-theme]:not([data-theme=night]) .bar{background:var(--bar-bg);border-bottom-color:var(--c-line)}
+html[data-theme]:not([data-theme=night]) .nav{border-color:var(--c-line);background:var(--c-fill)}
+html[data-theme]:not([data-theme=night]) .bar .nav a:hover,html[data-theme]:not([data-theme=night]) .lang-d .langs a:hover,html[data-theme]:not([data-theme=night]) .mnav a:hover,html[data-theme]:not([data-theme=night]) .bin:hover{background:var(--c-hover)}
+html[data-theme]:not([data-theme=night]) .bar .nav a[aria-current],html[data-theme]:not([data-theme=night]) .probe button,html[data-theme]:not([data-theme=night]) .tour-f,html[data-theme]:not([data-theme=night]) .j-copybtn,html[data-theme]:not([data-theme=night]) .btn,html[data-theme]:not([data-theme=night]) .probe button:hover,html[data-theme]:not([data-theme=night]) .tour-f:hover,html[data-theme]:not([data-theme=night]) .j-copybtn:hover,html[data-theme]:not([data-theme=night]) .btn:hover{background:var(--btn);color:var(--btn-fg)}
+html[data-theme]:not([data-theme=night]) .lang-d .langs b{background:rgba(var(--tint),.16);color:var(--brass2)}
+html[data-theme]:not([data-theme=night]) .langs b{background:var(--brass);color:var(--btn-fg)}
+html[data-theme]:not([data-theme=night]) .lang-d summary,html[data-theme]:not([data-theme=night]) .menu-d summary{border-color:var(--c-line)}
+html[data-theme]:not([data-theme=night]) .lang-d .langs,html[data-theme]:not([data-theme=night]) .mnav{background:var(--pop)}
+html[data-theme]:not([data-theme=night]) .modebar,html[data-theme]:not([data-theme=night]) .hero{border-bottom-color:var(--c-line)}
+html[data-theme]:not([data-theme=night]) footer{border-top-color:var(--c-line)}
+html[data-theme]:not([data-theme=night]) .hero .kicker{border-color:rgba(var(--tint),.38);background:rgba(var(--tint),.08)}
+html[data-theme]:not([data-theme=night]) .probe-row,html[data-theme]:not([data-theme=night]) .hero .probe-row{background:var(--field)}
+html[data-theme]:not([data-theme=night]) .hero .probe-row{box-shadow:0 30px 80px -30px var(--shadow)}
+html[data-theme]:not([data-theme=night]) .probe-row:focus-within{border-color:rgba(var(--tint),.7);box-shadow:0 0 0 4px rgba(var(--tint),.16),0 20px 60px -20px rgba(var(--tint),.4)}
+html[data-theme]:not([data-theme=night]) .tiles,html[data-theme]:not([data-theme=night]) .pipe,html[data-theme]:not([data-theme=night]) .g-tablewrap,html[data-theme]:not([data-theme=night]) .g-runs,html[data-theme]:not([data-theme=night]) .j-run,html[data-theme]:not([data-theme=night]) .j-money,html[data-theme]:not([data-theme=night]) .verdict{background:var(--glass)}
+html[data-theme]:not([data-theme=night]) .tiles,html[data-theme]:not([data-theme=night]) .pipe,html[data-theme]:not([data-theme=night]) .g-tablewrap,html[data-theme]:not([data-theme=night]) .g-runs,html[data-theme]:not([data-theme=night]) .j-run,html[data-theme]:not([data-theme=night]) .j-money,html[data-theme]:not([data-theme=night]) .verdict,html[data-theme]:not([data-theme=night]) details.led,html[data-theme]:not([data-theme=night]) .fxfig,html[data-theme]:not([data-theme=night]) .caps,html[data-theme]:not([data-theme=night]) .contact,html[data-theme]:not([data-theme=night]) .toc,html[data-theme]:not([data-theme=night]) .at,html[data-theme]:not([data-theme=night]) .danger li,html[data-theme]:not([data-theme=night]) .j-try li{border-color:var(--c-line)}
+html[data-theme]:not([data-theme=night]) .tile:hover,html[data-theme]:not([data-theme=night]) .tbl tbody tr:hover,html[data-theme]:not([data-theme=night]) .g-table tbody tr:hover,html[data-theme]:not([data-theme=night]) details.led>summary:hover,html[data-theme]:not([data-theme=night]) .chip:hover,html[data-theme]:not([data-theme=night]) .btn-ghost:hover{background:rgba(var(--tint),.07)}
+html[data-theme]:not([data-theme=night]) .btn-ghost{border-color:rgba(var(--tint),.42)}
+html[data-theme]:not([data-theme=night]) .hud{background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(140deg,rgba(var(--tint),.65),rgba(var(--tint),.08) 38%,var(--line2) 70%,rgba(var(--tint),.35)) border-box;box-shadow:0 40px 120px -40px var(--shadow)}
+html[data-theme]:not([data-theme=night]) .eyebrow::after{background:linear-gradient(90deg,rgba(var(--tint),.45),transparent)}
+html[data-theme]:not([data-theme=night]) .dial svg{box-shadow:0 0 0 1px rgba(var(--tint),.35),0 0 0 10px var(--panel),0 0 0 11px rgba(var(--tint),.18),0 50px 120px -30px var(--shadow),0 0 90px -20px rgba(var(--tint),.35)}
+html[data-theme]:not([data-theme=night]) .dial::after{background:conic-gradient(from 0deg,transparent 0 80%,rgba(var(--tint),.22) 92%,transparent 100%)}
+html[data-theme]:not([data-theme=night]) body::before{background:linear-gradient(90deg,rgba(var(--tint),.2),var(--brass) 70%,var(--brass2));box-shadow:0 0 10px rgba(var(--tint),.6)}
+html[data-theme]:not([data-theme=night]) h1{background-image:linear-gradient(100deg,var(--fg) 42%,var(--shine) 50%,var(--fg) 58%)}
+html[data-theme]:not([data-theme=night]) .zones span,html[data-theme]:not([data-theme=night]) .thr{border-left-color:var(--mut)}
+html[data-theme]:not([data-theme=night]) .fxon .can-scroll::before{border-color:rgba(var(--tint),.35)}
+html[data-theme]:not([data-theme=night]) .tip{box-shadow:0 20px 50px -10px var(--shadow)}
+/* the architecture figures are dark diagrams: in Day they stay a dark screen with their own light text */
+html[data-theme=day] .fxfig,html[data-theme=day] .rp-stage{--fg:#F1EEE6;--fg2:#B9C0CE;--mut:#8A96AD;--dim:#6B778F;--line2:#1E2840;--brass:#D9B56E;--brass2:#F2D08C;color:#F1EEE6;border-color:#1E2840;background:radial-gradient(120% 80% at 20% 0%,rgba(217,181,110,.10),transparent 60%),#0B1222;box-shadow:0 40px 90px -40px rgba(60,40,10,.45)}
+html[data-theme=moon] .fxfig,html[data-theme=velvet] .fxfig,html[data-theme=moon] .rp-stage,html[data-theme=velvet] .rp-stage{background:radial-gradient(120% 80% at 20% 0%,rgba(var(--tint),.08),transparent 60%),var(--glass)}
+/* the switch: a sky dome; the rotor turns, the bodies stay upright */
+.sky{appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;position:relative;display:inline-block;flex:none;width:54px;height:27px;padding:0;margin:0 2px 0 0;border:1px solid rgba(255,255,255,.14);border-bottom:0;border-radius:27px 27px 0 0;overflow:hidden;isolation:isolate;background:var(--sky,linear-gradient(180deg,#101C3C,#1B2748));box-shadow:inset 0 1px 0 rgba(255,255,255,.12);transition:background 1s cubic-bezier(.4,0,.2,1),border-color .35s,box-shadow .35s,transform .15s;vertical-align:middle}
+.sky[hidden]{display:none}
+.sky-air{position:absolute;inset:0;pointer-events:none;background:radial-gradient(1px 1px at 10px 9px,#fff,transparent),radial-gradient(1px 1px at 42px 7px,#fff,transparent),radial-gradient(1px 1px at 34px 17px,rgba(255,255,255,.8),transparent),radial-gradient(1px 1px at 18px 19px,rgba(255,255,255,.7),transparent);opacity:var(--stars,.8);transition:opacity 1s}
+.sky-line{position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--brass2),transparent);opacity:.8;transition:opacity .3s,box-shadow .3s}
+.sky-rotor{position:absolute;left:0;top:0;width:54px;height:54px;will-change:transform;backface-visibility:hidden;transform:rotate(var(--rot,0deg));transition:transform 1s cubic-bezier(.5,.15,.5,.85)}
+.sky-body{position:absolute;left:18px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;will-change:transform;backface-visibility:hidden;transform:rotate(calc(-1 * var(--rot,0deg)));transition:transform 1s cubic-bezier(.5,.15,.5,.85),background-color 1s,box-shadow .25s}
+.sky-a{top:4px}.sky-b{top:32px}
+.sky-i{display:none;width:12px;height:12px}
+.sky-body[data-t=night]{background:#F2D08C;color:#0A0F1B;box-shadow:0 0 8px rgba(242,208,140,.55)}.sky-body[data-t=night] .i-night{display:block}
+.sky-body[data-t=day]{background:#FFC94D;color:#B4500C;box-shadow:0 0 10px rgba(255,190,60,.75)}.sky-body[data-t=day] .i-day{display:block;width:14px;height:14px}
+.sky-body[data-t=moon]{background:#1B3C94;color:#DCEAFF;box-shadow:0 0 10px rgba(120,170,255,.8)}.sky-body[data-t=moon] .i-moon{display:block;width:15px;height:15px}
+.sky-body[data-t=velvet]{background:#5A0718;color:#FF5C7E;box-shadow:0 0 10px rgba(255,70,110,.7)}.sky-body[data-t=velvet] .i-velvet{display:block;width:15px;height:15px}
+@media(hover:hover) and (pointer:fine){.sky:hover{border-color:var(--brass2);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 12px -4px var(--brass2),0 0 14px -2px var(--brass2),0 0 30px -8px var(--brass)}.sky:hover .sky-body{box-shadow:0 0 16px var(--brass2)}.sky:hover .sky-line{opacity:1;box-shadow:0 0 8px var(--brass2)}}
+.sky:active{transform:scale(.96)}
+.sky:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+html[data-theme=day] .sky{--sky:linear-gradient(180deg,#8FCBFF,#FFE2AE);--stars:0;border-color:rgba(26,21,14,.16)}
+html[data-theme=moon] .sky{--sky:linear-gradient(180deg,#071645,#2448A8);--stars:.9}
+html[data-theme=velvet] .sky{--sky:linear-gradient(180deg,#24030C,#7A0F2E);--stars:.6}
+@media(prefers-reduced-motion:reduce){.sky-rotor,.sky-body{transition:none}}
+@media(max-width:600px){.sky{zoom:.86;margin:0}.bar-r{gap:10px}}
+/* switching: a circle of the new theme spreads from the button (View Transitions), or a short cross-fade */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){z-index:2}
+html.thm-fade,html.thm-fade :not(.sky):not(.sky *),html.thm-fade :not(.sky *)::before,html.thm-fade :not(.sky *)::after{transition:background-color .45s var(--ease),color .45s var(--ease),border-color .45s var(--ease),fill .45s var(--ease)!important}
+@media(prefers-reduced-motion:reduce){html.thm-fade,html.thm-fade *{transition:none!important}}
+`;
+
 export interface Shell {
   title: string;
   description: string;
@@ -824,13 +912,14 @@ export function page(s: Shell): string {
   const social = SOCIAL_LINKS.map(([h, l]) => `<a href="${esc(h)}" class="soc" rel="noopener">${esc(T(l))}</a>`).join("");
   return `<!doctype html>
 <html lang="${LANGS.find((l) => l.code === lang())!.html}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="${(() => { const base = s.fx === false ? (s.copyScript ? COPY_SCRIPT_CSP : CSP) : s.copyScript ? FX_COPY_CSP : FX_CSP; return liveApi() ? base.replace("form-action 'self'", `form-action 'self' ${liveApi()}`) : base; })()}">
+<meta http-equiv="Content-Security-Policy" content="${(() => { const base = s.copyScript ? FX_COPY_CSP : FX_CSP; return liveApi() ? base.replace("form-action 'self'", `form-action 'self' ${liveApi()}`) : base; })()}">
 <meta name="description" content="${esc(s.description)}">
 <meta name="theme-color" content="#070C18">
 <title>${esc(s.title)}</title>
+${THEME_TAG}
 <link rel="icon" href="${FAVICON}">
-<style>${CSS}${s.css ?? ""}</style></head><body>
-<header class="bar"><div class="wrap bar-in"><a class="mark" href="/" aria-hidden="true" tabindex="-1">${ICON_SVG.replace("<svg ", '<svg width="28" height="28" ')}</a><a class="brand" href="/">FIANGSHI</a>${nav}<div class="bar-r">${social}${switcher}<details class="menu-d"><summary aria-label="${T("Menu")}"><i></i><i></i></summary><div class="mnav">${links.map(([h, l]) => `<a href="${esc(h)}">${esc(T(l))}</a>`).join("")}${social}</div></details></div></div></header>
+<style>${CSS}${s.css ?? ""}${THEME_CSS}</style></head><body>
+<header class="bar"><div class="wrap bar-in"><a class="mark" href="/" aria-hidden="true" tabindex="-1">${ICON_SVG.replace("<svg ", '<svg width="28" height="28" ')}</a><a class="brand" href="/">FIANGSHI</a>${nav}<div class="bar-r">${social}${themeSwitch(T)}${switcher}<details class="menu-d"><summary aria-label="${T("Menu")}"><i></i><i></i></summary><div class="mnav">${links.map(([h, l]) => `<a href="${esc(h)}">${esc(T(l))}</a>`).join("")}${social}</div></details></div></div></header>
 <div class="modebar"><p class="wrap"><span class="state"><i class="pulse${mode === "live" ? "" : " off"}"></i>${esc(s.status)} · ${mode === "static" ? esc(T("static edition")) : `${esc(T("providers {mode}", { mode }))} · ${esc(T("settlement dry-run"))}`}</span>${MODE_NOTE[mode] ? `<span class="mnote">${T(MODE_NOTE[mode]!)}</span>` : ""}</p></div>
 ${s.body}
 <footer><div class="wrap foot"><p class="foot-links"><a href="/docs">${esc(T("Docs"))}</a>${FOOT_LINKS.map(([h, l]) => `<a href="${h}">${esc(T(l))}</a>`).join("")}<a href="/v1/index.json">index.json</a>${SOCIAL_LINKS.map(([h, l]) => `<a href="${esc(h)}" rel="noopener">${esc(T(l))}</a>`).join("")}<span>${T("MIT licence")}</span></p>${s.foot}</div></footer>

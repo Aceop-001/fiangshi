@@ -55,6 +55,12 @@ const ROWS: [string, string, string, string][] = [
   ["For judges", "评审专页", "審査員向け", "심사위원용"],
   ["Graphs", "图", "グラフ", "그래프"],
   ["Menu", "菜单", "メニュー", "메뉴"],
+  // colour themes (2026-12-14)
+  ["Theme", "主题", "テーマ", "테마"],
+  ["Night", "夜晚", "夜", "밤"],
+  ["Day", "白天", "昼", "낮"],
+  ["Blue Moon", "蓝月", "ブルームーン", "블루 문"],
+  ["Red Velvet", "红丝绒", "レッドベルベット", "레드 벨벳"],
   // home page story (2026-11-14)
   ["GitHub", "GitHub", "GitHub", "GitHub"],
   ["X", "X", "X", "X"],

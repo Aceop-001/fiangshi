@@ -802,6 +802,11 @@ export const GRAPH_LINKS: [href: string, label: string, sub: string][] = [
   [`${SOCIAL.github}/blob/main/src/core/graph-check.ts`, "The shadow", "src/core/graph-check.ts: the graph's scripts, in code"],
 ];
 export const OUTBOUND_LINKS: string[] = [SOCIAL.github, `${SOCIAL.github}/blob/main/SUBMISSION.md`, ...(SOCIAL.x ? [SOCIAL.x] : []), ...GRAPH_LINKS.map((l) => l[0])];
+/** the bar shows the two social links as their marks; the label stays as the accessible name and the tooltip */
+const SOCIAL_ICON: Record<string, string> = {
+  GitHub: '<svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>',
+  X: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12Z"/></svg>',
+};
 const SOCIAL_LINKS: [href: string, label: string][] = [[SOCIAL.github, "GitHub"], ...(SOCIAL.x ? ([[SOCIAL.x, "X"]] as [string, string][]) : [])];
 export const SITE_LINKS: [href: string, label: string][] = [["/graphs", "Graphs"], ["/docs", "Docs"], ["/judges", "For judges"]];
 /** footer: every documentation page */
@@ -877,6 +882,11 @@ html[data-theme=moon] .sky{--sky:linear-gradient(180deg,#071645,#2448A8);--stars
 html[data-theme=velvet] .sky{--sky:linear-gradient(180deg,#24030C,#7A0F2E);--stars:.6}
 @media(prefers-reduced-motion:reduce){.sky-rotor,.sky-body{transition:none}}
 @media(max-width:600px){.sky{zoom:.86;margin:0}.bar-r{gap:10px}}
+/* the social marks in the bar: round, quiet, a gilt glow on hover */
+.bar-r>.soc{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:999px;border:1px solid var(--c-line,rgba(255,255,255,.1));color:var(--fg2);transition:color .25s var(--ease),border-color .25s var(--ease),box-shadow .3s var(--ease),transform .25s var(--ease)}
+.bar-r>.soc svg{display:block}.mnav .soc{display:flex!important;align-items:center;gap:10px}.mnav .soc svg{flex:none;opacity:.85}
+@media(max-width:860px){.bar-r>.soc{display:none}}
+@media(hover:hover) and (pointer:fine){.bar-r>.soc:hover{color:var(--brass2);border-color:var(--brass2);box-shadow:0 0 14px -3px var(--brass2);transform:translateY(-1px)}}
 /* switching: a circle of the new theme spreads from the button (View Transitions), or a short cross-fade */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-new(root){z-index:2}
@@ -909,7 +919,7 @@ export function page(s: Shell): string {
   const cur = LANGS.find((l) => l.code === lang())!;
   // a no-script dropdown: <details> opens the list of languages
   const switcher = `<details class="lang-d"><summary aria-label="${T("Language")}">${cur.label}</summary><nav class="langs" aria-label="${T("Language")}">${LANGS.map((l) => (l.code === lang() ? `<b aria-current="true">${l.label}</b>` : `<a href="${esc(l.code === "en" ? pagePath : `/${l.code}${pagePath === "/" ? "" : pagePath}`)}" hreflang="${l.html}" lang="${l.html}" data-nolang>${l.label}</a>`)).join("")}</nav></details>`;
-  const social = SOCIAL_LINKS.map(([h, l]) => `<a href="${esc(h)}" class="soc" rel="noopener">${esc(T(l))}</a>`).join("");
+  const social = SOCIAL_LINKS.map(([h, l]) => `<a href="${esc(h)}" class="soc" rel="noopener" aria-label="${esc(T(l))}" title="${esc(T(l))}">${SOCIAL_ICON[l] ?? esc(T(l))}</a>`).join("");
   return `<!doctype html>
 <html lang="${LANGS.find((l) => l.code === lang())!.html}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="${(() => { const base = s.copyScript ? FX_COPY_CSP : FX_CSP; return liveApi() ? base.replace("form-action 'self'", `form-action 'self' ${liveApi()}`) : base; })()}">
@@ -919,7 +929,7 @@ export function page(s: Shell): string {
 ${THEME_TAG}
 <link rel="icon" href="${FAVICON}">
 <style>${CSS}${s.css ?? ""}${THEME_CSS}</style></head><body>
-<header class="bar"><div class="wrap bar-in"><a class="mark" href="/" aria-hidden="true" tabindex="-1">${ICON_SVG.replace("<svg ", '<svg width="28" height="28" ')}</a><a class="brand" href="/">FIANGSHI</a>${nav}<div class="bar-r">${social}${themeSwitch(T)}${switcher}<details class="menu-d"><summary aria-label="${T("Menu")}"><i></i><i></i></summary><div class="mnav">${links.map(([h, l]) => `<a href="${esc(h)}">${esc(T(l))}</a>`).join("")}${social}</div></details></div></div></header>
+<header class="bar"><div class="wrap bar-in"><a class="mark" href="/" aria-hidden="true" tabindex="-1">${ICON_SVG.replace("<svg ", '<svg width="28" height="28" ')}</a><a class="brand" href="/">FIANGSHI</a>${nav}<div class="bar-r">${social}${themeSwitch(T)}${switcher}<details class="menu-d"><summary aria-label="${T("Menu")}"><i></i><i></i></summary><div class="mnav">${links.map(([h, l]) => `<a href="${esc(h)}">${esc(T(l))}</a>`).join("")}${SOCIAL_LINKS.map(([h, l]) => `<a href="${esc(h)}" class="soc" rel="noopener">${SOCIAL_ICON[l] ?? ""}<span>${esc(T(l))}</span></a>`).join("")}</div></details></div></div></header>
 <div class="modebar"><p class="wrap"><span class="state"><i class="pulse${mode === "live" ? "" : " off"}"></i>${esc(s.status)} · ${mode === "static" ? esc(T("static edition")) : `${esc(T("providers {mode}", { mode }))} · ${esc(T("settlement dry-run"))}`}</span>${MODE_NOTE[mode] ? `<span class="mnote">${T(MODE_NOTE[mode]!)}</span>` : ""}</p></div>
 ${s.body}
 <footer><div class="wrap foot"><p class="foot-links"><a href="/docs">${esc(T("Docs"))}</a>${FOOT_LINKS.map(([h, l]) => `<a href="${h}">${esc(T(l))}</a>`).join("")}<a href="/v1/index.json">index.json</a>${SOCIAL_LINKS.map(([h, l]) => `<a href="${esc(h)}" rel="noopener">${esc(T(l))}</a>`).join("")}<span>${T("MIT licence")}</span></p>${s.foot}</div></footer>

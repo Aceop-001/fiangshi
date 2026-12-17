@@ -60,9 +60,12 @@ export function featured(c: Census) {
   const lab = latestLab();
   const cands = (lab?.results ?? []).filter((r) => r.archetype === "control" && r.actual.band === "ALLOW" && (r.actual.identity?.sources ?? []).length > 0);
   cands.sort((a, b) => b.actual.score - a.actual.score);
-  const best = cands[0];
+  // the card says ALLOW, so the seller must be ALLOW in the census served today: a lab control from an older census
+  // can have lost its ALLOW since (a later refresh found its funder shared, say), and a visitor who clicks it would see
+  // the live check disagree with the card
+  const best = cands.find((r) => c.payees.some((x) => x.payee === r.payee && x.band === "ALLOW"));
   const p = best ? c.payees.find((x) => x.payee === best.payee) : c.payees.filter((x) => x.band === "ALLOW" && (x.identity.sources ?? []).length > 0).sort((a, b) => b.score - a.score)[0];
-  return p ? { payee: p, live: best?.actual ?? null, lab: lab?.file ?? null, labAt: lab?.ran_at ?? null } : null;
+  return p ? { payee: p, live: best?.actual ?? null, lab: best ? lab?.file ?? null : null, labAt: best ? lab?.ran_at ?? null : null } : null;
 }
 
 export function cautionary(c: Census) {

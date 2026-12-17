@@ -40,10 +40,21 @@ const started = new Date();
 const c = loadCensus();
 const targets = new Set(c.payees.filter((p) => p.issued_band === "ALLOW" && p.payee !== ZERO).map((p) => p.payee));
 const base = JSON.parse(readFileSync(refreshSample, "utf8")) as { method: string; catalog: unknown; payees: { payee: string }[] };
-const payees = base.payees.filter((p) => targets.has(p.payee));
+const cost = (n: number) => Math.ceil(n / 12) * 2 * 4 + 8; // 2 async jobs per 12 payees at 4 credits each, plus labels (50 hit SCAN_LIMIT_EXCEEDED on 10 Dec)
+const asOf = new Map(c.payees.map((p) => [p.payee, Date.parse(p.as_of ?? "") || 0]));
+let payees = base.payees.filter((p) => targets.has(p.payee));
+// When every ALLOW payee does not fit the budget, refresh the ones whose data is oldest, as many as fit, and leave the
+// rest for the next run. All-or-nothing stalled from 13 to 17 Dec: 75 payees needed ~64 credits against a 60-credit
+// budget, so no run started, every ALLOW aged past the 72 h cap and the home page showed ALLOW 0.0%.
+if (cost(payees.length) > BUDGET) {
+  const fit = Math.max(0, Math.floor((BUDGET - 8) / 8)) * 12;
+  const all = payees.length;
+  payees = [...payees].sort((a, b) => (asOf.get(a.payee) ?? 0) - (asOf.get(b.payee) ?? 0)).slice(0, fit);
+  console.log(`budget ${BUDGET} fits ${fit} of ${all} ALLOW payees: refreshing the ${payees.length} with the oldest data first; the rest go next run`);
+}
 const prior = applicableOverlays(refreshSample, Date.now());
 const seedFrom = prior.length ? prior[prior.length - 1]!.checkpoint : checkpointPath(refreshSample, CENSUS_DAYS);
-const estimate = Math.ceil(payees.length / 12) * 2 * 4 + 8; // 2 async jobs per 12 payees at 4 credits each, plus labels (50 hit SCAN_LIMIT_EXCEEDED on 10 Dec)
+const estimate = cost(payees.length);
 
 console.log(`ALLOW-only refresh: ${payees.length} payees issued ALLOW in the served census (${basename(refreshSample)}${prior.length ? ` + ${prior.length} overlay(s)` : ""}); estimate ~${estimate} credits; budget ${BUDGET}, floor ${FLOOR}`);
 if (has("--dry-run")) process.exit(0);

@@ -115,7 +115,12 @@ async function fetchUnpaid(url: string): Promise<RawResponse> {
     if (!hit) throw new Error(`offline: no 402 fixture recorded for ${url}`);
     return hit;
   }
-  const res = await fetch(url, { method: "GET", redirect: "manual", signal: AbortSignal.timeout(PROBE_TIMEOUT_MS) });
+  let res = await fetch(url, { method: "GET", redirect: "manual", signal: AbortSignal.timeout(PROBE_TIMEOUT_MS) });
+  // Many x402 sellers only take POST and answer a GET with 405 Method Not Allowed. Ask once more, still unpaid, as an
+  // empty JSON POST: an x402 seller answers 402 with its terms before it does any work. Only a 405 triggers this; any
+  // other status stays what it was, and a seller that still refuses fails the probe as before.
+  if (res.status === 405)
+    res = await fetch(url, { method: "POST", redirect: "manual", headers: { "content-type": "application/json" }, body: "{}", signal: AbortSignal.timeout(PROBE_TIMEOUT_MS) });
   const headers: Record<string, string> = {};
   res.headers.forEach((v, k) => (headers[k] = v));
   const text = await res.text();

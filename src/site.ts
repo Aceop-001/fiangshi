@@ -64,7 +64,9 @@ export function featured(c: Census) {
   // can have lost its ALLOW since (a later refresh found its funder shared, say), and a visitor who clicks it would see
   // the live check disagree with the card
   const best = cands.find((r) => c.payees.some((x) => x.payee === r.payee && x.band === "ALLOW"));
-  const p = best ? c.payees.find((x) => x.payee === best.payee) : c.payees.filter((x) => x.band === "ALLOW" && (x.identity.sources ?? []).length > 0).sort((a, b) => b.score - a.score)[0];
+  const allow = c.payees.filter((x) => x.band === "ALLOW" && x.payee !== "0x0000000000000000000000000000000000000000").sort((a, b) => b.score - a.score);
+  // a named ALLOW first; else the best ALLOW (the card falls back to its URL), so the home page keeps an approval to show
+  const p = best ? c.payees.find((x) => x.payee === best.payee) : allow.find((x) => (x.identity.sources ?? []).length > 0) ?? allow[0];
   return p ? { payee: p, live: best?.actual ?? null, lab: best ? lab?.file ?? null : null, labAt: best ? lab?.ran_at ?? null : null } : null;
 }
 

@@ -118,5 +118,20 @@
   "budget": 60,
   "complete": true,
   "stopped": "balance 5713 − 5 for payee-outbound would fall below the 5709-credit buffer. Checkpoint saved."
+ },
+ {
+  "at": "2026-12-20T01:38:20.264Z",
+  "finished_at": "2026-12-20T01:41:03.505Z",
+  "kind": "allow-only",
+  "overlay": "sample-allow-20261220T0138.json",
+  "overlay_of": "sample-census-r4.json",
+  "payees_targeted": 63,
+  "payees_refreshed": 57,
+  "payees_failed": 6,
+  "credits_spent": 56,
+  "balance_after": 5657,
+  "budget": 60,
+  "complete": true,
+  "stopped": "balance 5657 − 5 for payee-outbound would fall below the 5653-credit buffer. Checkpoint saved."
  }
 ]

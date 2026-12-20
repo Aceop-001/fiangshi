@@ -522,7 +522,7 @@ ${caseFiles(c)}
 <h2>${T("The model advises, the vows decide.")}</h2>
 <p class="lede">${T("Six fixed rules run after the model and can only lower a verdict. The model has no power to raise one. The final band is the lowest of the score band, the model's band and the vow band.")}</p>
 <ol class="pipe">
-<li><i>01</i><b>${T("Probe")}</b><span>${T("One unpaid GET. Parse the 402 terms.")}</span></li>
+<li><i>01</i><b>${T("Probe")}</b><span>${T("One unpaid request: a GET, or a POST if the seller only takes POST. Parse the 402 terms.")}</span></li>
 <li><i>02</i><b>${T("Gate")}</b><span>${T("Null payee? BLOCK, at $0.00.")}</span></li>
 <li><i>03</i><b>${T("Score")}</b><span>25M + 20P + 20R + 15I + 10E + 10C.</span></li>
 <li><i>04</i><b>${T("Model")}</b><span>${T("SERV advises. Every quote must match stored evidence.")}</span></li>
@@ -894,7 +894,7 @@ export function renderCheck(v: CheckView, c: Census, self: string, stats: DemoSt
   } else if (v.kind === "blocked") {
     const r = v.receipt;
     verdict = `<div class="verdict BLOCK"><span class="stamp">BLOCK</span><div><h2>${T("Blocked at probe time by vow I, null_payee.")}</h2><p>${esc(v.reason)}.</p><p>${T("No data or model call was made. Cost: $0.00.")}</p></div></div>`;
-    detail = `<div class="hud"><div class="hud-h"><span>${T("Probe")}</span><span>${T("unpaid GET")}</span></div><dl class="hud-b kvs">${termsRows(v.url, v.terms, v.payTo)}${kv("Receipt", `<a href="/receipt/${r.receipt_hash}"><code>${esc(short(r.receipt_hash, 12, 8))}</code></a>`)}</dl></div>
+    detail = `<div class="hud"><div class="hud-h"><span>${T("Probe")}</span><span>${T("unpaid request")}</span></div><dl class="hud-b kvs">${termsRows(v.url, v.terms, v.payTo)}${kv("Receipt", `<a href="/receipt/${r.receipt_hash}"><code>${esc(short(r.receipt_hash, 12, 8))}</code></a>`)}</dl></div>
 <div class="cols"><div><p class="eyebrow">${T("Why")}</p><ul class="quotes"><li><b>Vow ${vowNo("null_payee")} · null_payee</b>${esc(VOWS.null_payee.rule)}</li></ul></div>
 <div><p class="eyebrow">${T("Same answer for an agent")}</p><ul class="next"><li>Free, as JSON, with the sealed receipt:<code class="cmd">curl "${esc(self)}/v1/check?url=${esc(encodeURIComponent(v.url))}"</code></li></ul></div></div>
 ${keepReceipt(r, self)}`;
@@ -906,14 +906,14 @@ ${keepReceipt(r, self)}`;
     const drift = p.price_usd !== null && v.terms.price !== null && p.price_usd !== v.terms.price ? kv("Catalog price", `${esc(usd(p.price_usd))} when the census ran`) : "";
     const funder = p.vows.includes("kinship") && p.first_funder ? c.funders.find((x) => x.funder === p.first_funder) : undefined;
     verdict = `<div class="verdict ${p.band}"><span class="stamp">${p.band}</span><div><h2>${T("Census band {band}, score {score}.", { band: p.band, score: p.score })}</h2><p>${esc(firedList)} ${T("This is the cached census verdict: score and vows over {days} days of on-chain data, with no model call.", { days: c.window_days })}</p><p class="agebadge${f.stale ? " stale" : ""}"><i class="st ${f.stale ? "REVIEW" : "ALLOW"}"></i>${f.stale ? T("Data {h} hours old, past the {ttl}-hour window: capped at REVIEW (issued {issued}). Re-check before paying.", { h: Math.round(f.data_age_hours), ttl: c.stale_limit_hours, issued: p.issued_band }) : T("Data {h} hours old, inside the {ttl}-hour window.", { h: Math.round(f.data_age_hours), ttl: c.stale_limit_hours })}</p></div></div>`;
-    detail = `<div class="hud"><div class="hud-h"><span>${T("Probe")}</span><span>${T("unpaid GET")}</span></div><dl class="hud-b kvs">${termsRows(v.url, v.terms, v.payTo)}${drift}${p.service ? kv("Listed as", esc(p.service)) : ""}${kv("Data collected", `${esc(p.as_of.slice(0, 16).replace("T", " "))} UTC`)}${kv("Census receipt", `<a href="/receipt/${p.receipt_id}"><code>${esc(short(p.receipt_id, 12, 8))}</code></a>`)}</dl></div>
+    detail = `<div class="hud"><div class="hud-h"><span>${T("Probe")}</span><span>${T("unpaid request")}</span></div><dl class="hud-b kvs">${termsRows(v.url, v.terms, v.payTo)}${drift}${p.service ? kv("Listed as", esc(p.service)) : ""}${kv("Data collected", `${esc(p.as_of.slice(0, 16).replace("T", " "))} UTC`)}${kv("Census receipt", `<a href="/receipt/${p.receipt_id}"><code>${esc(short(p.receipt_id, 12, 8))}</code></a>`)}</dl></div>
 <div class="cols"><div><p class="eyebrow">${p.vows.length ? T("Why") : T("Evidence on the receipt")}</p><ul class="quotes">${p.vows.map((x) => `<li><b>Vow ${vowNo(x)} · ${esc(x)}</b>${esc(VOWS[x as VowName]?.rule ?? "")}${x === "kinship" && funder ? ` This payee's first funder also first funded ${funder.payees - 1} other census payees.` : ""}</li>`).join("")}${(r?.evidence ?? []).map((e) => `<li><b>${esc(e.signal)}</b>${esc(e.quote)}</li>`).join("")}</ul></div>
 <div><p class="eyebrow">${T("Go further")}</p><ul class="next">${paidOn ? `<li>A paid check adds SERV adjudication on the live terms and seals a fresh receipt. $${cached.toFixed(2)} over x402:${paidCmd(v.url)}</li><li>The full census record for this payee. $${payeePrice.toFixed(2)} over x402:<code class="cmd">curl -i "${esc(self)}/v1/payee/${esc(p.payee)}"</code></li>` : `<li>${T("The paid check is not enabled on this server: its operator has not set a receiving wallet.")}</li>`}<li>${T("The same answer as JSON, free:")}<code class="cmd">curl "${esc(self)}/v1/preview?url=${esc(encodeURIComponent(v.url))}"</code></li></ul></div></div>
 <div class="unknowns"><p class="eyebrow">${T("What we could not check")}</p><ul class="quotes">${censusUnknowns(c, p, f.stale, f.data_age_hours).map((u) => `<li>${esc(u)}</li>`).join("")}</ul></div>
 ${r ? keepReceipt(r, self) : ""}`;
   } else {
     verdict = `<div class="verdict NONE"><span class="stamp">NO RECORD</span><div><h2>${T("This payee is not in the census.")}</h2><p>Fiangshi has no cached on-chain signals for <code>${esc(short(v.terms.payee))}</code>. It passed the null-payee gate, and that is all a free probe can say. A paid check fails closed to REVIEW until the payee is in a snapshot. It is never ALLOW by default.</p></div></div>`;
-    detail = `<div class="hud"><div class="hud-h"><span>${T("Probe")}</span><span>${T("unpaid GET")}</span></div><dl class="hud-b kvs">${termsRows(v.url, v.terms, v.payTo)}</dl></div>
+    detail = `<div class="hud"><div class="hud-h"><span>${T("Probe")}</span><span>${T("unpaid request")}</span></div><dl class="hud-b kvs">${termsRows(v.url, v.terms, v.payTo)}</dl></div>
 <div class="cols"><div><p class="eyebrow">${T("Go further")}</p><ul class="next">${paidOn ? `<li>A paid check, $${cached.toFixed(2)} over x402:${paidCmd(v.url)}</li>` : `<li>${T("The paid check is not enabled on this server: its operator has not set a receiving wallet.")}</li>`}</ul></div><div></div></div>`;
   }
 

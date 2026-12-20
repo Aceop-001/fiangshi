@@ -292,6 +292,8 @@ const ROWS: [string, string, string, string][] = [
   ["This payee is not in the census.", "这个收款方不在普查中。", "この受取人は調査に含まれていません。", "이 수취인은 조사 대상에 없습니다."],
   // check page details and receipt fields
   ["unpaid GET", "不付款的 GET", "支払いなしの GET", "결제 없는 GET"],
+  ["unpaid request", "不付款的请求", "支払いなしのリクエスト", "결제 없는 요청"],
+  ["One unpaid request: a GET, or a POST if the seller only takes POST. Parse the 402 terms.", "一次不付款的请求：GET，若卖家只接受 POST 则用 POST。解析 402 条款。", "支払いなしのリクエストを 1 回：GET、売り手が POST しか受けないなら POST。402 の条件を解析。", "결제 없는 요청 1회: GET, 판매자가 POST만 받으면 POST. 402 조건을 해석."],
   ["Vows fired: {list}.", "触发的规则：{list}。", "発動したルール：{list}。", "발동한 규칙: {list}."],
   ["This is the cached census verdict: score and vows over {days} days of on-chain data, with no model call.", "这是缓存的普查结论：基于 {days} 天链上数据的分数和规则，没有调用模型。", "これはキャッシュされた調査の判定で、{days} 日分のオンチェーンデータに基づくスコアとルールによるもので、モデルは呼び出していません。", "이것은 캐시된 조사 판정입니다. {days}일간의 온체인 데이터로 낸 점수와 규칙이며, 모델은 호출하지 않았습니다."],
   ["Endpoint", "接口", "エンドポイント", "엔드포인트"],

@@ -115,7 +115,15 @@ export const FX_COPY_CSP = `${CSP}; script-src 'self' 'sha256-${createHash("sha2
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 export const short = (a: string, head = 10, tail = 4) => (a.length > head + tail + 1 ? `${a.slice(0, head)}…${a.slice(-tail)}` : a);
-export const usd = (x: number | null | undefined) => (x === null || x === undefined ? "unknown" : `$${x < 0.01 ? x.toFixed(3) : x.toFixed(2)}`);
+/** A price as people read it: "$0" for a free one (not "$0.000"), cents from a cent up, and below a cent enough decimals
+ * to show its first two significant digits ($0.002, $0.00035) with trailing zeros dropped. */
+export const usd = (x: number | null | undefined) => {
+  if (x === null || x === undefined || !Number.isFinite(x)) return "unknown";
+  if (x === 0) return "$0";
+  if (x >= 0.01) return `$${x.toFixed(2)}`;
+  const d = Math.min(8, Math.max(3, 1 - Math.floor(Math.log10(x))));
+  return `$${x.toFixed(d).replace(/0+$/, "")}`;
+};
 export const bareUrl = (u: string) => u.replace(/^https?:\/\//i, "");
 
 const RED = "#e5191c";

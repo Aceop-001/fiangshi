@@ -23,6 +23,8 @@ Fiangshi is paid per request with [x402](https://x402.org): your agent asks, get
 
 The 402 always quotes the price that applies to your request, so your agent pays exactly that.
 
+**Never charged for an answer the model could not give.** If the model step gets no answer at all (SERV unreachable or out of credit), the check still answers, fail-closed, and the payment is not submitted: the response and the receipt say `settlement: "waived"` and `cost_usd: 0`. In a batch, one such answer waives the whole payment, because one payment cannot be split.
+
 ## Agent plan: batch
 
 `GET /v1/batch?url=…&url=…` checks up to **10** endpoints under **one** x402 payment, at **20% off** the summed prices of the checks in it (10 cached checks: $0.40 instead of $0.50). Every check still gets its own receipt, and a null payee in the batch is answered free and not charged. Like every other route, a batch needs no account and leaves no balance behind: it is a single payment for a single request.

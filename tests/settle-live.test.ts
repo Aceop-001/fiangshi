@@ -82,7 +82,7 @@ beforeEach(() => {
   calls = [];
   verifyAnswer = { isValid: true, payer: FROM };
   settleAnswer = { success: true, transaction: TX, network: "eip155:8453", payer: FROM };
-  Object.assign(process.env, { FIANGSHI_SETTLE: "live", CDP_API_KEY_ID: KEY_ID, CDP_API_KEY_SECRET: SECRET });
+  Object.assign(process.env, { FIANGSHI_SETTLE: "live", CDP_API_KEY_ID: KEY_ID, CDP_API_KEY_SECRET: SECRET, MOCK_MODELS: "good", FIANGSHI_REPLAY: "0" }); // healthy mock models instead of the recorded replies (none for this fixture); probes stay offline // a full model answer: the charge goes through
 });
 
 describe("CDP JWT", () => {
@@ -159,6 +159,17 @@ describe("FIANGSHI_SETTLE=live", () => {
     expect(r.body.band).toBeUndefined();
     expect(JSON.parse(Buffer.from(r.headers["payment-response"]!, "base64").toString())).toMatchObject({ success: false, errorReason: "insufficient_funds" });
     expect(ledgerLines()).toBe(before);
+  });
+  it("an answer the model could not give is delivered and not charged: verify yes, settle never", async () => {
+    process.env.MOCK_MODELS = "broken";
+    const { r } = await paid();
+    expect(r.status).toBe(200);
+    expect(r.body.model.degraded).toBe(true);
+    expect([r.body.settlement, r.body.cost_usd, r.body.tx_hash]).toEqual(["waived", 0, undefined]);
+    expect(r.body.not_charged).toMatch(/not submitted/);
+    expect(r.body.receipt).toMatchObject({ settlement: "waived", fee_usd: 0 });
+    expect(calls.map((c) => c.url.split("/").pop())).toEqual(["verify"]); // the payment was checked, never submitted
+    expect(JSON.parse(Buffer.from(r.headers["x-payment-response"]!, "base64").toString())).toMatchObject({ success: false, transaction: null, settlement: "waived" });
   });
   it("live without CDP keys refuses with 503 instead of pretending", async () => {
     delete process.env.CDP_API_KEY_SECRET;

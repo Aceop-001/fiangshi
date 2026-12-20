@@ -60,6 +60,7 @@ afterAll(async () => {
   Object.assign(process.env, saved);
 });
 beforeEach(() => {
+  process.env.MOCK_MODELS = "good"; process.env.FIANGSHI_REPLAY = "0"; // full model answers: a live charge goes through (a degraded one is waived)
   facilitatorCalls = 0;
   delete process.env.FIANGSHI_SETTLE;
 });

@@ -288,7 +288,7 @@ async function evaluateQuoted(q: Extract<Quote, { kind: "paid" }>, c: Census) {
   return { q, terms, payee, cp, cold, full, asOf, sku, v5: v5Fields(full.decision, asOf, nowMs(), staleHours()) };
 }
 
-function sealQuoted(ev: Awaited<ReturnType<typeof evaluateQuoted>>, c: Census, self: string, settled: { tx: string } | null, fee: number, payer: string | null) {
+function sealQuoted(ev: Awaited<ReturnType<typeof evaluateQuoted>>, c: Census, self: string, settled: { tx: string } | null, fee: number, payer: string | null, waived = false) {
   const { q, terms, payee, cp, cold, full, asOf, sku, v5 } = ev;
   const { pr, target } = q;
   const d = full.decision;
@@ -305,9 +305,9 @@ function sealQuoted(ev: Awaited<ReturnType<typeof evaluateQuoted>>, c: Census, s
     model: { verdict: d.modelRawBand, extractor: full.extraction ? (full.extraction.claims ? "dolphin" : "dolphin:failed") : "none", degraded: d.verdict.degraded },
     snapshot_id: cp ? hashOf({ census: "w90", at: c.at }) : hashOf({ cold: payee, fetched_at: (cold?.fetched_at as string | undefined) ?? null }),
     checked_at: new Date().toISOString(),
-    settlement: settled ? "settled" : currentSettlement(),
+    settlement: settled ? "settled" : waived ? "waived" : currentSettlement(),
     ...(settled ? { tx_hash: settled.tx, chain: "eip155:8453" as const } : {}),
-    fee_usd: fee,
+    fee_usd: waived ? 0 : fee,
     enrichment: full.enrichment,
     ...(full.graph ? { graph: full.graph } : {}),
     ...v5.fields,
@@ -329,9 +329,10 @@ function sealQuoted(ev: Awaited<ReturnType<typeof evaluateQuoted>>, c: Census, s
     sku,
     cold,
     probe: pr.ok ? { price: pr.terms.price, payee: pr.terms.payee } : { error: pr.error },
-    cost_usd: fee,
+    cost_usd: waived ? 0 : fee,
     payer,
-    settlement: settled ? "settled" : "dry-run",
+    settlement: settled ? "settled" : waived ? "waived" : "dry-run",
+    ...(waived ? { not_charged: "the model gave no answer (unreachable or out of credit), so the payment was not submitted" } : {}),
     ...(settled ? { tx_hash: settled.tx } : {}),
     receipt_id: receipt.receipt_hash,
     receipt,
@@ -384,6 +385,17 @@ async function verifyLive(pay: Paid, res: ServerResponse, retry: { body: unknown
  * Live settlement, after the work: the facilitator submits the payer's transfer. Only a settled payment is answered; a
  * failed settlement is a 402 carrying the facilitator's SettlementResponse, and no result is delivered.
  */
+/**
+ * Never charge for an answer the model could not give: when live settlement would move money and any paid answer got no
+ * band from the model at all (SERV unreachable, out of credit, or a reply with no usable band), the answer is delivered
+ * and the payment is not submitted. The payer signed an authorization; nothing is settled, so nothing moves. Dry-run
+ * never charges anyway. An answer the model gave but the validator rejected was still a model call: it is charged.
+ */
+export function waiveCharge(noModelBand: boolean[], mode: string = settleMode()): boolean {
+  return mode === "live" && noModelBand.some(Boolean);
+}
+const noModelBand = (e: { full: { decision: { modelRawBand: unknown } } }) => e.full.decision.modelRawBand === null;
+
 async function settleLive(pay: Paid, res: ServerResponse): Promise<{ tx: string; header: string } | null | false> {
   if (settleMode() !== "live") return null;
   const s = await facilitatorSettle(pay.payload, pay.requirement).catch((e: Error) => ({ success: false, errorReason: "facilitator_unreachable", errorMessage: e.message, transaction: "", network: pay.requirement.network }) as const);
@@ -591,10 +603,12 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
       if (!(await verifyLive(pay, res, { body: terms402.body, header: terms402.header }))) return;
       const evs = new Map<string, Awaited<ReturnType<typeof evaluateQuoted>>>();
       for (const q of paidQ) evs.set(q.target, await evaluateQuoted(q, c)); // one at a time: each runs SERV and Dolphin
-      const settled = await settleLive(pay, res);
+      // one payment covers the batch and cannot be split: any degraded answer waives the whole charge
+      const waived = waiveCharge([...evs.values()].map(noModelBand));
+      const settled = waived ? null : await settleLive(pay, res);
       if (settled === false) return;
-      const items = quotes.map((q) => (q.kind === "null_payee" ? { url: q.target, ...q.body } : { url: q.target, ...sealQuoted(evs.get(q.target)!, c, self, settled, Math.round(q.price * (1 - discount) * 1e6) / 1e6, pay.from) }));
-      return json(res, 200, { items, count: items.length, list_price_usd: Math.round(listUsd * 1e6) / 1e6, discount, cost_usd: usd, payer: pay.from, settlement: settled ? "settled" : "dry-run", ...(settled ? { tx_hash: settled.tx } : {}), model_calls: modelCalls.length - mc0, ms: Math.round(performance.now() - t0) }, settled ? { "payment-response": settled.header, "x-payment-response": settled.header } : { "x-payment-response": paymentResponse(pay.requirement.network, pay.from) });
+      const items = quotes.map((q) => (q.kind === "null_payee" ? { url: q.target, ...q.body } : { url: q.target, ...sealQuoted(evs.get(q.target)!, c, self, settled, Math.round(q.price * (1 - discount) * 1e6) / 1e6, pay.from, waived) }));
+      return json(res, 200, { items, count: items.length, list_price_usd: Math.round(listUsd * 1e6) / 1e6, discount, cost_usd: waived ? 0 : usd, payer: pay.from, settlement: settled ? "settled" : waived ? "waived" : "dry-run", ...(settled ? { tx_hash: settled.tx } : {}), model_calls: modelCalls.length - mc0, ms: Math.round(performance.now() - t0) }, settled ? { "payment-response": settled.header, "x-payment-response": settled.header } : { "x-payment-response": paymentResponse(pay.requirement.network, pay.from, waived) });
     }
     if (u.pathname === "/v1/stats") return json(res, 200, usageStats(readLedger(ledgerPath()), nowMs(), settleReady().ok ? "live" : currentSettlement(), githubStoreOn() ? { head: storedHead(), repo: receiptsRepo()!, history: storedReceipts() } : null));
     if (u.pathname === "/v1/check") {
@@ -612,10 +626,11 @@ export async function handle(req: IncomingMessage, res: ServerResponse): Promise
       const terms402 = paymentRequired(resource, q.price, pay.requirement.payTo, desc);
       if (!(await verifyLive(pay, res, { body: terms402.body, header: terms402.header }))) return;
       const ev = await evaluateQuoted(q, c);
-      const settled = await settleLive(pay, res);
+      const waived = waiveCharge([noModelBand(ev)]);
+      const settled = waived ? null : await settleLive(pay, res);
       if (settled === false) return;
-      const out = sealQuoted(ev, c, self, settled, q.price, pay.from);
-      return json(res, 200, { ...out, model_calls: modelCalls.length - mc0, ms: Math.round(performance.now() - t0) }, { ...(settled ? { "payment-response": settled.header, "x-payment-response": settled.header } : { "x-payment-response": paymentResponse(pay.requirement.network, pay.from) }), "x-receipt-verify": out.receipt_verify_url });
+      const out = sealQuoted(ev, c, self, settled, q.price, pay.from, waived);
+      return json(res, 200, { ...out, model_calls: modelCalls.length - mc0, ms: Math.round(performance.now() - t0) }, { ...(settled ? { "payment-response": settled.header, "x-payment-response": settled.header } : { "x-payment-response": paymentResponse(pay.requirement.network, pay.from, waived) }), "x-receipt-verify": out.receipt_verify_url });
     }
     return json(res, 404, { error: "not found" });
   } catch (e) {

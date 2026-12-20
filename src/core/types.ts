@@ -73,7 +73,8 @@ export type Verdict = z.infer<typeof Verdict>;
 
 /** "dry-run" (default: nothing submitted), "settled" (2026-11-24: the facilitator submitted the payer's transfer; tx_hash
  * names it), or the legacy "kite:<tx>" form from the original spec. */
-export const Settlement = z.union([z.literal("dry-run"), z.literal("settled"), z.string().regex(/^kite:.+$/)]);
+/** "waived": a paid check whose model step could not run (degraded) is answered and not charged (src/api/server.ts) */
+export const Settlement = z.union([z.literal("dry-run"), z.literal("settled"), z.literal("waived"), z.string().regex(/^kite:.+$/)]);
 
 export const Receipt = z.object({
   payee: z.string(),

@@ -5,7 +5,7 @@
  *   liquid field    a WebGL ink field behind the hero (or behind the whole page) that swirls where the cursor moves
  *   counters        stat numbers count up when they come into view
  *   magnets         buttons and nav links pull toward the pointer (the cursor itself is the system one)
- *   smooth scroll   wheel input eased with inertia; anchor links glide
+ *   scrolling       native: the browser scrolls, anchor links glide with CSS (no wheel takeover)
  *   kinetic type    headings rise word by word and lean with scroll speed
  *   chapters        the "how a check works" chapters come into focus as they cross the middle of the screen
  *   stamps          verdict stamps slam down and shake their card
@@ -34,8 +34,8 @@
     var p = g.createProgram(); g.attachShader(p, a); g.attachShader(p, b); g.linkProgram(p);
     return g.getProgramParameter(p, g.LINK_STATUS) ? p : null;
   }
-  function fit(c, g, scale) {
-    var r = c.getBoundingClientRect(), k = Math.min(w.devicePixelRatio || 1, 2) * scale;
+  function fit(c, g, scale, r) {
+    var k = Math.min(w.devicePixelRatio || 1, 2) * scale;
     var W = Math.max(1, Math.round(r.width * k)), H = Math.max(1, Math.round(r.height * k));
     if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
     g.viewport(0, 0, W, H);
@@ -83,10 +83,14 @@
     host.insertBefore(c, host.firstChild);
     host.classList.add("fx-liquid-on");
     var trail = new Float32Array(24), head = 0, last = 0, odd = false;
+    /* read the canvas box once, and again only after a resize (or a scroll, for a hero canvas that moves with the page):
+       reading it every frame forced a layout pass per frame, which stuttered long pages like /payees */
+    var r = null, stale = function () { r = null; };
+    w.addEventListener("resize", stale);
+    if (host !== d.body) w.addEventListener("scroll", stale, { passive: true });
     loop(host, function (t) {
       if (!fine && (odd = !odd)) return; /* touch screens: 30 fps at a third of the resolution, the field moves slowly anyway */
-      fit(c, g, fine ? 0.5 : 0.34);
-      var r = c.getBoundingClientRect();
+      if (!r) { r = c.getBoundingClientRect(); fit(c, g, fine ? 0.5 : 0.34, r); }
       if (mouse.moved > last + 6 && r.height) {
         var s = clamp((mouse.moved - last) / 260, 0.05, 0.4);
         trail[head * 3] = (mouse.x - r.left) / r.height; trail[head * 3 + 1] = (r.bottom - mouse.y) / r.height; trail[head * 3 + 2] = s;
@@ -147,45 +151,6 @@
         el.style.translate = ((e.clientX - r.left - r.width / 2) * 0.3).toFixed(1) + "px " + ((e.clientY - r.top - r.height / 2) * 0.4).toFixed(1) + "px";
       });
       el.addEventListener("pointerleave", function () { el.classList.remove("on"); el.style.translate = ""; });
-    });
-  }
-
-  /* ---------- smooth scroll ---------- */
-  var scrollers = [];
-  function smooth() {
-    var target = w.scrollY, cur = w.scrollY, running = false, mine = false;
-    var max = function () { return root.scrollHeight - w.innerHeight; };
-    var step = function () {
-      cur += (target - cur) * 0.1;
-      if (Math.abs(target - cur) < 0.5) { cur = target; running = false; }
-      mine = true; w.scrollTo({ top: cur, behavior: "instant" });
-      if (running) w.requestAnimationFrame(step);
-    };
-    var go = function () { if (!running) { running = true; w.requestAnimationFrame(step); } };
-    var scrollable = function (el) {
-      for (; el && el !== d.body && el !== root; el = el.parentElement) {
-        var s = w.getComputedStyle(el);
-        if (/(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1) return true;
-      }
-      return false;
-    };
-    w.addEventListener("wheel", function (e) {
-      if (e.ctrlKey || e.defaultPrevented || scrollable(e.target) || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      e.preventDefault();
-      if (!running) cur = target = w.scrollY;
-      target = clamp(target + e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? w.innerHeight : 1), 0, max());
-      go();
-    }, { passive: false });
-    w.addEventListener("scroll", function () { if (mine) { mine = false; return; } if (!running) cur = target = w.scrollY; }, { passive: true });
-    d.addEventListener("click", function (e) {
-      var a = e.target.closest && e.target.closest('a[href^="#"]');
-      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
-      var id = decodeURIComponent(a.getAttribute("href").slice(1)), el = id && d.getElementById(id);
-      if (!el) return;
-      e.preventDefault();
-      cur = w.scrollY; target = clamp(el.getBoundingClientRect().top + w.scrollY - 72, 0, max());
-      history.pushState(null, "", "#" + id);
-      go();
     });
   }
 
@@ -266,11 +231,14 @@
   /* ---------- scroll-linked: hero camera, chapters, lean ---------- */
   function scrolly() {
     var chs = Array.prototype.slice.call(d.querySelectorAll("#story .ch"));
+    /* write --hp and --lean on the few elements that read them, never on <html>: a root custom property
+       restyles every element of the page each scroll frame (~80 ms on /payees, 19,000 elements) */
+    var globe = d.querySelector(".globe"), heads = Array.prototype.slice.call(d.querySelectorAll("main h2.kt,.sec h2.kt"));
     var lastY = w.scrollY, lean = 0, queued = false;
     var upd = function () {
       queued = false;
       var y = w.scrollY, h = w.innerHeight;
-      root.style.setProperty("--hp", clamp(y / h, 0, 1).toFixed(3));
+      if (globe) globe.style.setProperty("--hp", clamp(y / h, 0, 1).toFixed(3));
       chs.forEach(function (el) {
         var r = el.getBoundingClientRect();
         var p = clamp(1 - Math.abs(r.top + Math.min(r.height, h) / 2 - h / 2) / (h * 0.75), 0, 1);
@@ -284,12 +252,12 @@
       lean += (clamp(v * 0.06, -3, 3) - lean) * 0.12;
       if (Math.abs(lean) < 0.01 && v === 0) { lean = 0; ticking = false; }
       var s = lean.toFixed(2) + "deg";
-      if (s !== shown) { shown = s; root.style.setProperty("--lean", s); }
+      if (s !== shown) { shown = s; heads.forEach(function (el) { el.style.setProperty("--lean", s); }); }
       if (ticking) w.requestAnimationFrame(tick);
     };
     w.addEventListener("scroll", function () {
       if (!queued) { queued = true; w.requestAnimationFrame(upd); }
-      if (fine && !still && !ticking) { ticking = true; w.requestAnimationFrame(tick); }
+      if (fine && !still && heads.length && !ticking) { ticking = true; w.requestAnimationFrame(tick); }
     }, { passive: true });
     w.addEventListener("resize", upd);
     upd();
@@ -311,7 +279,9 @@
   }
 
   var start = function () {
-    liquid(d.querySelector(".hero,.g-hero") || d.body);
+    /* the ink field compiles a shader (a few hundred ms on a slow GPU): start it after the page is up, not before */
+    var ink = function () { liquid(d.querySelector(".hero,.g-hero") || d.body); };
+    if (w.requestIdleCallback) w.requestIdleCallback(ink, { timeout: 1200 }); else w.setTimeout(ink, 300);
     var globe = d.querySelector(".globe");
     if (globe) dragon(globe);
     kinetic();
@@ -319,7 +289,7 @@
     stamps();
     scrolly();
     swipes();
-    if (fine && !still) { magnets(); smooth(); }
+    if (fine && !still) magnets(); /* native scrolling: no wheel takeover, so the page never trails the wheel */
   };
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", start); else start();
 })();

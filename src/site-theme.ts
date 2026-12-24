@@ -210,7 +210,7 @@ const CSS = `
 --serif:"Instrument Serif","Palatino Linotype",Palatino,Georgia,serif;--sans:"Geist","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
 --mono:"Geist Mono",ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box}
-html{background:var(--bg);scroll-behavior:smooth;scrollbar-color:#24314F #070C18;overflow-x:clip}
+html{background:var(--bg);scroll-behavior:smooth;scroll-padding-top:72px;scrollbar-color:#24314F #070C18;overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 var(--sans);-webkit-text-size-adjust:100%;overflow-x:clip}
 h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0}
 ol,ul{padding:0;list-style:none}
@@ -496,7 +496,8 @@ footer{margin-top:72px;border-top:1px solid var(--line2);color:var(--mut);font-s
 
 
 /* ---- polish layer (Dec 2026): enamel, gilt, glass. Later rules win over the base above. ---- */
-body{background:radial-gradient(1200px 700px at 78% -10%,rgba(217,181,110,.09),transparent 60%),radial-gradient(900px 600px at -10% 30%,rgba(60,90,160,.10),transparent 60%),var(--bg);background-attachment:fixed}
+body{background:transparent}
+html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(1200px 700px at 78% -10%,rgba(217,181,110,.09),transparent 60%),radial-gradient(900px 600px at -10% 30%,rgba(60,90,160,.10),transparent 60%),var(--bg)}
 ::selection{background:rgba(217,181,110,.35);color:var(--fg)}
 h1,h2{letter-spacing:-.005em}
 h1{font-weight:400}
@@ -616,7 +617,8 @@ h1{background:linear-gradient(100deg,var(--fg) 42%,#FFF3D1 50%,var(--fg) 58%) 0 
 @media(forced-colors:active){h1{background:none;color:CanvasText}}
 /* ==== Night console (2026-12-10): Instrument Serif display, Geist text, Geist Mono data ==== */
 html{font-synthesis-weight:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
-body{font:15.5px/1.6 var(--sans);letter-spacing:-.005em;background:radial-gradient(1100px 620px at 72% -8%,rgba(217,181,110,.10),transparent 62%),radial-gradient(900px 700px at -12% 18%,rgba(70,100,170,.10),transparent 60%),var(--bg);background-attachment:fixed}
+body{font:15.5px/1.6 var(--sans);letter-spacing:-.005em;background:transparent}
+html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(1100px 620px at 72% -8%,rgba(217,181,110,.10),transparent 62%),radial-gradient(900px 700px at -12% 18%,rgba(70,100,170,.10),transparent 60%),var(--bg)}
 h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.015em}
 h2{font-size:clamp(34px,4.6vw,58px);line-height:1.02;margin-bottom:16px}
 .eyebrow{font:500 12.5px/1 var(--mono);letter-spacing:.02em;color:var(--brass)}
@@ -836,7 +838,9 @@ html[data-theme=moon]{color-scheme:dark;--bg:#040A1C;--panel:#0A1430;--panel2:#0
 html[data-theme=velvet]{color-scheme:dark;--bg:#13040B;--panel:#1D0611;--panel2:#2A0A18;--fg:#FCEDEF;--fg2:#E6BEC7;--mut:#BC8B97;--dim:#9C6F7B;--line:#2E0C19;--line2:#481527;--hud:rgba(255,150,170,.4);--brass:#EBAA86;--brass2:#F8CBA8;--red:#FF3D5E;--red-text:#FF6E87;--allow:#7BE8B8;--review:#D9AFC3;--block:#FF3D5E;
 --c-line:rgba(255,190,200,.13);--c-fill:rgba(255,190,200,.035);--c-hover:rgba(255,190,200,.07);--bar-bg:rgba(17,3,9,.72);--glass:rgba(42,8,22,.55);--pop:rgba(29,6,17,.97);--field:rgba(23,4,12,.84);--tint:235,170,134;--glow1:rgba(225,24,72,.40);--glow2:rgba(150,10,52,.26);--btn:linear-gradient(180deg,#F9D4B6,#D9876A);--btn-fg:#2A0610;--shadow:rgba(10,0,4,.85);--shine:#FFD9C2}
 html[data-theme]:not([data-theme=night]){scrollbar-color:var(--line2) var(--bg)}
-html[data-theme]:not([data-theme=night]) body{background:radial-gradient(1100px 620px at 72% -8%,var(--glow1),transparent 62%),radial-gradient(900px 700px at -12% 18%,var(--glow2),transparent 60%),var(--bg);background-attachment:fixed}
+html[data-theme]:not([data-theme=night]) body{background:transparent}
+html[data-theme]:not([data-theme=night]) .fx-liquid-page{display:none} /* the themed glow always covered the page-wide ink: keep that look */
+html[data-theme]:not([data-theme=night])::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(1100px 620px at 72% -8%,var(--glow1),transparent 62%),radial-gradient(900px 700px at -12% 18%,var(--glow2),transparent 60%),var(--bg)}
 html[data-theme]:not([data-theme=night]) ::selection{background:rgba(var(--tint),.32);color:var(--fg)}
 html[data-theme]:not([data-theme=night]) a{text-decoration-color:rgba(var(--tint),.5)}
 html[data-theme]:not([data-theme=night]) .bar{background:var(--bar-bg);border-bottom-color:var(--c-line)}
